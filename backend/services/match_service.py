@@ -3,6 +3,11 @@
 from typing import Dict, Any, List
 from datetime import date, timedelta
 
+try:
+    from services.place_normalize import normalize_cities
+except ImportError:  # 直接以模块方式加载时（无 services 包上下文）
+    from place_normalize import normalize_cities
+
 
 class MatchService:
     """搭子匹配服务"""
@@ -16,10 +21,16 @@ class MatchService:
         2. 顺序相似度 (20%)：核心城市顺序匹配度
         3. 天数相似度 (10%)：总天数接近程度
 
+        ⚠️ 国内粒度归一化：cities 里可能是「北京」「北京·朝阳区」「故宫博物院」三档粒度，
+        比对前一律折算到城市级（见 services/place_normalize.py），城市对上即算重合；
+        城区/地标只作帖子展示细节，不参与匹配门槛。
+
         返回：0-1之间的相似度分数
         """
-        cities_a = set(route_a.get("cities", []))
-        cities_b = set(route_b.get("cities", []))
+        list_a = normalize_cities(route_a.get("cities", []))
+        list_b = normalize_cities(route_b.get("cities", []))
+        cities_a = set(list_a)
+        cities_b = set(list_b)
 
         if not cities_a or not cities_b:
             return 0.0
@@ -37,8 +48,8 @@ class MatchService:
         order_score = 0.0
         if overlap:
             order_score = self._calculate_order_similarity(
-                route_a.get("cities", []),
-                route_b.get("cities", []),
+                list_a,
+                list_b,
                 overlap
             )
 

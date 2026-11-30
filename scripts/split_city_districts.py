@@ -165,30 +165,37 @@ def save(prov, data):
         f.write(u'\n')
 
 
-report = []
+def main():
+    report = []
 
-# --- 直辖市：重建 JSON ---
-for muni, groups in MUNI.items():
-    old = load(muni)
-    new = {muni: old.get(muni, entry(muni))}
-    for _d, spots in groups:
-        for s in spots:
-            if s not in new:
-                new[s] = old.get(s, entry(s))
-    save(muni, new)
-    report.append(u'%s: %d -> %d 个地点, %d 个区' % (muni, len(old), len(new), len(groups)))
+    # --- 直辖市：重建 JSON ---
+    for muni, groups in MUNI.items():
+        old = load(muni)
+        new = {muni: old.get(muni, entry(muni))}
+        for _d, spots in groups:
+            for s in spots:
+                if s not in new:
+                    new[s] = old.get(s, entry(s))
+        save(muni, new)
+        report.append(u'%s: %d -> %d 个地点, %d 个区' % (muni, len(old), len(new), len(groups)))
 
-# --- 深圳/成都/杭州：并入所在省 JSON ---
-for city, (prov, groups) in CITY.items():
-    d = load(prov)
-    before = len(d)
-    if city not in d:
-        d[city] = entry(city)
-    for _dist, spots in groups:
-        for s in spots:
-            if s not in d:
-                d[s] = entry(s)
-    save(prov, d)
-    report.append(u'%s(并入%s): %d -> %d, %d 个区' % (city, prov, before, len(d), len(groups)))
+    # --- 深圳/成都/杭州：并入所在省 JSON ---
+    for city, (prov, groups) in CITY.items():
+        d = load(prov)
+        before = len(d)
+        if city not in d:
+            d[city] = entry(city)
+        for _dist, spots in groups:
+            for s in spots:
+                if s not in d:
+                    d[s] = entry(s)
+        save(prov, d)
+        report.append(u'%s(并入%s): %d -> %d, %d 个区' % (city, prov, before, len(d), len(groups)))
 
-print(u'\n'.join(report))
+    print(u'\n'.join(report))
+
+
+# 注意：MUNI / CITY 两张表被 collapse_city_districts.py import 复用，
+# 所以主流程必须放在 __main__ 里，不能在 import 时执行。
+if __name__ == '__main__':
+    main()

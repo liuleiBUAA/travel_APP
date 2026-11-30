@@ -56,6 +56,7 @@ async def log_error_detail(context):
 from database import init_db, get_db
 from services.route_service import RouteService
 from services.match_service import MatchService
+from services.place_normalize import normalize_cities, normalize_place
 from services.auth_service import (wx_code2session, login_or_register, get_current_user,
                                     register_web, login_web, update_profile, verify_token)
 from services.wx_service import msg_sec_check
@@ -649,7 +650,12 @@ async def publish_companion(request: CompanionPublishRequest, current_user: User
         if request.route_json and isinstance(request.route_json, dict):
             cities_list = request.route_json.get('cities', []) or []
             route_type = request.route_json.get('route_type', '')
-        cities_str = ','.join(cities_list) if cities_list else ''
+        # 🇨🇳 国内粒度归一化：勾的可能是「北京·朝阳区」或「故宫博物院」，
+        #    这里把折算出的城市名（北京）一并写进 cities 字段，
+        #    这样搜「北京」也能搜到只勾了故宫的帖子。展示仍用 route_json 里的原始地点名。
+        norm_cities = normalize_cities(cities_list)
+        search_names = list(cities_list) + [c for c in norm_cities if c not in cities_list]
+        cities_str = ','.join(search_names) if search_names else ''
 
         # 自定义帖校验：必须有地点，且文字/图片至少填一个
         if route_type == 'custom':
@@ -957,12 +963,17 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
 
         # 🔍 城市 OR 国家：cities 字段存城市名，route_json 里含 countries 数组，
         #     两者任一命中即可——这样搜"日本""瑞士"等国家名也能搜到（老数据无需迁移）
-        query = db.query(Companion).filter(
-            or_(
-                Companion.cities.like(f"%{keyword}%"),
-                Companion.route_json.like(f"%{keyword}%")
-            )
-        )
+        # 🇨🇳 国内粒度：搜「故宫博物院」时也一并按折算出的城市「北京」搜一遍，
+        #     这样只勾了「北京·东城区」的帖子也能命中（老数据同样覆盖）。
+        kws = [keyword]
+        norm_kw = normalize_place(keyword)
+        if norm_kw and norm_kw != keyword:
+            kws.append(norm_kw)
+        conds = []
+        for kw in kws:
+            conds.append(Companion.cities.like(f"%{kw}%"))
+            conds.append(Companion.route_json.like(f"%{kw}%"))
+        query = db.query(Companion).filter(or_(*conds))
         # 🙋 剔除自己的发布（已登录时）
         if current_user is not None:
             query = query.filter(Companion.user_id != str(current_user.id))
@@ -2243,7 +2254,13 @@ async def voice_assistant(request: VoiceAssistantRequest):
             kw = cities[0] if cities else ""
             query = db.query(Companion)
             if kw:
-                query = query.filter(Companion.cities.like(f"%{kw}%"))
+                # 🇨🇳 国内粒度：说「故宫」这类地标时按折算出的城市（北京）一起搜
+                from sqlalchemy import or_ as _or
+                kws = [kw]
+                nkw = normalize_place(kw)
+                if nkw and nkw != kw:
+                    kws.append(nkw)
+                query = query.filter(_or(*[Companion.cities.like(f"%{k}%") for k in kws]))
             companions = query.order_by(Companion.created_at.desc()).limit(60).all()
 
             # 月份精筛在 Python 侧做（避开 SQLite/其它库的 SQL 方言差异）。
