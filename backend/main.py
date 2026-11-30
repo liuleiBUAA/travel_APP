@@ -198,7 +198,8 @@ class CompanionPublishRequest(BaseModel):
     good_at_photo: Optional[str] = "不限"  # 拍照技能：不限/一般/擅长/大师
     user_male_count: int = 0  # 男生人数
     user_female_count: int = 1  # 女生人数
-    contact_wechat: Optional[str] = None  # 联系方式（微信号），详情页仅登录用户可见
+    contact_wechat: Optional[str] = None  # 私密联系方式，仅授权且解锁后可见
+    contact_consent: bool = False  # 必须显式授权，旧客户端/旧帖默认不授权
 
     preferences: Optional[Dict[str, Any]] = None  # 其他偏好
 
@@ -301,42 +302,18 @@ def _profile_card_dict(user: User) -> dict:
     }
 
 
-class CommentCreateRequest(BaseModel):
-    """发表留言请求"""
-    content: str
 
 
-class ExchangeCreateRequest(BaseModel):
-    """发起交换微信申请"""
-    companion_id: int
-    to_user_id: int
-    message: Optional[str] = None
 
 
-class ExchangeHandleRequest(BaseModel):
-    """处理交换申请：accept / reject"""
-    action: str
 
 
-class TeamApplyRequest(BaseModel):
-    """申请加入队伍"""
-    message: Optional[str] = None
 
 
-class TeamHandleRequest(BaseModel):
-    """队长处理入队申请：approve / reject"""
-    member_id: int
-    action: str
 
 
-class TeamKickRequest(BaseModel):
-    """队长踢人"""
-    member_id: int
 
 
-class FlightStatusRequest(BaseModel):
-    """队员更新自己的机票状态: none/searching/booked"""
-    flight_status: str
 
 
 # ==================== API路由 ====================
@@ -691,17 +668,12 @@ async def publish_companion(request: CompanionPublishRequest, current_user: User
             good_at_photo=request.good_at_photo,
             user_male_count=request.user_male_count,
             user_female_count=request.user_female_count,
+            contact_wechat=(request.contact_wechat or '').strip()[:100] or None,
+            contact_consent=request.contact_consent,
             preferences=json.dumps(request.preferences or {}, ensure_ascii=False)
         )
 
         db.add(companion)
-
-        # 兼容老版本客户端：发布时带的微信号存入用户私密字段（帖子上不再展示）
-        wechat = (request.contact_wechat or '').strip()[:100]
-        if wechat:
-            publisher = db.query(User).filter(User.id == current_user.id).first()
-            if publisher and not getattr(publisher, "wechat_id", None):
-                publisher.wechat_id = wechat
 
         db.commit()
         db.refresh(companion)
@@ -929,7 +901,6 @@ async def match_companions(request: CompanionMatchRequest,
                     "user_male_count": getattr(companion, "user_male_count", 0),
                     "user_female_count": getattr(companion, "user_female_count", 1),
                     "current_people": f"{getattr(companion, 'user_male_count', 0)}男{getattr(companion, 'user_female_count', 1)}女",
-                    "team": _team_brief(db, companion),
                     "match_score": round(total_score, 2),
                     "similarity_score": round(similarity, 2),
                     "time_score": round(time_score, 2),
@@ -998,7 +969,6 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
                 "user_male_count": getattr(c, "user_male_count", 0),
                 "user_female_count": getattr(c, "user_female_count", 1),
                 "current_people": f"{getattr(c, 'user_male_count', 0)}男{getattr(c, 'user_female_count', 1)}女",
-                "team": _team_brief(db, c),
                 "created_at": c.created_at.strftime("%Y-%m-%d %H:%M")
             })
 
@@ -1045,7 +1015,6 @@ async def list_companions(limit: int = 20, offset: int = 0):
                 "user_male_count": getattr(c, "user_male_count", 0),
                 "user_female_count": getattr(c, "user_female_count", 1),
                 "current_people": f"{getattr(c, 'user_male_count', 0)}男{getattr(c, 'user_female_count', 1)}女",
-                "team": _team_brief(db, c),
                 "created_at": c.created_at.strftime("%Y-%m-%d %H:%M")
             })
 
@@ -1095,7 +1064,6 @@ async def get_my_companions(current_user: User = Depends(get_current_user_from_t
                 "user_male_count": getattr(c, "user_male_count", 0),
                 "user_female_count": getattr(c, "user_female_count", 1),
                 "current_people": f"{getattr(c, 'user_male_count', 0)}男{getattr(c, 'user_female_count', 1)}女",
-                "team": _team_brief(db, c),
                 "created_at": c.created_at.strftime("%Y-%m-%d %H:%M")
             })
 
@@ -1163,7 +1131,6 @@ async def get_companion_detail(companion_id: int, current_user: Optional[User] =
                 "view_count": getattr(companion, "view_count", 0) or 0,
                 "like_count": getattr(companion, "like_count", 0) or 0,
                 "liked_by_me": _liked_by_me(db, companion.id, current_user),
-                "team": _team_payload(db, companion, current_user),
                 "created_at": companion.created_at.strftime("%Y-%m-%d %H:%M")
             }
         }
@@ -1238,120 +1205,10 @@ async def get_user_profile(user_id: int):
 
 # ==================== 帖子留言 ====================
 
-@app.get("/api/companions/{companion_id}/comments")
-async def list_comments(companion_id: int, current_user: Optional[User] = Depends(get_optional_user)):
-    """留言列表（公开），按时间正序，附带留言者最新昵称头像"""
-    db = next(get_db())
-    try:
-        from models import Comment, Companion
-
-        if not db.query(Companion).filter(Companion.id == companion_id).first():
-            raise HTTPException(404, "行程不存在")
-
-        comments = db.query(Comment).filter(
-            Comment.companion_id == companion_id
-        ).order_by(Comment.created_at.asc(), Comment.id.asc()).all()
-
-        # 批量取留言者信息，避免 N+1
-        uids = {int(c.user_id) for c in comments if str(c.user_id).isdigit()}
-        users = {u.id: u for u in db.query(User).filter(User.id.in_(uids)).all()} if uids else {}
-
-        items = []
-        for c in comments:
-            u = users.get(int(c.user_id)) if str(c.user_id).isdigit() else None
-            items.append({
-                "comment_id": c.id,
-                "user_id": c.user_id,
-                "nickname": u.nickname if u else "旅行者",
-                "avatar_url": u.avatar_url if u else None,
-                "content": c.content,
-                "is_mine": current_user is not None and str(current_user.id) == str(c.user_id),
-                "created_at": c.created_at.strftime("%Y-%m-%d %H:%M") if c.created_at else ""
-            })
-
-        return {"success": True, "data": items, "total": len(items)}
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(500, f"查询失败: {str(e)}")
-    finally:
-        db.close()
 
 
-@app.post("/api/companions/{companion_id}/comments")
-async def create_comment(companion_id: int, req: CommentCreateRequest,
-                         current_user: User = Depends(get_current_user_from_token)):
-    """发表留言（需登录），内容过微信 msgSecCheck"""
-    content = (req.content or "").strip()
-    if not content:
-        raise HTTPException(400, "留言内容不能为空")
-    if len(content) > 500:
-        raise HTTPException(400, "留言最多500字")
-
-    check = msg_sec_check(content, current_user.openid, scene=2)
-    if not check["pass"]:
-        raise HTTPException(400, "留言包含违规内容，请修改")
-
-    db = next(get_db())
-    try:
-        from models import Comment, Companion
-
-        if not db.query(Companion).filter(Companion.id == companion_id).first():
-            raise HTTPException(404, "行程不存在")
-
-        comment = Comment(
-            companion_id=companion_id,
-            user_id=str(current_user.id),
-            content=content
-        )
-        db.add(comment)
-        db.commit()
-        db.refresh(comment)
-
-        return {
-            "success": True,
-            "data": {
-                "comment_id": comment.id,
-                "user_id": comment.user_id,
-                "nickname": current_user.nickname,
-                "avatar_url": current_user.avatar_url,
-                "content": comment.content,
-                "is_mine": True,
-                "created_at": comment.created_at.strftime("%Y-%m-%d %H:%M") if comment.created_at else ""
-            }
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(500, f"留言失败: {str(e)}")
-    finally:
-        db.close()
 
 
-@app.delete("/api/comments/{comment_id}")
-async def delete_comment(comment_id: int, current_user: User = Depends(get_current_user_from_token)):
-    """删除自己的留言"""
-    db = next(get_db())
-    try:
-        from models import Comment
-
-        comment = db.query(Comment).filter(Comment.id == comment_id).first()
-        if not comment:
-            raise HTTPException(404, "留言不存在")
-        if str(comment.user_id) != str(current_user.id):
-            raise HTTPException(403, "只能删除自己的留言")
-
-        db.delete(comment)
-        db.commit()
-        return {"success": True, "message": "已删除"}
-    except HTTPException:
-        raise
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(500, f"删除失败: {str(e)}")
-    finally:
-        db.close()
 
 
 # ==================== 交换微信 ====================
@@ -1360,216 +1217,18 @@ EXCHANGE_DAILY_LIMIT = 20          # 每人每天最多发起申请数
 EXCHANGE_REJECT_COOLDOWN_DAYS = 7  # 被拒后对同一人冷却天数
 
 
-def _exchange_dict(ex, db, me_id: int) -> dict:
-    """交换申请的对外序列化；accepted 时附上对方微信号"""
-    other_id = ex.to_user_id if ex.from_user_id == me_id else ex.from_user_id
-    other = db.query(User).filter(User.id == other_id).first()
-    item = {
-        "exchange_id": ex.id,
-        "companion_id": ex.companion_id,
-        "from_user_id": ex.from_user_id,
-        "to_user_id": ex.to_user_id,
-        "is_sender": ex.from_user_id == me_id,
-        "message": ex.message,
-        "status": ex.status,
-        "created_at": ex.created_at.strftime("%Y-%m-%d %H:%M") if ex.created_at else "",
-        "other": None,
-        "other_wechat_id": None,
-    }
-    if other:
-        item["other"] = {
-            "user_id": other.id,
-            "nickname": other.nickname,
-            "avatar_url": other.avatar_url,
-            **_profile_card_dict(other)
-        }
-        if ex.status == "accepted":
-            item["other_wechat_id"] = getattr(other, "wechat_id", None)
-    return item
 
 
-@app.post("/api/exchanges")
-async def create_exchange(req: ExchangeCreateRequest, current_user: User = Depends(get_current_user_from_token)):
-    """发起交换微信申请（帖主和留言者都可发起）"""
-    db = next(get_db())
-    try:
-        from models import ContactExchange, Companion, Comment
-
-        me = db.query(User).filter(User.id == current_user.id).first()
-        if not me:
-            raise HTTPException(401, "用户不存在")
-        if not getattr(me, "wechat_id", None):
-            raise HTTPException(400, "请先在「我的旅行名片」里填写你的微信号")
-        if req.to_user_id == me.id:
-            raise HTTPException(400, "不能和自己交换微信")
-
-        target = db.query(User).filter(User.id == req.to_user_id).first()
-        if not target:
-            raise HTTPException(404, "对方用户不存在")
-
-        companion = db.query(Companion).filter(Companion.id == req.companion_id).first()
-        if not companion:
-            raise HTTPException(404, "行程不存在")
-
-        # 双方必须与该帖相关：帖主，或在帖下留过言
-        def related(uid: int) -> bool:
-            if str(companion.user_id) == str(uid):
-                return True
-            return db.query(Comment).filter(
-                Comment.companion_id == companion.id,
-                Comment.user_id == str(uid)
-            ).first() is not None
-
-        if not related(me.id) or not related(target.id):
-            raise HTTPException(400, "请先在帖子下留言聊一聊，再申请交换微信")
-
-        # 同一对用户同一帖子：已通过则不必重复；有待处理则不能重发
-        existing = db.query(ContactExchange).filter(
-            ContactExchange.companion_id == companion.id,
-            ((ContactExchange.from_user_id == me.id) & (ContactExchange.to_user_id == target.id)) |
-            ((ContactExchange.from_user_id == target.id) & (ContactExchange.to_user_id == me.id))
-        ).order_by(ContactExchange.created_at.desc()).first()
-        if existing:
-            if existing.status == "accepted":
-                raise HTTPException(400, "你们已经交换过微信了，去「我的搭子」查看")
-            if existing.status == "pending":
-                if existing.from_user_id == me.id:
-                    raise HTTPException(400, "申请已发出，等待对方处理")
-                raise HTTPException(400, "对方已向你发出申请，去「我的搭子」处理即可")
-            # rejected：冷却期内不能再发
-            if existing.from_user_id == me.id and existing.handled_at:
-                cooldown_end = existing.handled_at + timedelta(days=EXCHANGE_REJECT_COOLDOWN_DAYS)
-                if datetime.now() < cooldown_end:
-                    raise HTTPException(400, f"对方暂未同意，{EXCHANGE_REJECT_COOLDOWN_DAYS}天后可再次申请")
-
-        # 每日发起上限
-        today_start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
-        today_count = db.query(ContactExchange).filter(
-            ContactExchange.from_user_id == me.id,
-            ContactExchange.created_at >= today_start
-        ).count()
-        if today_count >= EXCHANGE_DAILY_LIMIT:
-            raise HTTPException(400, "今日申请次数已用完，明天再来吧")
-
-        message = (req.message or "").strip()[:200]
-        if message:
-            check = msg_sec_check(message, me.openid, scene=2)
-            if not check["pass"]:
-                raise HTTPException(400, "附言包含违规内容，请修改")
-
-        ex = ContactExchange(
-            companion_id=companion.id,
-            from_user_id=me.id,
-            to_user_id=target.id,
-            message=message or None,
-            status="pending"
-        )
-        db.add(ex)
-        db.commit()
-        db.refresh(ex)
-        return {"success": True, "data": _exchange_dict(ex, db, me.id)}
-    except HTTPException:
-        db.rollback()
-        raise
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(500, f"申请失败: {str(e)}")
-    finally:
-        db.close()
 
 
-@app.post("/api/exchanges/{exchange_id}/handle")
-async def handle_exchange(exchange_id: int, req: ExchangeHandleRequest,
-                          current_user: User = Depends(get_current_user_from_token)):
-    """同意/拒绝交换申请（仅接收方）；同意后双方互见微信号"""
-    if req.action not in ("accept", "reject"):
-        raise HTTPException(400, "action 必须是 accept 或 reject")
-    db = next(get_db())
-    try:
-        from models import ContactExchange
-
-        ex = db.query(ContactExchange).filter(ContactExchange.id == exchange_id).first()
-        if not ex:
-            raise HTTPException(404, "申请不存在")
-        if ex.to_user_id != current_user.id:
-            raise HTTPException(403, "只能处理发给你的申请")
-        if ex.status != "pending":
-            raise HTTPException(400, "该申请已处理过")
-
-        if req.action == "accept":
-            me = db.query(User).filter(User.id == current_user.id).first()
-            if not getattr(me, "wechat_id", None):
-                raise HTTPException(400, "请先在「我的旅行名片」里填写你的微信号，再同意交换")
-
-        ex.status = "accepted" if req.action == "accept" else "rejected"
-        ex.handled_at = datetime.now()
-        db.commit()
-        db.refresh(ex)
-        return {"success": True, "data": _exchange_dict(ex, db, current_user.id)}
-    except HTTPException:
-        db.rollback()
-        raise
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(500, f"处理失败: {str(e)}")
-    finally:
-        db.close()
 
 
-@app.get("/api/exchanges/my")
-async def list_my_exchanges(current_user: User = Depends(get_current_user_from_token)):
-    """我的交换列表：收到的待处理 / 我发出的 / 已交换成功"""
-    db = next(get_db())
-    try:
-        from models import ContactExchange
-
-        rows = db.query(ContactExchange).filter(
-            (ContactExchange.from_user_id == current_user.id) |
-            (ContactExchange.to_user_id == current_user.id)
-        ).order_by(ContactExchange.created_at.desc()).limit(100).all()
-
-        received, sent, accepted = [], [], []
-        for ex in rows:
-            item = _exchange_dict(ex, db, current_user.id)
-            if ex.status == "accepted":
-                accepted.append(item)
-            elif ex.to_user_id == current_user.id and ex.status == "pending":
-                received.append(item)
-            elif ex.from_user_id == current_user.id:
-                sent.append(item)
-        return {"success": True, "received": received, "sent": sent, "accepted": accepted}
-    except Exception as e:
-        raise HTTPException(500, f"查询失败: {str(e)}")
-    finally:
-        db.close()
 
 
-@app.get("/api/exchanges/status")
-async def get_exchange_status(companion_id: int, other_user_id: int,
-                              current_user: User = Depends(get_current_user_from_token)):
-    """查询当前用户与某人在某帖下的交换状态（前端按钮态用）"""
-    db = next(get_db())
-    try:
-        from models import ContactExchange
-
-        ex = db.query(ContactExchange).filter(
-            ContactExchange.companion_id == companion_id,
-            ((ContactExchange.from_user_id == current_user.id) & (ContactExchange.to_user_id == other_user_id)) |
-            ((ContactExchange.from_user_id == other_user_id) & (ContactExchange.to_user_id == current_user.id))
-        ).order_by(ContactExchange.created_at.desc()).first()
-
-        if not ex:
-            return {"success": True, "status": "none", "data": None}
-        return {"success": True, "status": ex.status, "data": _exchange_dict(ex, db, current_user.id)}
-    except Exception as e:
-        raise HTTPException(500, f"查询失败: {str(e)}")
-    finally:
-        db.close()
 
 
 # ==================== 组队 / 社交化 ====================
 
-FLIGHT_STATUS_VALUES = {"none", "searching", "booked"}
 
 
 def _liked_by_me(db, companion_id, viewer):
@@ -1583,423 +1242,30 @@ def _liked_by_me(db, companion_id, viewer):
     ).first() is not None
 
 
-def _ensure_leader(db, companion):
-    """确保帖主有一条 leader 成员记录（老帖兼容兜底）。返回 leader 记录。"""
-    from models import TeamMember
-    try:
-        leader_uid = int(companion.user_id)
-    except (ValueError, TypeError):
-        return None
-    leader = db.query(TeamMember).filter(
-        TeamMember.companion_id == companion.id,
-        TeamMember.user_id == leader_uid,
-    ).first()
-    if not leader:
-        leader = TeamMember(
-            companion_id=companion.id, user_id=leader_uid,
-            role="leader", status="approved", flight_status="none",
-        )
-        db.add(leader)
-        db.flush()
-    return leader
 
 
-def _team_size(db, companion):
-    """队伍目标总人数（含队长）。优先用已存的 team_size，否则按 seeking.people_max+1。"""
-    ts = getattr(companion, "team_size", None)
-    if ts:
-        return ts
-    try:
-        seeking = json.loads(companion.seeking) if companion.seeking else {}
-        return int(seeking.get("people_max", 1) or 1) + 1
-    except (ValueError, TypeError, json.JSONDecodeError):
-        return 2
 
 
-def _approved_count(db, companion_id):
-    from models import TeamMember
-    return db.query(TeamMember).filter(
-        TeamMember.companion_id == companion_id,
-        TeamMember.status == "approved",
-    ).count()
 
 
-def _refresh_team_status(db, companion):
-    """根据已批准人数刷新 team_status（closed 不在此自动改回）。"""
-    if getattr(companion, "team_status", None) == "closed":
-        return companion.team_status
-    size = _team_size(db, companion)
-    approved = _approved_count(db, companion.id)
-    companion.team_status = "full" if approved >= size else "recruiting"
-    if getattr(companion, "team_size", None) is None:
-        companion.team_size = size
-    return companion.team_status
 
 
-def _member_dict(db, m, viewer_id, leader_id, can_see_wechat):
-    """成员对外序列化。can_see_wechat 控制是否附微信号。"""
-    u = db.query(User).filter(User.id == m.user_id).first()
-    item = {
-        "member_id": m.id,
-        "user_id": m.user_id,
-        "role": m.role,
-        "status": m.status,
-        "flight_status": m.flight_status or "none",
-        "message": m.message,
-        "is_me": viewer_id is not None and int(viewer_id) == int(m.user_id),
-        "nickname": u.nickname if u else None,
-        "avatar_url": u.avatar_url if u else None,
-        "wechat_id": None,
-    }
-    if u:
-        item.update(_profile_card_dict(u))
-        if can_see_wechat:
-            item["wechat_id"] = getattr(u, "wechat_id", None)
-    return item
 
 
-def _team_payload(db, companion, viewer):
-    """组装某帖的组队信息（详情页用）。"""
-    from models import TeamMember
-    _ensure_leader(db, companion)
-    db.flush()
-    size = _team_size(db, companion)
-    status = _refresh_team_status(db, companion)
-    db.commit()
-
-    leader_id = None
-    try:
-        leader_id = int(companion.user_id)
-    except (ValueError, TypeError):
-        pass
-    viewer_id = viewer.id if viewer else None
-    is_leader = viewer_id is not None and leader_id is not None and int(viewer_id) == leader_id
-
-    approved_members = db.query(TeamMember).filter(
-        TeamMember.companion_id == companion.id,
-        TeamMember.status == "approved",
-    ).order_by(TeamMember.role.desc(), TeamMember.created_at.asc()).all()
-
-    # 我（如果是已批准成员）能看队内所有人微信；队长能看全部
-    viewer_approved = viewer_id is not None and any(
-        int(m.user_id) == int(viewer_id) for m in approved_members
-    )
-    members = [
-        _member_dict(db, m, viewer_id, leader_id, can_see_wechat=(viewer_approved or is_leader))
-        for m in approved_members
-    ]
-
-    # 待审批申请（仅队长可见）
-    pending = []
-    if is_leader:
-        pend_rows = db.query(TeamMember).filter(
-            TeamMember.companion_id == companion.id,
-            TeamMember.status == "pending",
-        ).order_by(TeamMember.created_at.asc()).all()
-        pending = [_member_dict(db, m, viewer_id, leader_id, can_see_wechat=False) for m in pend_rows]
-
-    # 我的成员记录（用于前端按钮态）
-    my_member = None
-    if viewer_id is not None:
-        mine = db.query(TeamMember).filter(
-            TeamMember.companion_id == companion.id,
-            TeamMember.user_id == int(viewer_id),
-        ).order_by(TeamMember.created_at.desc()).first()
-        if mine:
-            my_member = {
-                "member_id": mine.id,
-                "role": mine.role,
-                "status": mine.status,
-                "flight_status": mine.flight_status or "none",
-            }
-
-    approved_count = len(members)
-    return {
-        "team_size": size,
-        "team_status": status,
-        "joined_count": approved_count,
-        "open_slots": max(0, size - approved_count),
-        "is_leader": is_leader,
-        "members": members,
-        "pending": pending,
-        "pending_count": len(pending),
-        "my_member": my_member,
-    }
 
 
-def _team_brief(db, companion):
-    """列表卡用的精简组队信息。"""
-    _ensure_leader(db, companion)
-    size = _team_size(db, companion)
-    status = _refresh_team_status(db, companion)
-    db.commit()
-    joined = _approved_count(db, companion.id)
-    return {
-        "team_size": size,
-        "team_status": status,
-        "joined_count": joined,
-        "open_slots": max(0, size - joined),
-        "view_count": getattr(companion, "view_count", 0) or 0,
-        "like_count": getattr(companion, "like_count", 0) or 0,
-    }
 
 
-@app.get("/api/companions/{companion_id}/team")
-async def get_team(companion_id: int, current_user: Optional[User] = Depends(get_optional_user)):
-    """获取某帖的组队信息（成员墙 / 待审批 / 我的状态）"""
-    db = next(get_db())
-    try:
-        from models import Companion
-        companion = db.query(Companion).filter(Companion.id == companion_id).first()
-        if not companion:
-            raise HTTPException(404, "行程不存在")
-        return {"success": True, "data": _team_payload(db, companion, current_user)}
-    except HTTPException:
-        db.rollback()
-        raise
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(500, f"查询失败: {str(e)}")
-    finally:
-        db.close()
 
 
-@app.post("/api/companions/{companion_id}/team/apply")
-async def apply_team(companion_id: int, req: TeamApplyRequest,
-                     current_user: User = Depends(get_current_user_from_token)):
-    """申请加入队伍（需先在帖下留言，且填了自己微信号）"""
-    db = next(get_db())
-    try:
-        from models import Companion, Comment, TeamMember
-
-        me = db.query(User).filter(User.id == current_user.id).first()
-        if not me:
-            raise HTTPException(401, "用户不存在")
-        if not getattr(me, "wechat_id", None):
-            raise HTTPException(400, "请先在「我的旅行名片」里填写你的微信号，通过后队长才能联系你")
-
-        companion = db.query(Companion).filter(Companion.id == companion_id).first()
-        if not companion:
-            raise HTTPException(404, "行程不存在")
-        if str(companion.user_id) == str(me.id):
-            raise HTTPException(400, "你是队长，无需申请加入自己的队伍")
-
-        _ensure_leader(db, companion)
-
-        # 满员 / 已关闭不可申请
-        status = _refresh_team_status(db, companion)
-        if status == "closed":
-            raise HTTPException(400, "该队伍已关闭招募")
-        if status == "full":
-            raise HTTPException(400, "队伍已满员")
-
-        # 先在帖下留过言才能申请（落实「先聊一聊再组队」）
-        commented = db.query(Comment).filter(
-            Comment.companion_id == companion.id,
-            Comment.user_id == str(me.id),
-        ).first()
-        if not commented:
-            raise HTTPException(400, "请先在帖子下留言聊一聊，再申请加入队伍")
-
-        # 已有记录处理
-        existing = db.query(TeamMember).filter(
-            TeamMember.companion_id == companion.id,
-            TeamMember.user_id == me.id,
-        ).order_by(TeamMember.created_at.desc()).first()
-        if existing:
-            if existing.status == "approved":
-                raise HTTPException(400, "你已在队伍中")
-            if existing.status == "pending":
-                raise HTTPException(400, "申请已提交，等待队长同意")
-            # rejected / removed / quit：允许重新申请（复用同一条记录）
-            existing.status = "pending"
-            existing.message = (req.message or "").strip()[:200] or None
-            existing.handled_at = None
-            existing.created_at = datetime.now()
-            db.commit()
-            db.refresh(existing)
-            return {"success": True, "message": "申请已提交", "member_id": existing.id}
-
-        message = (req.message or "").strip()[:200]
-        if message:
-            check = msg_sec_check(message, me.openid, scene=2)
-            if not check["pass"]:
-                raise HTTPException(400, "附言包含违规内容，请修改")
-
-        m = TeamMember(
-            companion_id=companion.id, user_id=me.id,
-            role="member", status="pending",
-            flight_status="none", message=message or None,
-        )
-        db.add(m)
-        db.commit()
-        db.refresh(m)
-        return {"success": True, "message": "申请已提交，等待队长同意", "member_id": m.id}
-    except HTTPException:
-        db.rollback()
-        raise
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(500, f"申请失败: {str(e)}")
-    finally:
-        db.close()
 
 
-@app.post("/api/companions/{companion_id}/team/handle")
-async def handle_team(companion_id: int, req: TeamHandleRequest,
-                      current_user: User = Depends(get_current_user_from_token)):
-    """队长同意 / 拒绝入队申请（同意=占位+双方微信互见+满员检测）"""
-    if req.action not in ("approve", "reject"):
-        raise HTTPException(400, "action 必须是 approve 或 reject")
-    db = next(get_db())
-    try:
-        from models import Companion, TeamMember
-
-        companion = db.query(Companion).filter(Companion.id == companion_id).first()
-        if not companion:
-            raise HTTPException(404, "行程不存在")
-        if str(companion.user_id) != str(current_user.id):
-            raise HTTPException(403, "只有队长可以处理申请")
-
-        m = db.query(TeamMember).filter(
-            TeamMember.id == req.member_id,
-            TeamMember.companion_id == companion.id,
-        ).first()
-        if not m:
-            raise HTTPException(404, "申请不存在")
-        if m.status != "pending":
-            raise HTTPException(400, "该申请已处理")
-
-        if req.action == "reject":
-            m.status = "rejected"
-            m.handled_at = datetime.now()
-            db.commit()
-            return {"success": True, "message": "已拒绝"}
-
-        # approve：满员校验 -> 占位
-        _ensure_leader(db, companion)
-        size = _team_size(db, companion)
-        if _approved_count(db, companion.id) >= size:
-            raise HTTPException(400, "队伍已满员，无法再同意")
-
-        m.status = "approved"
-        m.handled_at = datetime.now()
-        db.flush()
-
-        # 同意即解锁微信：双方互见 -> 复用 ContactExchange(accepted)
-        _grant_mutual_wechat(db, companion.id, int(companion.user_id), int(m.user_id))
-
-        _refresh_team_status(db, companion)
-        db.commit()
-        return {"success": True, "message": "已同意，微信已互相解锁",
-                "team_status": companion.team_status}
-    except HTTPException:
-        db.rollback()
-        raise
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(500, f"处理失败: {str(e)}")
-    finally:
-        db.close()
 
 
-def _grant_mutual_wechat(db, companion_id, leader_id, member_id):
-    """在队长与成员间写一条 accepted 的 ContactExchange（幂等），实现微信互见。"""
-    from models import ContactExchange
-    ex = db.query(ContactExchange).filter(
-        ContactExchange.companion_id == companion_id,
-        ((ContactExchange.from_user_id == leader_id) & (ContactExchange.to_user_id == member_id)) |
-        ((ContactExchange.from_user_id == member_id) & (ContactExchange.to_user_id == leader_id))
-    ).order_by(ContactExchange.created_at.desc()).first()
-    if ex:
-        if ex.status != "accepted":
-            ex.status = "accepted"
-            ex.handled_at = datetime.now()
-    else:
-        ex = ContactExchange(
-            companion_id=companion_id, from_user_id=member_id,
-            to_user_id=leader_id, message="组队入队自动解锁", status="accepted",
-            handled_at=datetime.now(),
-        )
-        db.add(ex)
 
 
-@app.post("/api/companions/{companion_id}/team/kick")
-async def kick_team(companion_id: int, req: TeamKickRequest,
-                    current_user: User = Depends(get_current_user_from_token)):
-    """队长踢人（释放名额，满员自动转回招募中）"""
-    db = next(get_db())
-    try:
-        from models import Companion, TeamMember
-
-        companion = db.query(Companion).filter(Companion.id == companion_id).first()
-        if not companion:
-            raise HTTPException(404, "行程不存在")
-        if str(companion.user_id) != str(current_user.id):
-            raise HTTPException(403, "只有队长可以移出队员")
-
-        m = db.query(TeamMember).filter(
-            TeamMember.id == req.member_id,
-            TeamMember.companion_id == companion.id,
-        ).first()
-        if not m:
-            raise HTTPException(404, "队员不存在")
-        if m.role == "leader":
-            raise HTTPException(400, "不能移出队长")
-        if m.status != "approved":
-            raise HTTPException(400, "该用户不是已入队成员")
-
-        m.status = "removed"
-        m.handled_at = datetime.now()
-        db.flush()
-        _refresh_team_status(db, companion)
-        db.commit()
-        return {"success": True, "message": "已移出该队员", "team_status": companion.team_status}
-    except HTTPException:
-        db.rollback()
-        raise
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(500, f"操作失败: {str(e)}")
-    finally:
-        db.close()
 
 
-@app.post("/api/companions/{companion_id}/flight-status")
-async def update_flight_status(companion_id: int, req: FlightStatusRequest,
-                               current_user: User = Depends(get_current_user_from_token)):
-    """队员更新自己的机票状态（只能改自己的；随时可进可退）"""
-    if req.flight_status not in FLIGHT_STATUS_VALUES:
-        raise HTTPException(400, "机票状态无效")
-    db = next(get_db())
-    try:
-        from models import Companion, TeamMember
-
-        companion = db.query(Companion).filter(Companion.id == companion_id).first()
-        if not companion:
-            raise HTTPException(404, "行程不存在")
-        _ensure_leader(db, companion)
-        db.flush()
-
-        m = db.query(TeamMember).filter(
-            TeamMember.companion_id == companion.id,
-            TeamMember.user_id == current_user.id,
-            TeamMember.status == "approved",
-        ).first()
-        if not m:
-            raise HTTPException(403, "只有已入队成员可以更新机票状态")
-
-        m.flight_status = req.flight_status
-        db.commit()
-        return {"success": True, "flight_status": m.flight_status}
-    except HTTPException:
-        db.rollback()
-        raise
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(500, f"更新失败: {str(e)}")
-    finally:
-        db.close()
 
 
 @app.post("/api/companions/{companion_id}/view")
@@ -2369,86 +1635,43 @@ async def get_cities(region: str, country: str, limit: int = 16):
         raise HTTPException(500, f"获取失败: {str(e)}")
 
 
-# ==================== 会员接口 ====================
-from services.permission_service import get_tier_status, ENABLE_MEMBERSHIP, TIERS, FEATURES
+# ==================== 联系方式额度（无支付/升级入口） ====================
+from services.contact_service import contact_status, membership_status
 
 
-class MembershipBuyRequest(BaseModel):
-    user_id: str
-    tier: str        # basic / vip
-    period: str      # quarterly / yearly
-    with_guide: bool = False  # 是否加购攻略
-
-
-@app.get("/api/membership/status")
-async def get_membership_status(current_user: User = Depends(get_current_user_from_token)):
-    """查询用户会员状态 - 已修复：从 token 获取 user_id"""
-    status = get_tier_status(str(current_user.id))
-    return {"success": True, **status}
-
-
-@app.get("/api/tiers")
-async def get_tiers():
-    """获取所有会员等级和价格（前端渲染定价页用）"""
-    return {"success": True, "tiers": TIERS, "features": FEATURES}
-
-
-@app.post("/api/membership/buy")
-async def buy_membership(request: MembershipBuyRequest, current_user: User = Depends(get_current_user_from_token)):
-    """购买/升级会员 - 已修复：从 token 获取 user_id，需接入真实支付"""
-    # 无支付校验，会员体系上线前整体关闭，防止免费拿VIP
-    if not ENABLE_MEMBERSHIP:
-        raise HTTPException(403, "会员功能暂未开放")
-    if request.tier not in ["basic", "vip"]:
-        raise HTTPException(400, "无效的会员等级")
-    if request.period not in ["quarterly", "yearly"]:
-        raise HTTPException(400, "无效的付费周期")
-
-    tier_info = TIERS[request.tier]
-    base_price = tier_info["price_quarterly"] if request.period == "quarterly" else tier_info["price_yearly"]
-    guide_addon = tier_info["guide_addon_quarterly"] if request.period == "quarterly" else tier_info["guide_addon_yearly"]
-    total_price = base_price + (guide_addon if request.with_guide else 0)
-
-    months = 3 if request.period == "quarterly" else 12
-    expired_at = datetime.now() + timedelta(days=months * 30)
-
+@app.get("/api/membership")
+def get_membership(current_user: User = Depends(get_current_user_from_token)):
     db = next(get_db())
     try:
-        from models import UserMembership
-        # 🔒 安全修复：从 current_user 获取真实 user_id
-        membership = db.query(UserMembership).filter(
-            UserMembership.user_id == current_user.id
-        ).first()
-
-        if membership:
-            membership.tier = request.tier
-            membership.guide_used = 0
-            membership.publish_used = 0
-            membership.expired_at = expired_at
-        else:
-            membership = UserMembership(
-                user_id=current_user.id,  # ✅ 从鉴权获取
-                tier=request.tier,
-                guide_used=0,
-                publish_used=0,
-                expired_at=expired_at,
-            )
-            db.add(membership)
-
-        db.commit()
-        return {
-            "success": True,
-            "message": f"开通成功，到期时间：{expired_at.strftime('%Y-%m-%d')}",
-            "price": total_price,
-            "tier": request.tier,
-            "tier_name": tier_info["name"],
-            "expired_at": expired_at.isoformat(),
-        }
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(500, f"开通失败: {str(e)}")
+        return membership_status(db, current_user.id)
     finally:
         db.close()
+
+
+@app.get("/api/companions/{companion_id}/contact")
+def get_contact(companion_id: int, current_user: User = Depends(get_current_user_from_token)):
+    db = next(get_db())
+    try:
+        return contact_status(db, companion_id, current_user.id)
+    finally:
+        db.close()
+
+
+@app.post("/api/companions/{companion_id}/contact")
+def unlock_contact(companion_id: int, current_user: User = Depends(get_current_user_from_token)):
+    db = next(get_db())
+    try:
+        return contact_status(db, companion_id, current_user.id, unlock=True)
+    finally:
+        db.close()
+
+
+
+
+
+
+
+
 
 
 if __name__ == "__main__":

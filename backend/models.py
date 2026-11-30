@@ -1,6 +1,6 @@
 """数据库模型"""
 
-from sqlalchemy import Column, Integer, String, Text, Date, DateTime
+from sqlalchemy import Column, Integer, String, Text, Date, DateTime, Boolean, UniqueConstraint
 from sqlalchemy.sql import func
 from database import Base
 
@@ -70,7 +70,8 @@ class Companion(Base):
     good_at_photo = Column(String(10), nullable=True, comment="拍照技能：一般/擅长/大师")
     user_male_count = Column(Integer, nullable=True, comment="男生人数")
     user_female_count = Column(Integer, nullable=True, comment="女生人数")
-    contact_wechat = Column(String(100), nullable=True, comment="联系方式（微信号），登录后在详情页可见")
+    contact_wechat = Column(String(100), nullable=True, comment="私密微信号，仅本帖授权且解锁后可见")
+    contact_consent = Column(Boolean, nullable=False, default=False, server_default="0", comment="发帖者显式授权展示微信")
 
     # 其他偏好（JSON存储，可选）
     preferences = Column(Text, nullable=True, comment="其他偏好")
@@ -158,6 +159,22 @@ class ContactExchange(Base):
 
     def __repr__(self):
         return f"<ContactExchange {self.id}: {self.from_user_id}->{self.to_user_id} {self.status}>"
+
+
+class ContactUnlock(Base):
+    """Lifetime directional viewer→publisher unlock, also the monthly debit ledger.
+
+    No FK cascade: deleting a post must never erase usage or lifetime entitlement.
+    charged_month is the Beijing calendar month; timestamps are UTC.
+    """
+    __tablename__ = "contact_unlocks"
+    __table_args__ = (UniqueConstraint("viewer_id", "publisher_id", name="uq_contact_viewer_publisher"),)
+
+    id = Column(Integer, primary_key=True)
+    viewer_id = Column(String(50), nullable=False, index=True)
+    publisher_id = Column(String(50), nullable=False)
+    charged_month = Column(String(7), nullable=False, index=True)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
 
 
 class UserMembership(Base):
