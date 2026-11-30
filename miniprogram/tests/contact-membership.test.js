@@ -11,7 +11,7 @@ function harness(file, responses = [], loggedIn = true, component = false) {
   const app = { globalData: { userInfo: loggedIn ? { nickname: '旅人' } : null, selectedCities: [] } }
   const wx = {
     getStorageSync: () => loggedIn ? 'token' : '',
-    request(opts) { calls.push(opts); const r = responses.shift(); if (r instanceof Error) opts.fail(r); else opts.success({ statusCode: r && r.detail ? 403 : 200, data: r }) },
+    request(opts) { calls.push(opts); const r = responses.shift(); if (typeof r === 'function') r(opts); else if (r instanceof Error) opts.fail(r); else opts.success({ statusCode: r && r.detail ? 403 : 200, data: r }) },
     navigateTo: opts => navigation.push(opts.url),
     showToast: opts => toasts.push(opts.title),
     showModal: opts => { if (opts.success) opts.success({ confirm: true }) },
@@ -25,10 +25,141 @@ function harness(file, responses = [], loggedIn = true, component = false) {
   const page = { ...definition, ...(component ? definition.methods : {}), data: JSON.parse(JSON.stringify(definition.data)), setData(update) { Object.assign(this.data, update) } }
   page.data.companionId = '42'
   page.data.isLoggedIn = loggedIn
-  return { page, calls, navigation, clipboard, toasts, logs, api: apiModule.exports }
+  if (page.syncContactIdentity) page.syncContactIdentity()
+  if (page.syncMembershipIdentity) page.syncMembershipIdentity()
+  return { page, calls, navigation, clipboard, toasts, logs, api: apiModule.exports, setToken(token) { wx.getStorageSync = () => token } }
 }
 const locked = { success: true, available: true, unlocked: false, contact_remaining: 3, contact_limit: 3, contact_used: 0 }
 const unlocked = { success: true, available: true, unlocked: true, wechat_id: 'travel_42', contact_remaining: 2, contact_limit: 3, contact_used: 1 }
+
+function deferred() {
+  let request
+  return { response: opts => { request = opts }, resolve: data => request.success({ statusCode: 200, data }), reject: () => request.fail(new Error('old offline')) }
+}
+const tick = () => new Promise(resolve => setImmediate(resolve))
+const member = { success: true, tier: 'basic', contact_remaining: 17, tiers: { basic: { name: '基础', contact_limit: 23 } } }
+
+for (const method of ['loadContact', 'onUnlockContact']) {
+  for (const outcome of ['success', 'failure', 'quota']) {
+    test(`${method}: old ${outcome} cannot expose A contact or overwrite B request`, async () => {
+      const late = deferred(), current = deferred()
+      const h = harness('pages/trip-detail/trip-detail.js', [locked, late.response, current.response])
+      await h.page.loadContact()
+      const pending = h.page[method]()
+      h.page.data.detail = {}
+      h.setToken('token-B')
+      h.page.onShow()
+      assert.equal(h.calls[1].header.Authorization, 'token')
+      assert.equal(h.calls[2].header.Authorization, 'token-B')
+      assert.equal(h.page.data.contact, null)
+      assert.equal(h.page.data.contactLoading, true)
+      if (outcome === 'failure') late.reject()
+      else late.resolve(outcome === 'quota' ? { detail: { message: '额度不足', contact_remaining: 0 } } : unlocked)
+      await pending
+      assert.equal(h.page.data.contact, null)
+      assert.equal(h.page.data.contactError, '')
+      assert.equal(h.page.data.contactLoading, true)
+      assert.equal(h.navigation.length, 0)
+      h.page.copyWechat()
+      assert.equal(h.clipboard.length, 0)
+      current.resolve({ ...locked, contact_remaining: 9 })
+      await tick()
+      assert.equal(h.page.data.contact.contact_remaining, 9)
+      assert.equal(h.page.data.contactLoading, false)
+    })
+  }
+}
+
+test('copy and unlock reject a cached contact immediately after token or trip changes', async () => {
+  for (const change of ['token', 'trip']) {
+    const h = harness('pages/trip-detail/trip-detail.js', [unlocked, locked])
+    await h.page.loadContact()
+    if (change === 'token') h.setToken('token-B')
+    else h.page.data.companionId = '99'
+    h.page.copyWechat()
+    assert.equal(h.clipboard.length, 0)
+    await h.page.onUnlockContact()
+    assert.equal(h.calls[1].method, 'GET')
+    assert.equal(h.page.data.contact.unlocked, false)
+  }
+})
+
+for (const outcome of ['success', 'failure']) {
+  test(`membership: old ${outcome} cannot overwrite new identity or loading`, async () => {
+    const old = deferred(), current = deferred()
+    const h = harness('pages/membership/membership.js', [old.response, current.response])
+    const pending = h.page.loadMembership()
+    h.setToken('token-B')
+    h.page.onShow()
+    assert.equal(h.calls.length, 2)
+    assert.equal(h.page.data.membership, null)
+    if (outcome === 'failure') old.reject()
+    else old.resolve(member)
+    await pending
+    assert.equal(h.page.data.membership, null)
+    assert.equal(h.page.data.error, '')
+    assert.equal(h.page.data.loading, true)
+    current.resolve({ ...member, contact_remaining: 8 })
+    await tick()
+    assert.equal(h.page.data.membership.contact_remaining, 8)
+    assert.equal(h.page.data.loading, false)
+  })
+}
+
+
+for (const kind of ['contact', 'membership']) {
+  for (const change of ['logout', 'roundtrip', 'unload', ...(kind === 'contact' ? ['trip'] : [])]) {
+    test(`${kind}: late response is invalid after ${change}`, async () => {
+      const old = deferred(), current = deferred()
+      const contact = kind === 'contact'
+      const h = harness(contact ? 'pages/trip-detail/trip-detail.js' : 'pages/membership/membership.js', [old.response, current.response])
+      const pending = contact ? h.page.loadContact() : h.page.loadMembership()
+      h.page.data.detail = {}
+      if (change === 'unload') h.page.onUnload()
+      else if (change === 'trip') { h.page.data.companionId = '99'; h.page.onShow() }
+      else {
+        h.setToken('')
+        h.page.onShow()
+        assert.equal(h.page.data[contact ? 'contact' : 'membership'], null)
+        assert.equal(h.page.data[contact ? 'contactLoading' : 'loading'], false)
+        if (change === 'roundtrip') { h.setToken('token'); h.page.onShow() }
+      }
+      const snapshot = JSON.stringify(h.page.data)
+      old.resolve(contact ? unlocked : member)
+      await pending
+      assert.equal(JSON.stringify(h.page.data), snapshot)
+      h.page.copyWechat && h.page.copyWechat()
+      assert.equal(h.clipboard.length, 0)
+      if (change === 'roundtrip' || change === 'trip') {
+        current.resolve(contact ? locked : { ...member, contact_remaining: 8 })
+        await tick()
+        assert.equal(h.page.data[contact ? 'contactLoading' : 'loading'], false)
+        assert.equal(h.page.data[contact ? 'contact' : 'membership'].contact_remaining, contact ? 3 : 8)
+      }
+    })
+  }
+}
+
+test('onShow preserves same-account unlocked contact but clears it before another account refresh', async () => {
+  const same = deferred(), other = deferred()
+  const h = harness('pages/trip-detail/trip-detail.js', [unlocked, same.response, other.response])
+  await h.page.loadContact()
+  h.page.data.detail = {}
+  h.page.onShow()
+  h.page.copyWechat()
+  assert.deepEqual(h.clipboard, ['travel_42'])
+  h.setToken('token-B')
+  h.page.onShow()
+  assert.equal(h.page.data.contact, null)
+  h.page.copyWechat()
+  assert.equal(h.clipboard.length, 1)
+  other.resolve({ ...locked, contact_remaining: 9 })
+  await tick()
+  same.resolve(unlocked)
+  await tick()
+  assert.equal(h.page.data.contact.unlocked, false)
+  assert.equal(h.page.data.contact.contact_remaining, 9)
+})
 
 test('detail initial state uses GET contact without exposing locked wechat', async () => {
   const h = harness('pages/trip-detail/trip-detail.js', [{ ...locked, wechat_id: 'must_hide' }])

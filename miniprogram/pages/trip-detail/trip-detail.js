@@ -30,10 +30,39 @@ Page({
   },
 
   onShow() {
-    const isLoggedIn = !!wx.getStorageSync('token')
-    this.setData({ isLoggedIn })
-    if (!isLoggedIn) this.setData({ contact: null, contactError: '' })
-    if (this.data.detail && isLoggedIn) this.loadContact()
+    const token = this.syncContactIdentity()
+    if (this.data.detail && token) this.loadContact()
+  },
+
+  onUnload() {
+    this._contactUnloaded = true
+    this._contactGeneration = (this._contactGeneration || 0) + 1
+  },
+
+  syncContactIdentity() {
+    const token = wx.getStorageSync('token') || ''
+    const id = this.data.companionId
+    if (this._contactToken !== token || this._contactId !== id) {
+      this._contactToken = token
+      this._contactId = id
+      this._contactGeneration = (this._contactGeneration || 0) + 1
+      // 身份/行程变化时同时移除微信、额度和旧请求的 loading 锁。
+      this.setData({ isLoggedIn: !!token, contact: null, contactError: '', contactLoading: false })
+    }
+    return token
+  },
+
+  beginContactRequest() {
+    const request = { token: this._contactToken, id: this._contactId, generation: (this._contactGeneration || 0) + 1 }
+    this._contactGeneration = request.generation
+    this.setData({ contactLoading: true, contactError: '' })
+    return request
+  },
+
+  isCurrentContactRequest(request) {
+    if (this._contactUnloaded) return false
+    this.syncContactIdentity()
+    return request.token === this._contactToken && request.id === this._contactId && request.generation === this._contactGeneration
   },
 
   onShareAppMessage() {
@@ -92,7 +121,8 @@ Page({
     wx.previewImage({ current: urls[idx], urls: urls })
   },
 
-  setContact(result) {
+  setContact(result, request) {
+    if (!this.isCurrentContactRequest(request)) return
     // 不信任未解锁响应内的微信字段，也不从公开详情/本地缓存获取微信。
     this.setData({
       contact: {
@@ -108,30 +138,32 @@ Page({
   },
 
   async loadContact() {
-    if (!wx.getStorageSync('token') || this.data.contactLoading) return
-    this.setData({ contactLoading: true, contactError: '' })
+    if (!this.syncContactIdentity() || this._contactUnloaded || this.data.contactLoading) return
+    const request = this.beginContactRequest()
     try {
-      const res = await api.getContact(this.data.companionId)
+      const res = await api.getContact(request.id)
+      if (!this.isCurrentContactRequest(request)) return
       if (!res || !res.success) throw res || new Error('获取联系方式状态失败')
-      if (wx.getStorageSync('token')) this.setContact(res)
+      this.setContact(res, request)
     } catch (err) {
-      this.setData({ contact: null, contactError: api.errorMessage(err, '获取联系方式状态失败，请重试') })
+      if (this.isCurrentContactRequest(request)) this.setData({ contact: null, contactError: api.errorMessage(err, '获取联系方式状态失败，请重试') })
     } finally {
-      this.setData({ contactLoading: false })
+      if (this.isCurrentContactRequest(request)) this.setData({ contactLoading: false })
     }
   },
 
   async onUnlockContact() {
-    if (!wx.getStorageSync('token')) { this.goLogin(); return }
-    if (this.data.contactLoading) return
+    if (!this.syncContactIdentity()) { this.goLogin(); return }
+    if (this._contactUnloaded || this.data.contactLoading) return
     const contact = this.data.contact
     if (!contact) { await this.loadContact(); return }
     if (contact.unlocked) { this.copyWechat(); return }
     if (contact.available === false) return
     if (contact.contact_remaining === 0) { this.goMembership(); return }
-    this.setData({ contactLoading: true, contactError: '' })
+    const request = this.beginContactRequest()
     try {
-      const res = await api.unlockContact(this.data.companionId)
+      const res = await api.unlockContact(request.id)
+      if (!this.isCurrentContactRequest(request)) return
       if (!res || !res.success) {
         const message = api.errorMessage(res, '查看失败，请重试')
         this.setData({ contactError: message })
@@ -140,16 +172,16 @@ Page({
         return
       }
       // 只采用服务端返回的额度；失败/重复点击从不在客户端扣次。
-      if (wx.getStorageSync('token')) this.setContact(res)
+      this.setContact(res, request)
     } catch (err) {
-      this.setData({ contactError: api.errorMessage(err, '网络错误，请稍后重试') })
+      if (this.isCurrentContactRequest(request)) this.setData({ contactError: api.errorMessage(err, '网络错误，请稍后重试') })
     } finally {
-      this.setData({ contactLoading: false })
+      if (this.isCurrentContactRequest(request)) this.setData({ contactLoading: false })
     }
   },
 
   copyWechat() {
-    if (!wx.getStorageSync('token')) return
+    if (!this.syncContactIdentity() || this._contactUnloaded) return
     const contact = this.data.contact
     if (!contact || !contact.unlocked || !contact.wechat_id) return
     wx.setClipboardData({ data: contact.wechat_id, success: () => wx.showToast({ title: '微信号已复制', icon: 'success' }) })
