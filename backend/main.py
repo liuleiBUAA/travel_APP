@@ -1570,6 +1570,17 @@ async def get_cities(region: str, country: str, limit: int = 16):
 from services.contact_service import contact_status, membership_status
 
 
+@app.get("/api/membership/status")
+def get_membership_status(current_user: User = Depends(get_current_user_from_token)):
+    """兼容攻略权限的只读状态接口，不公开旧价格或购买入口。"""
+    from services.permission_service import get_tier_status
+    status = get_tier_status(str(current_user.id))
+    return {
+        "success": True,
+        **{key: status[key] for key in ("tier", "tier_name", "expired_at", "features")},
+    }
+
+
 @app.get("/api/membership")
 def get_membership(current_user: User = Depends(get_current_user_from_token)):
     db = next(get_db())

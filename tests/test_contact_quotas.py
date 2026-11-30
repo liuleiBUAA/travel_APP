@@ -80,6 +80,53 @@ def test_membership_defaults_and_no_purchase_routes(env):
     assert '/api/membership/buy' not in paths
 
 
+@pytest.mark.parametrize('enabled', [False, True])
+def test_legacy_membership_status_preserves_read_only_guide_contract(env, monkeypatch, enabled):
+    from services import permission_service
+    client, factory, auth, _ = env
+    monkeypatch.setattr(permission_service, 'ENABLE_MEMBERSHIP', enabled)
+    expires = datetime(2099, 1, 1)
+    with factory() as db:
+        db.add(models.UserMembership(user_id='1', tier='basic', guide_used=4,
+                                     publish_used=2, expired_at=expires))
+        db.commit()
+    # permission_service imports database.get_db itself, not FastAPI dependencies.
+    # The env fixture redirects both engine and SessionLocal before any call.
+    calls = []
+    original = permission_service.get_tier_status
+    def tracked_status(uid):
+        calls.append(uid)
+        return original(uid)
+    monkeypatch.setattr(permission_service, 'get_tier_status', tracked_status)
+    assert client.get('/api/membership/status').status_code == 401
+    response = client.get('/api/membership/status?user_id=2', headers=auth())
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert calls == ['1']
+    assert data['success'] is True
+    assert data['tier'] == ('basic' if enabled else 'free')
+    assert data['tier_name'] == permission_service.TIERS[data['tier']]['name']
+    assert data['expired_at'] == (expires.isoformat() if enabled else None)
+    assert set(data['features']) == set(permission_service.FEATURES)
+    guide = data['features']['ai_guide']
+    assert guide['allowed'] is True
+    assert guide['remaining'] == (6 if enabled else -1)
+    assert 'note' in guide
+    assert data['features']['guide_library']['allowed'] is True
+    assert 'tiers' not in data
+    assert 'price' not in response.text and 'guide_addon' not in response.text
+    paths = main.app.openapi()['paths']
+    assert set(paths['/api/membership/status']) == {'get'}
+    assert '/api/tiers' not in paths and '/api/membership/buy' not in paths
+    # The new contact quota endpoint remains separate and unchanged.
+    quota = client.get('/api/membership', headers=auth()).json()
+    assert quota['tier'] == 'basic' and quota['contact_limit'] == 20
+    with factory() as db:
+        membership = db.query(models.UserMembership).filter_by(user_id='1').one()
+        assert (membership.guide_used, membership.publish_used, membership.expired_at) == (4, 2, expires)
+        assert db.query(models.ContactUnlock).count() == 0
+
+
 def test_contact_status_unlock_and_cross_post_lifetime(env):
     client, factory, auth, publish = env
     cid = publish()
