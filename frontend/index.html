@@ -223,6 +223,7 @@
                 </span>
                 <span id="userBarLoggedIn" style="display:none;color:#fff;font-size:14px;">
                     <strong id="userBarNickname"></strong>
+                    <button onclick="showMembershipModal()" class="header-btn header-btn-outline">会员额度</button>
                     <button onclick="showProfileModal()" class="header-btn header-btn-outline" style="margin-left:10px;padding:5px 14px;font-size:12px;">编辑资料</button>
                     <button onclick="logout()" style="background:none;color:rgba(255,255,255,0.6);border:none;cursor:pointer;font-size:12px;margin-left:6px;">退出</button>
                 </span>
@@ -395,6 +396,15 @@
                                 <input type="number" id="userFemaleCount" value="1" min="0" max="10">
                                 <span>女</span>
                             </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="contactWechatInput">微信号（选填）</label>
+                            <input type="text" id="contactWechatInput" maxlength="100" autocomplete="off" placeholder="不填也可发布路线" oninput="document.getElementById('contactConsent').checked = false">
+                            <label class="check-label" style="margin-top:10px;text-transform:none;">
+                                <input type="checkbox" id="contactConsent" autocomplete="off">
+                                我授权将此微信号用于本条路线，由其他用户按平台额度解锁查看
+                            </label>
+                            <small class="hint">不会直接公开展示；填写微信号后须主动勾选授权。</small>
                         </div>
                         <button type="submit" class="btn">发布行程</button>
                     </form>
@@ -704,6 +714,29 @@
         </div>
     </div>
 
+    <div id="contactModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="contactTitle">联系旅伴</h3>
+                <button class="close-btn" aria-label="关闭联系方式" onclick="closeContactModal()">&times;</button>
+            </div>
+            <p id="contactStatus" class="hint" aria-live="polite"></p>
+            <p id="contactWechat" style="padding:16px;overflow-wrap:anywhere;font-weight:600;"></p>
+            <button id="unlockContact" class="btn" disabled onclick="unlockContact()">解锁微信</button>
+        </div>
+    </div>
+    <div id="membershipModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="membershipTitle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="membershipTitle">会员联系额度</h3>
+                <button class="close-btn" aria-label="关闭会员额度" onclick="closeMembershipModal()">&times;</button>
+            </div>
+            <p id="membershipStatus" class="hint" aria-live="polite"></p>
+            <div id="membershipTiers"></div>
+            <p class="hint">价格待定，暂不开放购买、支付或升级。额度以服务端记录为准。</p>
+        </div>
+    </div>
+    <script src="js/contact.js"></script>
     <script>
         const API_BASE = 'http://localhost:8000/api';
 
@@ -1300,6 +1333,14 @@
             e.preventDefault();
 
             const resultDiv = document.getElementById('publishResult');
+            const token = localStorage.getItem('token');
+            if (!token) { showAuthModal('login'); return; }
+            const contactWechat = document.getElementById('contactWechatInput').value.trim();
+            const contactConsent = document.getElementById('contactConsent').checked;
+            if (contactWechat && !contactConsent) {
+                resultDiv.textContent = '请先主动勾选微信展示授权，或清空微信号后发布路线。';
+                return;
+            }
             resultDiv.innerHTML = '<div class="loading">正在发布...</div>';
 
             try {
@@ -1397,8 +1438,10 @@
                 // 发布搭子
                 const publishResponse = await fetch(`${API_BASE}/companions/publish`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: authHeaders(),
                     body: JSON.stringify({
+                        contact_consent: Boolean(contactWechat && contactConsent),
+                        ...(contactWechat && contactConsent ? { contact_wechat: contactWechat } : {}),
                         user_id: `user_${Date.now()}`,
                         user_name: document.getElementById('userName').value,
                         route_json: routeToPublish,
@@ -1423,6 +1466,9 @@
                 if (!publishResponse.ok) throw new Error('发布失败');
 
                 const publishData = await publishResponse.json();
+                if (!publishData.success) throw new Error(publishData.message || '发布失败');
+                document.getElementById('contactConsent').checked = false;
+                document.getElementById('contactWechatInput').value = '';
 
                 resultDiv.innerHTML = `
                     <div class="success">
@@ -1627,6 +1673,7 @@
                         💰 ${match.budget_level} · ⏱️ ${match.travel_pace || '不限'} · 📷 拍照${match.good_at_photo}<br>
                         📊 路线 ${Math.round(match.similarity_score * 100)}% · 时间 ${Math.round(match.time_score * 100)}% · 偏好 ${Math.round(match.preference_score * 100)}%
                     </div>
+                    ${contactButton(match.companion_id ?? match.id)}
                 </div>
             `).join('');
         }
@@ -1659,6 +1706,7 @@
                             <div class="match-info">
                                 ${c.current_people} · ${c.transport_mode} · ${c.budget_level} · ${c.travel_pace || '不限'}
                             </div>
+                            ${contactButton(c.id ?? c.companion_id)}
                         </div>
                     `).join('');
                 } else {
@@ -1687,6 +1735,7 @@
                             <div class="match-info">
                                 👥 找${companion.seeking.people_count}人 · ${companion.seeking.gender}
                             </div>
+                            ${contactButton(companion.id ?? companion.companion_id)}
                         </div>
                     `).join('');
                 }
@@ -1749,6 +1798,10 @@
         }
 
         function logout() {
+            closeContactModal();
+            closeMembershipModal();
+            document.getElementById('contactConsent').checked = false;
+            document.getElementById('contactWechatInput').value = '';
             localStorage.removeItem('token');
             localStorage.removeItem('nickname');
             currentUser = null;
@@ -1806,7 +1859,7 @@
             const token = localStorage.getItem('token');
             if (!token) return;
             try {
-                const res = await fetch(`${API_BASE}/auth/me?token=${encodeURIComponent(token)}`);
+                const res = await fetch(`${API_BASE}/auth/me`, { headers: authHeaders(), cache: 'no-store' });
                 const data = await res.json();
                 if (data.success) {
                     currentUser = { ...data, token };
