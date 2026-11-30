@@ -873,6 +873,8 @@ async def match_companions(request: CompanionMatchRequest,
             if True:  # 改为始终通过（硬性条件已在前面筛选）
                 matches.append({
                     "companion_id": companion.id,
+                    "view_count": getattr(companion, "view_count", 0) or 0,
+                    "like_count": getattr(companion, "like_count", 0) or 0,
                     "user_name": _get_display_name(db, companion.user_id, companion.user_name),
                     "route": companion_route,
                     "travel_date": companion.travel_date.strftime("%Y-%m-%d"),
@@ -942,6 +944,8 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
             display_name = _get_display_name(db, c.user_id, c.user_name)
             result.append({
                 "companion_id": c.id,
+                "view_count": getattr(c, "view_count", 0) or 0,
+                "like_count": getattr(c, "like_count", 0) or 0,
                 "user_name": display_name,
                 "route": json.loads(c.route_json),
                 "travel_date": c.travel_date.strftime("%Y-%m-%d"),
@@ -988,6 +992,8 @@ async def list_companions(limit: int = 20, offset: int = 0):
             display_name = _get_display_name(db, c.user_id, c.user_name)
             result.append({
                 "companion_id": c.id,
+                "view_count": getattr(c, "view_count", 0) or 0,
+                "like_count": getattr(c, "like_count", 0) or 0,
                 "user_name": display_name,
                 "route": json.loads(c.route_json),
                 "travel_date": c.travel_date.strftime("%Y-%m-%d"),
@@ -1037,6 +1043,8 @@ async def get_my_companions(current_user: User = Depends(get_current_user_from_t
             display_name = _get_display_name(db, c.user_id, c.user_name)
             result.append({
                 "companion_id": c.id,
+                "view_count": getattr(c, "view_count", 0) or 0,
+                "like_count": getattr(c, "like_count", 0) or 0,
                 "user_name": display_name,
                 "route": json.loads(c.route_json),
                 "travel_date": c.travel_date.strftime("%Y-%m-%d"),

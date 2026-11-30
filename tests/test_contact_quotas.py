@@ -180,6 +180,54 @@ def test_removed_social_routes_and_private_public_payloads(env):
     assert client.post(f'/api/companions/{cid}/view', headers=auth()).json()['view_count'] == 1
 
 
+@pytest.mark.parametrize('surface', ['list', 'search', 'match', 'my', 'detail'])
+def test_public_trip_counts_follow_real_views_and_likes_without_team(env, surface):
+    client, factory, auth, publish = env
+    cid = publish()
+
+    def assert_counts(views, likes):
+        if surface == 'match':
+            response = client.post('/api/companions/match', headers=auth(), json={
+                'route_json': {'cities': ['北京']}, 'travel_date': '2026-12-01',
+                'match_mode': 'fuzzy',
+            })
+        else:
+            path = {'list': '/api/companions/list',
+                    'search': '/api/companions/search?keyword=北京',
+                    'my': '/api/companions/my',
+                    'detail': f'/api/companions/{cid}'}[surface]
+            response = client.get(path, headers=auth(2) if surface == 'my' else {})
+        assert response.status_code == 200, response.text
+        assert '"team"' not in response.text
+        assert 'wx-secret' not in response.text and 'contact_wechat' not in response.text
+        payload = response.json()
+        rows = payload['matches'] if surface == 'match' else payload['data']
+        row = rows if surface == 'detail' else next(r for r in rows if r['companion_id'] == cid)
+        assert row['view_count'] == views
+        assert row['like_count'] == likes
+
+    assert_counts(0, 0)
+    # Drive the real write routes: anonymous views and duplicate users do not inflate counts.
+    assert client.post(f'/api/companions/{cid}/view').json()['view_count'] == 0
+    for uid, expected in [(1, 1), (1, 1), (3, 2)]:
+        response = client.post(f'/api/companions/{cid}/view', headers=auth(uid))
+        assert response.status_code == 200 and response.json()['view_count'] == expected
+    for uid, expected in [(1, 1), (3, 2)]:
+        response = client.post(f'/api/companions/{cid}/like', headers=auth(uid))
+        assert response.status_code == 200
+        assert response.json()['liked'] is True and response.json()['like_count'] == expected
+    assert_counts(2, 2)
+    response = client.post(f'/api/companions/{cid}/like', headers=auth())
+    assert response.status_code == 200
+    assert response.json()['liked'] is False and response.json()['like_count'] == 1
+    assert_counts(2, 1)
+    with factory() as db:
+        companion = db.get(models.Companion, cid)
+        assert (companion.view_count, companion.like_count) == (2, 1)
+        assert db.query(models.CompanionView).filter_by(companion_id=cid).count() == 2
+        assert db.query(models.CompanionLike).filter_by(companion_id=cid).count() == 1
+
+
 def test_month_boundary_expiry_config_and_lifetime_after_reset(env, monkeypatch):
     from services import contact_service
     client, factory, auth, publish = env
