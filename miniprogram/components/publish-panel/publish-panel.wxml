@@ -325,6 +325,17 @@
     </view>
   </view>
 
+  <view class="form-group contact-publish">
+    <view class="form-label">本条行程联系微信（选填）</view>
+    <input class="form-input" value="{{contactWechat}}" maxlength="50" placeholder="不填也可发布路线" bindinput="onContactWechatInput" />
+    <checkbox-group bindchange="onContactConsentChange">
+      <label class="contact-consent">
+        <checkbox value="consent" checked="{{contactConsent}}" color="#07c160" />
+        <text>我单独同意将本条行程填写的微信号提供给按会员额度查看的已登录用户，用于沟通旅行安排。</text>
+      </label>
+    </checkbox-group>
+    <view class="form-hint">此授权非默认勾选；仅填写微信时需要同意，不影响未填写微信的路线发布。请勿在公开标题、文字或图片中留下微信号。</view>
+  </view>
   <button class="btn-primary publish-btn" bindtap="publish">🚀 一键发布</button>
 
   <view wx:if="{{publishMsg}}" class="{{publishOk ? 'msg-success' : 'msg-error'}}">{{publishMsg}}</view>

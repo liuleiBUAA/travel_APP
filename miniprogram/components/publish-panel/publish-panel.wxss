@@ -403,3 +403,5 @@
   color: var(--c-text-faint);
   margin-top: 12rpx;
 }
+.contact-consent { display: flex; align-items: flex-start; font-size: 25rpx; line-height: 1.7; color: var(--c-text-sub); margin: 20rpx 0; }
+.contact-consent checkbox { flex-shrink: 0; }

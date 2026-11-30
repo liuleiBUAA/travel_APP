@@ -4,7 +4,7 @@
     <view class="avatar-placeholder">
       <text class="avatar-icon">👤</text>
     </view>
-    <text class="login-hint">登录后可发布行程、留言、交换微信</text>
+    <text class="login-hint">登录后可发布行程、按会员额度查看微信</text>
 
     <view class="card">
       <view wx:if="{{errorMsg}}" class="msg-error">{{errorMsg}}</view>
@@ -100,9 +100,9 @@
         <text class="menu-text">我的攻略</text>
         <text class="menu-arrow">›</text>
       </view>
-      <view class="menu-item" bindtap="goMyMatches">
+      <view class="menu-item" bindtap="goMembership">
         <text class="menu-icon">🤝</text>
-        <text class="menu-text">我的搭子</text>
+        <text class="menu-text">会员权益与微信额度</text>
         <text class="menu-arrow">›</text>
       </view>
       <view class="menu-item" bindtap="goSettings">

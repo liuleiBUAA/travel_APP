@@ -186,8 +186,8 @@ Page({
     wx.navigateTo({ url: '/pages/my-trips/my-trips' })
   },
   goMyGuides() { wx.showToast({ title: '功能开发中', icon: 'none' }) },
-  goMyMatches() {
-    wx.navigateTo({ url: '/pages/my-buddies/my-buddies' })
+  goMembership() {
+    wx.navigateTo({ url: '/pages/membership/membership' })
   },
   goSettings() { wx.showToast({ title: '功能开发中', icon: 'none' }) },
 })

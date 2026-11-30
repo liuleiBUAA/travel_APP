@@ -290,6 +290,17 @@
 }
 
 /* 每日行程 */
+.contact-quota, .contact-notice, .contact-membership {
+  font-size: 26rpx;
+  color: var(--c-text-sub);
+  line-height: 1.7;
+  margin: 16rpx 0;
+}
+.contact-quota, .contact-membership { color: var(--c-primary); }
+.contact-error { color: #dc2626; font-size: 26rpx; line-height: 1.6; margin: 16rpx 0; word-break: break-all; }
+.contact-value { word-break: break-all; }
+.contact-unlock { margin: 20rpx 0; }
+
 .itinerary-list {
   margin-top: 10rpx;
 }

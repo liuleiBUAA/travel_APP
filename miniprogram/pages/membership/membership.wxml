@@ -1,0 +1,31 @@
+<view class="container membership-page">
+  <view class="card">
+    <view class="card-title">会员权益</view>
+    <view class="membership-hint">按会员额度查看发布者已授权的微信。浏览攻略、搜索行程与寻找同行不受查看额度影响。</view>
+  </view>
+  <view wx:if="{{!isLoggedIn}}" class="card">
+    <view class="membership-hint">登录后查看你的会员权益与剩余额度</view>
+    <button class="btn-primary" bindtap="goLogin">去登录</button>
+  </view>
+  <view wx:elif="{{loading}}" class="card membership-hint">正在获取会员信息...</view>
+  <view wx:elif="{{error}}" class="card">
+    <view class="msg-error">{{error}}</view>
+    <button class="btn-primary" bindtap="loadMembership">重试</button>
+  </view>
+  <block wx:elif="{{membership}}">
+    <view class="card">
+      <view class="card-title">当前权益 · {{tierName}}</view>
+      <view class="quota-number">{{membership.contact_remaining}}<text class="quota-unit"> / {{membership.contact_limit}} 次剩余</text></view>
+      <view class="membership-hint">本月已查看 {{membership.contact_used}} 次；月度额度以服务端统计为准。</view>
+    </view>
+    <view class="card">
+      <view class="card-title">各档权益</view>
+      <view wx:for="{{tiers}}" wx:key="key" class="tier-row">
+        <text>{{item.name}}{{item.key === membership.tier ? '（当前）' : ''}}</text>
+        <text>{{item.contact_limit}} 次查看额度</text>
+      </view>
+      <view class="membership-hint">额度以服务端返回为准；已解锁的微信可重复查看，不重复扣次。</view>
+    </view>
+  </block>
+  <view class="card membership-hint">会员价格与开通方式待确定，当前暂未开放付费开通。请勿向陌生人转账或代付。</view>
+</view>

@@ -36,6 +36,8 @@ Component({
     customUploading: false,   // 上传中标志
     // 表单
     userName: '',
+    contactWechat: '',
+    contactConsent: false,
     travelDate: '',
     todayStr: '',
     peopleMin: '1',
@@ -524,6 +526,14 @@ Component({
       this.setData({ budgetSelected: list })
     },
 
+    onContactWechatInput(e) {
+      this.setData({ contactWechat: e.detail.value, contactConsent: false })
+    },
+
+    onContactConsentChange(e) {
+      this.setData({ contactConsent: e.detail.value.indexOf('consent') !== -1 })
+    },
+
     // ---- 发布 ----
     async publish() {
       const d = this.data
@@ -540,6 +550,12 @@ Component({
             }
           }
         })
+        return
+      }
+
+      const contactWechat = (d.contactWechat || '').trim()
+      if (contactWechat && !d.contactConsent) {
+        wx.showToast({ title: '请单独勾选同意微信展示授权', icon: 'none' })
         return
       }
 
@@ -665,6 +681,8 @@ Component({
 
         // 发布 - ✅ 修复: 不传 user_id 和 user_name，后端从 token 自动获取
         const pubRes = await api.publishCompanion({
+          contact_wechat: contactWechat || null,
+          contact_consent: !!(contactWechat && d.contactConsent),
           route_json: route,
           travel_date: d.travelDate,
           duration_days: (d.inputMode === 'custom' || route.route_type === 'cities_only') ? (route.total_days || null) : (route.total_days || 10),
@@ -683,8 +701,9 @@ Component({
           user_female_count: parseInt(d.userFemaleCount)
         })
 
+        if (!pubRes || !pubRes.success) throw new Error(api.errorMessage(pubRes, '发布失败'))
         wx.hideLoading()
-        this.setData({ publishMsg: '发布成功！ID: ' + pubRes.companion_id, publishOk: true })
+        this.setData({ publishMsg: '发布成功！ID: ' + pubRes.companion_id, publishOk: true, contactConsent: false })
 
         // 自动搜索匹配的搭子
         try {
@@ -729,7 +748,7 @@ Component({
 
       } catch (err) {
         wx.hideLoading()
-        this.setData({ publishMsg: '发布失败: ' + (err.errMsg || '网络错误'), publishOk: false })
+        this.setData({ publishMsg: '发布失败: ' + api.errorMessage(err, '网络错误'), publishOk: false })
       }
     }
   }

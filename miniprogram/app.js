@@ -11,7 +11,7 @@ App({
 
   onLaunch() {
     // 不设登录门槛：启动直接进首页，游客可浏览攻略/搭子列表。
-    // 仅在发布行程、留言、申请交换微信等写操作时，才引导用户到 pages/login 授权登录。
+    // 仅在发布行程、点赞、查看微信等需身份操作时，引导用户到 pages/login 授权登录。
     this.wxLogin = this.wxLogin.bind(this)
   },
 

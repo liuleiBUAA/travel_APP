@@ -25,13 +25,12 @@ Page({
           if (c.travel_date && c.travel_date.length >= 10) {
             dateShort = c.travel_date.slice(5)  // "08-15"
           }
-          // 还差几人：seeking.people_max - 已组队人数（真实字段，缺省不显示）
+          // 展示找搭子需求人数，不计算入队/剩余席位。
           let needText = ''
           const seeking = c.seeking || {}
           const wantMax = seeking.people_max
-          const cur = (c.user_male_count || 0) + (c.user_female_count || 0)
-          if (typeof wantMax === 'number' && wantMax > cur) {
-            needText = '还差 ' + (wantMax - cur) + ' 人'
+          if (typeof wantMax === 'number' && wantMax > 0) {
+            needText = '寻找 ' + (seeking.people_min || 1) + '-' + wantMax + ' 人同行'
           }
           return {
             ...c,

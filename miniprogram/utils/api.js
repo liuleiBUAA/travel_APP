@@ -10,7 +10,8 @@ function getToken() {
 function request(url, method, data) {
   return new Promise((resolve, reject) => {
     const token = getToken()
-    console.log('[API请求]', method || 'GET', url, 'token:', token ? token.substring(0, 20) + '...' : '无', data ? JSON.stringify(data).substring(0, 100) : '')
+    // 不记录请求/响应正文或登录凭证，避免微信等私密信息进入控制台日志。
+    console.log('[API请求]', method || 'GET', url)
     wx.request({
       url: BASE_URL + url,
       method: method || 'GET',
@@ -20,7 +21,7 @@ function request(url, method, data) {
         ...(token ? { 'Authorization': token } : {})
       },
       success(res) {
-        console.log('[API响应]', url, '状态:', res.statusCode, JSON.stringify(res.data).substring(0, 300))
+        console.log('[API响应]', url, '状态:', res.statusCode)
         resolve(res.data)
       },
       fail(err) {
@@ -131,44 +132,27 @@ module.exports = {
   deleteCompanion(id) {
     return request(`/companions/${id}`, 'DELETE')
   },
-  // 留言
-  getComments(companionId) {
-    return request(`/companions/${companionId}/comments`)
+  // 联系方式由服务端验证授权和额度，客户端不预扣次数
+  getContact(companionId) {
+    return request(`/companions/${companionId}/contact`)
   },
-  postComment(companionId, content) {
-    return request(`/companions/${companionId}/comments`, 'POST', { content })
+  unlockContact(companionId) {
+    return request(`/companions/${companionId}/contact`, 'POST', {})
   },
-  deleteComment(commentId) {
-    return request(`/comments/${commentId}`, 'DELETE')
+  getMembership() {
+    return request('/membership')
   },
-  // 交换微信
-  createExchange(companionId, toUserId, message) {
-    return request('/exchanges', 'POST', { companion_id: companionId, to_user_id: toUserId, message: message || null })
-  },
-  handleExchange(exchangeId, action) {
-    return request(`/exchanges/${exchangeId}/handle`, 'POST', { action })
-  },
-  getMyExchanges() {
-    return request('/exchanges/my')
-  },
-  getExchangeStatus(companionId, otherUserId) {
-    return request(`/exchanges/status?companion_id=${companionId}&other_user_id=${otherUserId}`)
-  },
-  // 组队 / 社交
-  getTeam(companionId) {
-    return request(`/companions/${companionId}/team`)
-  },
-  applyTeam(companionId, message) {
-    return request(`/companions/${companionId}/team/apply`, 'POST', { message: message || null })
-  },
-  handleTeam(companionId, memberId, action) {
-    return request(`/companions/${companionId}/team/handle`, 'POST', { member_id: memberId, action })
-  },
-  kickTeam(companionId, memberId) {
-    return request(`/companions/${companionId}/team/kick`, 'POST', { member_id: memberId })
-  },
-  updateFlightStatus(companionId, flightStatus) {
-    return request(`/companions/${companionId}/flight-status`, 'POST', { flight_status: flightStatus })
+  errorMessage(error, fallback) {
+    const value = error && (error.detail !== undefined ? error.detail : error)
+    if (typeof value === 'string') return value || fallback || '操作失败'
+    if (Array.isArray(value)) return value.map(item => module.exports.errorMessage(item, fallback)).join('；')
+    if (value && typeof value === 'object') {
+      const message = value.message || value.msg || value.errMsg || value.error
+      if (message) return module.exports.errorMessage(message, fallback)
+      if (value.detail) return module.exports.errorMessage(value.detail, fallback)
+      if (Object.keys(value).length) return JSON.stringify(value)
+    }
+    return fallback || '网络错误，请稍后重试'
   },
   addView(companionId) {
     return request(`/companions/${companionId}/view`, 'POST', {})
