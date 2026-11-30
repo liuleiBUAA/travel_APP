@@ -1189,10 +1189,6 @@ async def get_user_profile(user_id: int):
         db.close()
 
 
-EXCHANGE_DAILY_LIMIT = 20          # 每人每天最多发起申请数
-EXCHANGE_REJECT_COOLDOWN_DAYS = 7  # 被拒后对同一人冷却天数
-
-
 def _liked_by_me(db, companion_id, viewer):
     """当前用户是否已点赞该帖。"""
     if viewer is None:

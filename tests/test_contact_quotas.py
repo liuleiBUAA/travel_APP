@@ -215,6 +215,35 @@ def test_init_db_migrates_existing_schema_without_granting_consent(tmp_path, mon
     engine.dispose()
 
 
+def test_existing_unlock_remains_available_at_zero_balance_and_no_reciprocal_wechat_required(env):
+    client, factory, auth, publish = env
+    with factory() as db:
+        db.query(models.User).filter_by(id=1).update({'wechat_id': None})
+        # Legacy accepted exchanges are not new quota entitlements.
+        db.add(models.ContactExchange(companion_id=1, from_user_id=1, to_user_id=2, status='accepted'))
+        db.commit()
+    cids = [publish(uid=i) for i in range(2, 6)]
+    locked = client.get(f'/api/companions/{cids[0]}/contact', headers=auth()).json()
+    assert locked['unlocked'] is False and 'wechat_id' not in locked
+    for cid in cids[:3]:
+        assert client.post(f'/api/companions/{cid}/contact', headers=auth()).status_code == 200
+    assert client.post(f'/api/companions/{cids[3]}/contact', headers=auth()).status_code == 403
+    unlocked = client.post(f'/api/companions/{cids[0]}/contact', headers=auth()).json()
+    assert unlocked['unlocked'] is True and unlocked['contact_used'] == 3
+    assert unlocked['contact_remaining'] == 0
+    reverse = client.get(f'/api/companions/{publish(uid=1)}/contact', headers=auth(2)).json()
+    assert reverse['unlocked'] is False
+
+
+@pytest.mark.parametrize('tier,limit', [('basic', 20), ('vip', 60), ('invalid', 3)])
+def test_membership_tier_limits(env, tier, limit):
+    client, factory, auth, _ = env
+    with factory() as db:
+        db.add(models.UserMembership(user_id='1', tier=tier))
+        db.commit()
+    assert client.get('/api/membership', headers=auth()).json()['contact_limit'] == limit
+
+
 def test_concurrent_duplicate_unlock_only_charges_once(env):
     client, _, auth, publish = env
     cids = [publish() for _ in range(8)]
