@@ -20,9 +20,9 @@ os.environ["DEV_AUTH"] = "1"
 sys.path.insert(0, str(Path(__file__).parent))
 
 # 测试用独立数据库
-TEST_DB = Path(__file__).parent / "test_travel_pace.db"
-if TEST_DB.exists():
-    TEST_DB.unlink()
+import tempfile
+_test_directory = tempfile.TemporaryDirectory()
+TEST_DB = Path(_test_directory.name) / 'test.db'
 
 import database as _database_mod
 from sqlalchemy import create_engine

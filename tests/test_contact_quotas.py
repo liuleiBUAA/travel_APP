@@ -35,6 +35,7 @@ hc.PermissionBoundary = type('PermissionBoundary', (), {})
 sys.modules['harness'] = h
 sys.modules['harness.constraints'] = hc
 import models
+models.Base.metadata.create_all(database.engine)
 import main
 from fastapi.testclient import TestClient
 from services.auth_service import create_token
@@ -130,6 +131,88 @@ def test_removed_social_routes_and_private_public_payloads(env):
     # Browsing behavior and domestic place normalization remain live.
     assert client.post(f'/api/companions/{cid}/view', headers=auth()).json()['view_count'] == 1
     assert client.post(f'/api/companions/{cid}/view', headers=auth()).json()['view_count'] == 1
+
+
+def test_month_boundary_expiry_config_and_lifetime_after_reset(env, monkeypatch):
+    from services import contact_service
+    client, factory, auth, publish = env
+    monkeypatch.setenv('CONTACT_LIMIT_BASIC', '5')
+    monkeypatch.setenv('CONTACT_LIMIT_FREE', '1')
+    with factory() as db:
+        db.add(models.UserMembership(user_id='1', tier='basic', expired_at=datetime(2027, 1, 1, 0, 0)))
+        db.commit()
+    monkeypatch.setattr(contact_service, 'utc_now', lambda: datetime(2026, 12, 31, 15, 59, 59, tzinfo=timezone.utc))
+    cid = publish()
+    assert client.post(f'/api/companions/{cid}/contact', headers=auth()).json()['contact_used'] == 1
+    data = client.get('/api/membership', headers=auth()).json()
+    assert (data['tier'], data['contact_limit'], data['contact_month']) == ('basic', 5, '2026-12')
+    monkeypatch.setattr(contact_service, 'utc_now', lambda: datetime(2026, 12, 31, 16, 0, tzinfo=timezone.utc))
+    reset = client.get('/api/membership', headers=auth()).json()
+    assert reset['contact_month'] == '2027-01' and reset['contact_used'] == 0
+    assert client.post(f'/api/companions/{cid}/contact', headers=auth()).json()['contact_used'] == 0
+    monkeypatch.setattr(contact_service, 'utc_now', lambda: datetime(2027, 1, 1, 0, 0, tzinfo=timezone.utc))
+    expired = client.get('/api/membership', headers=auth()).json()
+    assert (expired['tier'], expired['contact_limit']) == ('free', 1)
+
+
+def test_authorization_is_rechecked_after_unlock_and_deleted_post_never_refunds(env):
+    client, factory, auth, publish = env
+    cid = publish()
+    assert client.post(f'/api/companions/{cid}/contact', headers=auth()).status_code == 200
+    with factory() as db:
+        db.query(models.Companion).filter_by(id=cid).update({'contact_consent': False})
+        db.commit()
+    data = client.get(f'/api/companions/{cid}/contact', headers=auth()).json()
+    assert data['available'] is False and 'wechat_id' not in data
+    assert client.post(f'/api/companions/{cid}/contact', headers=auth()).status_code == 403
+    assert client.delete(f'/api/companions/{cid}', headers=auth(2)).status_code == 200
+    other = publish()
+    assert client.post(f'/api/companions/{other}/contact', headers=auth()).json()['contact_used'] == 1
+
+
+def test_missing_post_and_unique_constraint(env):
+    from sqlalchemy.exc import IntegrityError
+    client, factory, auth, _ = env
+    assert client.get('/api/companions/999/contact', headers=auth()).status_code == 404
+    assert client.post('/api/companions/999/contact', headers=auth()).status_code == 404
+    with factory() as db:
+        db.add(models.ContactUnlock(viewer_id='1', publisher_id='2', charged_month='2026-01'))
+        db.commit()
+        db.add(models.ContactUnlock(viewer_id='1', publisher_id='2', charged_month='2026-02'))
+        with pytest.raises(IntegrityError):
+            db.commit()
+
+
+def test_migration_idempotent_preserves_legacy_data_and_never_grants_consent(tmp_path):
+    from migrate_contact_quotas import migrate
+    engine = create_engine(f'sqlite:///{tmp_path}/legacy.db')
+    with engine.begin() as conn:
+        conn.execute(text('CREATE TABLE companions (id INTEGER PRIMARY KEY, contact_wechat VARCHAR(100))'))
+        conn.execute(text("INSERT INTO companions VALUES (1, 'old-private')"))
+        for table in ('comments', 'team_members', 'contact_exchanges'):
+            conn.execute(text(f'CREATE TABLE {table} (id INTEGER PRIMARY KEY, content TEXT)'))
+            conn.execute(text(f"INSERT INTO {table} VALUES (1, 'preserve')"))
+    migrate(engine)
+    migrate(engine)
+    with engine.connect() as conn:
+        assert conn.execute(text('SELECT contact_consent, contact_wechat FROM companions')).one() == (0, 'old-private')
+        for table in ('comments', 'team_members', 'contact_exchanges'):
+            assert conn.execute(text(f'SELECT content FROM {table}')).scalar() == 'preserve'
+        assert conn.execute(text('SELECT COUNT(*) FROM contact_unlocks')).scalar() == 0
+    engine.dispose()
+
+
+def test_init_db_migrates_existing_schema_without_granting_consent(tmp_path, monkeypatch):
+    engine = create_engine(f'sqlite:///{tmp_path}/startup.db')
+    with engine.begin() as conn:
+        conn.execute(text('CREATE TABLE companions (id INTEGER PRIMARY KEY, contact_wechat TEXT)'))
+        conn.execute(text("INSERT INTO companions VALUES (1, 'old-secret')"))
+    monkeypatch.setattr(database, 'engine', engine)
+    database.init_db()
+    database.init_db()
+    with engine.connect() as conn:
+        assert conn.execute(text('SELECT contact_consent FROM companions')).scalar() == 0
+    engine.dispose()
 
 
 def test_concurrent_duplicate_unlock_only_charges_once(env):

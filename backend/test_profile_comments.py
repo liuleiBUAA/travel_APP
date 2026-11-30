@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""
-用户旅行名片 + 帖子留言功能测试
-
-运行方式（本地无 harness 模块，测试内置 stub）：
-    python3 test_profile_comments.py
-或:
-    pytest test_profile_comments.py -v
-"""
+"""旅行名片与公开主页回归；留言接口已移除。"""
 
 import os
 import sys
@@ -17,9 +10,9 @@ os.environ["DEV_AUTH"] = "1"  # 测试用 dev 模式登录
 sys.path.insert(0, str(Path(__file__).parent))
 
 # 测试用独立数据库
-TEST_DB = Path(__file__).parent / "test_profile_comments.db"
-if TEST_DB.exists():
-    TEST_DB.unlink()
+import tempfile
+_test_directory = tempfile.TemporaryDirectory()
+TEST_DB = Path(_test_directory.name) / 'test.db'
 
 import database as _database_mod
 from sqlalchemy import create_engine
@@ -29,6 +22,8 @@ _test_engine = create_engine(f"sqlite:///{TEST_DB}", connect_args={"check_same_t
 _database_mod.engine = _test_engine
 _database_mod.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=_test_engine)
 _database_mod.DATABASE_PATH = str(TEST_DB)
+import models
+_database_mod.Base.metadata.create_all(bind=_test_engine)
 
 
 def _install_harness_stub():
@@ -205,91 +200,6 @@ def test_public_profile_404():
     assert res.status_code == 404
 
 
-# ==================== 留言 ====================
-
-def test_comment_crud_flow():
-    author = _login("author1")
-    cid = _publish_companion(author["token"])
-
-    visitor = _login("visitor1")
-
-    # 未登录不能发
-    res = client.post(f"/api/companions/{cid}/comments", json={"content": "你好"})
-    assert res.status_code in (401, 403, 422)
-
-    # 登录后发留言
-    res = client.post(f"/api/companions/{cid}/comments", headers=_auth(visitor["token"]),
-                      json={"content": "行程能调整一天吗？"})
-    assert res.status_code == 200, res.text
-    comment = res.json()["data"]
-    assert comment["content"] == "行程能调整一天吗？"
-    assert comment["is_mine"] is True
-
-    # 列表公开可见（未登录），is_mine 为 False
-    res = client.get(f"/api/companions/{cid}/comments")
-    assert res.status_code == 200
-    items = res.json()["data"]
-    assert len(items) == 1
-    assert items[0]["is_mine"] is False
-    assert items[0]["nickname"] == "用户visitor1"
-
-    # 作者视角 is_mine 也是 False（不是自己的留言）
-    res = client.get(f"/api/companions/{cid}/comments", headers=_auth(author["token"]))
-    assert res.json()["data"][0]["is_mine"] is False
-
-    # 留言者视角 is_mine = True
-    res = client.get(f"/api/companions/{cid}/comments", headers=_auth(visitor["token"]))
-    assert res.json()["data"][0]["is_mine"] is True
-
-    comment_id = items[0]["comment_id"]
-
-    # 别人不能删
-    res = client.delete(f"/api/comments/{comment_id}", headers=_auth(author["token"]))
-    assert res.status_code == 403
-
-    # 本人能删
-    res = client.delete(f"/api/comments/{comment_id}", headers=_auth(visitor["token"]))
-    assert res.status_code == 200
-    assert client.get(f"/api/companions/{cid}/comments").json()["total"] == 0
-
-
-def test_comment_validation():
-    u = _login("frank")
-    cid = _publish_companion(u["token"])
-
-    # 空留言
-    res = client.post(f"/api/companions/{cid}/comments", headers=_auth(u["token"]),
-                      json={"content": "   "})
-    assert res.status_code == 400
-
-    # 超长
-    res = client.post(f"/api/companions/{cid}/comments", headers=_auth(u["token"]),
-                      json={"content": "字" * 501})
-    assert res.status_code == 400
-
-    # 不存在的帖子
-    res = client.post("/api/companions/999999/comments", headers=_auth(u["token"]),
-                      json={"content": "hello"})
-    assert res.status_code == 404
-
-
-def test_comment_sec_check_rejected(monkeypatch=None):
-    """msgSecCheck 不通过时留言被拒"""
-    u = _login("grace")
-    cid = _publish_companion(u["token"])
-
-    import main as main_mod
-    original = main_mod.msg_sec_check
-    main_mod.msg_sec_check = lambda content, openid, scene=2: {"pass": False, "label": "100"}
-    try:
-        res = client.post(f"/api/companions/{cid}/comments", headers=_auth(u["token"]),
-                          json={"content": "测试违规内容被拦截"})
-        assert res.status_code == 400
-        assert "违规" in res.json()["detail"]
-    finally:
-        main_mod.msg_sec_check = original
-
-
 # ==================== 详情页 author ====================
 
 def test_detail_includes_author_card():
@@ -305,27 +215,3 @@ def test_detail_includes_author_card():
     assert author["budget_level"] == "舒适"
     assert author["driving"] == "愿意当司机"
     assert "openid" not in author
-
-
-def _run_all():
-    fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
-    passed = failed = 0
-    for fn in fns:
-        try:
-            fn()
-            print(f"✅ {fn.__name__}")
-            passed += 1
-        except Exception as e:
-            import traceback
-            print(f"❌ {fn.__name__}: {e}")
-            traceback.print_exc()
-            failed += 1
-    print(f"\n{'🎉' if failed == 0 else '💥'} {passed} passed, {failed} failed")
-    return failed
-
-
-if __name__ == "__main__":
-    code = _run_all()
-    if TEST_DB.exists():
-        TEST_DB.unlink()
-    sys.exit(code)

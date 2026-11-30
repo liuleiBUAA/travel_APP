@@ -302,20 +302,6 @@ def _profile_card_dict(user: User) -> dict:
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 # ==================== API路由 ====================
 
 @app.get("/")
@@ -1203,32 +1189,8 @@ async def get_user_profile(user_id: int):
         db.close()
 
 
-# ==================== 帖子留言 ====================
-
-
-
-
-
-
-
-# ==================== 交换微信 ====================
-
 EXCHANGE_DAILY_LIMIT = 20          # 每人每天最多发起申请数
 EXCHANGE_REJECT_COOLDOWN_DAYS = 7  # 被拒后对同一人冷却天数
-
-
-
-
-
-
-
-
-
-
-
-
-# ==================== 组队 / 社交化 ====================
-
 
 
 def _liked_by_me(db, companion_id, viewer):
@@ -1240,32 +1202,6 @@ def _liked_by_me(db, companion_id, viewer):
         CompanionLike.companion_id == companion_id,
         CompanionLike.user_id == viewer.id,
     ).first() is not None
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 @app.post("/api/companions/{companion_id}/view")
@@ -1589,7 +1525,6 @@ async def voice_assistant(request: VoiceAssistantRequest):
     return base
 
 
-
 @app.get("/api/destinations/structure")
 async def get_destination_structure():
     """获取完整的目的地结构（区域→国家→城市）"""
@@ -1664,14 +1599,6 @@ def unlock_contact(companion_id: int, current_user: User = Depends(get_current_u
         return contact_status(db, companion_id, current_user.id, unlock=True)
     finally:
         db.close()
-
-
-
-
-
-
-
-
 
 
 if __name__ == "__main__":

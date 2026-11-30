@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""
-组队 + 社交化功能测试（申请加入 / 队长同意-踢人 / 机票状态 / 浏览 / 点赞）
-
-运行方式：
-    python3 test_team_social.py
-或:
-    pytest test_team_social.py -v
-"""
+"""保留的浏览去重与点赞回归；组队/机票接口已移除。"""
 
 import os
 import sys
@@ -16,9 +9,9 @@ from pathlib import Path
 os.environ["DEV_AUTH"] = "1"
 sys.path.insert(0, str(Path(__file__).parent))
 
-TEST_DB = Path(__file__).parent / "test_team_social.db"
-if TEST_DB.exists():
-    TEST_DB.unlink()
+import tempfile
+_test_directory = tempfile.TemporaryDirectory()
+TEST_DB = Path(_test_directory.name) / 'test.db'
 
 import database as _database_mod
 from sqlalchemy import create_engine
@@ -113,180 +106,7 @@ def _publish(token: str, people_max: int = 2) -> int:
     return data["data"]["companion_id"] if "data" in data else data["companion_id"]
 
 
-def _comment(token: str, cid: int, text: str = "想加入，有问题问下"):
-    res = client.post(f"/api/companions/{cid}/comments", headers=_auth(token), json={"content": text})
-    assert res.status_code == 200, res.text
-
-
 # ==================== 组队主流程 ====================
-
-def test_team_leader_auto_created():
-    """发帖后队长自动成为 leader，team_size = people_max+1，状态 recruiting"""
-    leader = _login("t_leader1")
-    cid = _publish(leader["token"], people_max=2)
-    res = client.get(f"/api/companions/{cid}/team", headers=_auth(leader["token"]))
-    assert res.status_code == 200, res.text
-    team = res.json()["data"]
-    assert team["team_size"] == 3       # 2 + 队长
-    assert team["joined_count"] == 1    # 仅队长
-    assert team["open_slots"] == 2
-    assert team["team_status"] == "recruiting"
-    assert team["is_leader"] is True
-    assert len(team["members"]) == 1
-    assert team["members"][0]["role"] == "leader"
-
-
-def test_apply_requires_comment_and_wechat():
-    leader = _login("t_leader2")
-    cid = _publish(leader["token"])
-    applicant = _login("t_app2")
-
-    # 没填微信 -> 拒
-    res = client.post(f"/api/companions/{cid}/team/apply", headers=_auth(applicant["token"]), json={})
-    assert res.status_code == 400
-    assert "微信" in res.json()["detail"]
-
-    # 填了微信但没留言 -> 拒
-    _set_wechat(applicant["token"], "app2_wx")
-    res = client.post(f"/api/companions/{cid}/team/apply", headers=_auth(applicant["token"]), json={})
-    assert res.status_code == 400
-    assert "留言" in res.json()["detail"]
-
-    # 留言后可申请
-    _comment(applicant["token"], cid)
-    res = client.post(f"/api/companions/{cid}/team/apply", headers=_auth(applicant["token"]),
-                      json={"message": "我也想去巴黎"})
-    assert res.status_code == 200, res.text
-
-
-def test_full_join_flow_and_wechat_unlock():
-    """申请 -> 队长同意 -> 占位 + 微信互见"""
-    leader = _login("t_leader3")
-    _set_wechat(leader["token"], "leader3_wx")
-    cid = _publish(leader["token"], people_max=1)  # team_size=2，只能加1人
-
-    app1 = _login("t_app3a")
-    _set_wechat(app1["token"], "app3a_wx")
-    _comment(app1["token"], cid)
-    r = client.post(f"/api/companions/{cid}/team/apply", headers=_auth(app1["token"]), json={})
-    assert r.status_code == 200
-    member_id = r.json()["member_id"]
-
-    # 队长看到 pending
-    team = client.get(f"/api/companions/{cid}/team", headers=_auth(leader["token"])).json()["data"]
-    assert team["pending_count"] == 1
-    # pending 时不解锁微信
-    assert team["pending"][0]["wechat_id"] is None
-
-    # 非队长不能审批
-    other = _login("t_other3")
-    r = client.post(f"/api/companions/{cid}/team/handle", headers=_auth(other["token"]),
-                    json={"member_id": member_id, "action": "approve"})
-    assert r.status_code == 403
-
-    # 队长同意
-    r = client.post(f"/api/companions/{cid}/team/handle", headers=_auth(leader["token"]),
-                    json={"member_id": member_id, "action": "approve"})
-    assert r.status_code == 200, r.text
-    assert r.json()["team_status"] == "full"  # 2/2 满员
-
-    # 成员视角能看到队长微信
-    team = client.get(f"/api/companions/{cid}/team", headers=_auth(app1["token"])).json()["data"]
-    assert team["joined_count"] == 2
-    assert team["my_member"]["status"] == "approved"
-    leader_member = [m for m in team["members"] if m["role"] == "leader"][0]
-    assert leader_member["wechat_id"] == "leader3_wx"
-
-    # 满员后新人不能申请
-    app2 = _login("t_app3b")
-    _set_wechat(app2["token"], "app3b_wx")
-    _comment(app2["token"], cid)
-    r = client.post(f"/api/companions/{cid}/team/apply", headers=_auth(app2["token"]), json={})
-    assert r.status_code == 400
-    assert "满员" in r.json()["detail"]
-
-
-def test_kick_releases_slot_and_reopens():
-    leader = _login("t_leader4")
-    _set_wechat(leader["token"], "leader4_wx")
-    cid = _publish(leader["token"], people_max=1)
-
-    app1 = _login("t_app4")
-    _set_wechat(app1["token"], "app4_wx")
-    _comment(app1["token"], cid)
-    r = client.post(f"/api/companions/{cid}/team/apply", headers=_auth(app1["token"]), json={})
-    member_id = r.json()["member_id"]
-    client.post(f"/api/companions/{cid}/team/handle", headers=_auth(leader["token"]),
-                json={"member_id": member_id, "action": "approve"})
-
-    # 满员
-    team = client.get(f"/api/companions/{cid}/team", headers=_auth(leader["token"])).json()["data"]
-    assert team["team_status"] == "full"
-
-    # 队员视角拿到自己的 member_id 用于踢人参数（队长也可从 members 取）
-    full_team = client.get(f"/api/companions/{cid}/team", headers=_auth(leader["token"])).json()["data"]
-    member_row = [m for m in full_team["members"] if m["role"] == "member"][0]
-
-    # 不能踢队长
-    leader_row = [m for m in full_team["members"] if m["role"] == "leader"][0]
-    r = client.post(f"/api/companions/{cid}/team/kick", headers=_auth(leader["token"]),
-                    json={"member_id": leader_row["member_id"]})
-    assert r.status_code == 400
-
-    # 踢队员
-    r = client.post(f"/api/companions/{cid}/team/kick", headers=_auth(leader["token"]),
-                    json={"member_id": member_row["member_id"]})
-    assert r.status_code == 200, r.text
-    assert r.json()["team_status"] == "recruiting"  # 释放名额转回招募
-
-    # 被踢者可以再申请（默认允许）
-    r = client.post(f"/api/companions/{cid}/team/apply", headers=_auth(app1["token"]), json={})
-    assert r.status_code == 200, r.text
-
-
-def test_flight_status_self_only():
-    leader = _login("t_leader5")
-    _set_wechat(leader["token"], "leader5_wx")
-    cid = _publish(leader["token"], people_max=2)
-
-    app1 = _login("t_app5")
-    _set_wechat(app1["token"], "app5_wx")
-    _comment(app1["token"], cid)
-    r = client.post(f"/api/companions/{cid}/team/apply", headers=_auth(app1["token"]), json={})
-    mid = r.json()["member_id"]
-    client.post(f"/api/companions/{cid}/team/handle", headers=_auth(leader["token"]),
-                json={"member_id": mid, "action": "approve"})
-
-    # 队员更新自己的机票状态
-    r = client.post(f"/api/companions/{cid}/flight-status", headers=_auth(app1["token"]),
-                    json={"flight_status": "booked"})
-    assert r.status_code == 200, r.text
-    assert r.json()["flight_status"] == "booked"
-
-    # 非法值被拒
-    r = client.post(f"/api/companions/{cid}/flight-status", headers=_auth(app1["token"]),
-                    json={"flight_status": "xxx"})
-    assert r.status_code == 400
-
-    # 非队员（未入队）不能改
-    outsider = _login("t_out5")
-    r = client.post(f"/api/companions/{cid}/flight-status", headers=_auth(outsider["token"]),
-                    json={"flight_status": "searching"})
-    assert r.status_code == 403
-
-    # 状态体现在成员墙
-    team = client.get(f"/api/companions/{cid}/team", headers=_auth(leader["token"])).json()["data"]
-    m = [x for x in team["members"] if x["role"] == "member"][0]
-    assert m["flight_status"] == "booked"
-
-
-def test_leader_cannot_apply_own():
-    leader = _login("t_leader6")
-    _set_wechat(leader["token"], "leader6_wx")
-    cid = _publish(leader["token"])
-    r = client.post(f"/api/companions/{cid}/team/apply", headers=_auth(leader["token"]), json={})
-    assert r.status_code == 400
-    assert "队长" in r.json()["detail"]
 
 
 # ==================== 浏览 / 点赞 ====================
@@ -339,41 +159,4 @@ def test_like_toggle():
     detail = client.get(f"/api/companions/{cid}", headers=_auth(u["token"])).json()["data"]
     assert detail["like_count"] == 1
     assert detail["liked_by_me"] is True
-    assert detail["team"]["team_size"] >= 2
-
-
-def test_list_includes_team_brief():
-    leader = _login("t_leader9")
-    cid = _publish(leader["token"])
-    res = client.get("/api/companions/list")
-    assert res.status_code == 200
-    items = res.json()["data"]
-    target = [x for x in items if x["companion_id"] == cid][0]
-    assert "team" in target
-    assert target["team"]["team_size"] >= 2
-    assert "view_count" in target["team"]
-    assert "like_count" in target["team"]
-
-
-def _run_all():
-    fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
-    passed = failed = 0
-    for fn in fns:
-        try:
-            fn()
-            print(f"✅ {fn.__name__}")
-            passed += 1
-        except Exception as e:
-            import traceback
-            print(f"❌ {fn.__name__}: {e}")
-            traceback.print_exc()
-            failed += 1
-    print(f"\n{'🎉' if failed == 0 else '💥'} {passed} passed, {failed} failed")
-    return failed
-
-
-if __name__ == "__main__":
-    code = _run_all()
-    if TEST_DB.exists():
-        TEST_DB.unlink()
-    sys.exit(1 if code else 0)
+    assert "team" not in detail
