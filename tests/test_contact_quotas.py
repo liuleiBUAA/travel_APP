@@ -359,3 +359,21 @@ def test_concurrent_distinct_publishers_cannot_exceed_limit(env):
     assert all('额度' in r.json()['detail'] for r in responses if r.status_code == 403)
     membership = client.get('/api/membership', headers=auth()).json()
     assert membership['contact_used'] == 3 and membership['contact_remaining'] == 0
+
+
+def test_publish_validation_gets_user_id_and_never_sees_private_wechat(env, monkeypatch):
+    client, _, auth, publish = env
+    seen = []
+    monkeypatch.setattr(main.harness, 'validate_companion_data', lambda data: seen.append(data) or [])
+    publish(uid=2, wechat='wx-secret')
+    assert seen and seen[0]['user_id'] == '2'
+    assert 'contact_wechat' not in seen[0]
+    assert 'wx-secret' not in repr(seen)
+
+
+@pytest.mark.parametrize('consent', [False, None])
+def test_publish_without_consent_does_not_store_wechat(env, consent):
+    _, factory, _, publish = env
+    cid = publish(consent=consent, wechat='wx-unconsented')
+    with factory() as db:
+        assert db.query(models.Companion).filter_by(id=cid).one().contact_wechat is None

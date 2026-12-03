@@ -596,7 +596,8 @@ async def upload_image(file: UploadFile = File(...),
 async def publish_companion(request: CompanionPublishRequest, current_user: User = Depends(get_current_user_from_token)):
     """发布找搭子信息 - 已修复：从 token 获取 user_id"""
     # Harness 约束：发布前验证数据完整性
-    publish_data = request.model_dump()
+    # user_id 来自 token；私密微信号不进入校验/日志
+    publish_data = {**request.model_dump(exclude={"contact_wechat"}), "user_id": str(current_user.id)}
     issues = harness.validate_companion_data(publish_data)
     if issues:
         print(f"⚠️ Harness 数据验证: {issues}")
@@ -654,7 +655,8 @@ async def publish_companion(request: CompanionPublishRequest, current_user: User
             good_at_photo=request.good_at_photo,
             user_male_count=request.user_male_count,
             user_female_count=request.user_female_count,
-            contact_wechat=(request.contact_wechat or '').strip()[:100] or None,
+            # 未显式授权不保存微信号
+            contact_wechat=((request.contact_wechat or '').strip()[:100] or None) if request.contact_consent else None,
             contact_consent=request.contact_consent,
             preferences=json.dumps(request.preferences or {}, ensure_ascii=False)
         )
