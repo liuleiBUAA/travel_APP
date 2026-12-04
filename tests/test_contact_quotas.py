@@ -426,18 +426,44 @@ def test_publish_trims_and_saves_contact_without_exposing_it(env):
         assert db.get(models.User, 2).wechat_id == 'private2'
 
 
+@pytest.mark.parametrize('initial', [None, ''], ids=['unset', 'empty'])
+def test_first_publish_remembers_wechat_for_same_account_only(env, initial):
+    client, factory, auth, publish = env
+    with factory() as db:
+        db.get(models.User, 2).wechat_id = initial
+        db.commit()
+
+    cid = publish(uid=2, wechat='  remember-for-next-trip  ')
+    assert client.get('/api/auth/me', headers=auth(2)).json()['wechat_id'] == 'remember-for-next-trip'
+    assert client.get('/api/auth/me', headers=auth(1)).json()['wechat_id'] == 'private1'
+    assert 'remember-for-next-trip' not in client.get('/api/users/2/profile').text
+    assert 'remember-for-next-trip' not in client.get(f'/api/companions/{cid}').text
+
+    response = client.post('/api/companions/publish', headers=auth(2), json={
+        **PUBLISH_ROUTE, 'contact_wechat': 'remember-for-next-trip', 'contact_consent': False,
+    })
+    assert response.status_code == 400
+    publish(uid=2, wechat='different-post-only')
+    assert client.get('/api/auth/me', headers=auth(2)).json()['wechat_id'] == 'remember-for-next-trip'
+
+
 def test_publish_storage_failure_does_not_echo_private_wechat(env, monkeypatch):
     client, factory, auth, _ = env
+    with factory() as db:
+        db.get(models.User, 2).wechat_id = None
+        db.commit()
 
     def fail_commit(db):
         raise RuntimeError('insert parameters include wx-private')
-
     monkeypatch.setattr(factory.class_, 'commit', fail_commit)
     response = client.post('/api/companions/publish', headers=auth(2), json={
         **PUBLISH_ROUTE, 'contact_wechat': 'wx-private', 'contact_consent': True,
     })
     assert response.status_code == 500, response.text
     assert 'wx-private' not in response.text
+    with factory() as db:
+        assert db.get(models.User, 2).wechat_id is None
+        assert db.query(models.Companion).count() == 0
 
 
 @pytest.mark.parametrize('contact,code', INVALID_CONTACT)

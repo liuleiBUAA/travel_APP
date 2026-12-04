@@ -685,7 +685,11 @@ async def publish_companion(request: CompanionPublishRequest, current_user: User
         )
 
         db.add(companion)
-
+        # Save the private default in the same transaction, only if still unset.
+        db.query(User).filter(
+            User.id == current_user.id,
+            User.wechat_id.is_(None) | (User.wechat_id == ""),
+        ).update({User.wechat_id: wechat}, synchronize_session=False)
         db.commit()
         db.refresh(companion)
 
