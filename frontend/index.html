@@ -404,7 +404,7 @@
                                 <input type="checkbox" id="contactConsent" autocomplete="off">
                                 我授权将此微信号用于本条路线，由其他用户按平台额度解锁查看
                             </label>
-                            <small class="hint">微信号不会直接公开展示，发布前须主动勾选授权。</small>
+                            <small class="hint">未设置名片微信号时，发布成功后会私密保存，之后自动带入。每条行程仍需单独勾选授权。</small>
                         </div>
                         <button type="submit" class="btn">发布行程</button>
                     </form>
@@ -1498,6 +1498,7 @@
                 if (!isCurrent()) return;
                 if (!publishData.success) throw new Error(publishData.message || '发布失败');
                 clearPublishWechat();
+                void restoreLogin();
 
                 resultDiv.innerHTML = `
                     <div class="success">

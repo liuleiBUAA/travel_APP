@@ -38,6 +38,7 @@
           <block wx:if="{{index === publishIndex}}">
             <view class="cc-row">本条行程联系微信（必填）</view>
             <input class="form-input" value="{{contactWechat}}" maxlength="50" placeholder="请输入微信号" disabled="{{publishing}}" bindinput="onContactWechatInput" />
+            <view class="cc-row">未设置名片微信号时，发布成功后会私密保存，之后自动带入。</view>
             <checkbox-group class="cc-row" bindchange="onContactConsentChange">
               <label><checkbox value="consent" checked="{{contactConsent}}" disabled="{{publishing}}" color="#07c160" />我同意将本条行程的微信号提供给按会员额度查看的已登录用户，用于沟通旅行安排。</label>
             </checkbox-group>

@@ -9,7 +9,7 @@
       </view>
       <view class="card-form-item">
         <text class="card-form-label">个人微信号（私密，不直接公开）</text>
-        <input class="card-wechat-input" value="{{editWechat}}" maxlength="50" placeholder="行程联系微信需在发布时单独填写并授权" bindinput="onWechatInput" />
+        <input class="card-wechat-input" value="{{editWechat}}" maxlength="50" placeholder="发布时自动带入，每条行程单独授权" bindinput="onWechatInput" />
       </view>
       <view class="card-form-item">
         <text class="card-form-label">消费习惯</text>

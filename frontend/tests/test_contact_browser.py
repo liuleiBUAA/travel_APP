@@ -103,6 +103,8 @@ class ContactBrowserTests(unittest.TestCase):
                 data.update(count=1, matches=[POST])
             elif url.path == '/api/companions/publish':
                 data.update(companion_id=8)
+                if not self.profile_wechat:
+                    self.profile_wechat = req.post_data_json['contact_wechat']
             elif url.path == '/api/routes/generate':
                 data.update(route=POST['route'])
             elif url.path == '/api/destinations/countries':
@@ -197,7 +199,7 @@ class ContactBrowserTests(unittest.TestCase):
         self.assertIs(calls[0][2]['contact_consent'], True)
         self.assertEqual(calls[0][3].get('authorization'), 'local-test-token')
         expect(self.page.locator('#contactConsent')).not_to_be_checked()
-        expect(self.page.locator('#contactWechatInput')).to_be_empty()
+        expect(self.page.locator('#contactWechatInput')).to_have_value('publish_wechat')
         self.assertEqual(calls[0][2]['route_json']['cities'], ['巴黎', '里昂'])
         expect(self.page.locator('#publishResult')).to_contain_text('找到')
         self.assertTrue(any(c[1] == '/api/companions/match' for c in self.calls))

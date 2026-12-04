@@ -334,7 +334,7 @@
         <text>我单独同意将本条行程填写的微信号提供给按会员额度查看的已登录用户，用于沟通旅行安排。</text>
       </label>
     </checkbox-group>
-    <view class="form-hint">个人名片的微信号可自动带入并修改，但发布前仍须手动勾选。请勿在公开标题、文字或图片中留下微信号。</view>
+    <view class="form-hint">未设置名片微信号时，发布成功后会私密保存，之后自动带入。每条行程仍需单独勾选授权。请勿在公开标题、文字或图片中留下微信号。</view>
   </view>
   <button class="btn-primary publish-btn" bindtap="publish">🚀 一键发布</button>
 
