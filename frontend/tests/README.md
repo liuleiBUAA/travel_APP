@@ -8,10 +8,12 @@ From the repository root, with Python Playwright and Chromium installed:
 python3 -m unittest discover -s frontend/tests -v
 ```
 
-Optional screenshot of the actual HTML contact modal:
+Optional screenshots of the actual HTML rendered in Chromium:
 
 ```sh
 CONTACT_SCREENSHOT=/absolute/path/companion_web_implemented.png \
+PUBLISH_CONTACT_SCREENSHOT=/absolute/path/web_publish_contact.png \
+OWNER_CONTACT_SCREENSHOT=/absolute/path/web_owner_contact.png \
   python3 -m unittest discover -s frontend/tests -v
 ```
 
@@ -21,10 +23,9 @@ external requests are blocked. It neither starts nor tests the real backend and
 never opens the production database. Quota changes in the harness simulate server
 accounting, not frontend logic.
 
-The first 8 tests were run against the unchanged page and failed due to missing
-contact controls, membership UI and consent payload. After implementation all 12
-browser tests pass. Tests also assert no deprecated social or purchase requests and
-no uncaught browser JavaScript errors.
+The suite covers required publish contact, session changes, legacy owner repair,
+and controlled contact viewing. Tests also assert no deprecated social or purchase
+requests and no uncaught browser JavaScript errors.
 
 ## Scope and contract
 
@@ -38,9 +39,14 @@ no uncaught browser JavaScript errors.
   an unlock; opening/reopening the modal performs GET. No local counter decrement.
 - `/api/membership` supplies tier names and quotas; the modal is read-only and has
   no purchase, payment or upgrade action. No price or quota defaults are hardcoded.
-- Publishing remains on the existing route pipeline. An optional WeChat value
-  requires an initially unchecked explicit `contact_consent`. Editing the value
-  resets consent. With no WeChat the field is omitted and consent is false.
+- Publishing remains on the existing route pipeline. A nonblank WeChat ID and
+  initially unchecked explicit `contact_consent` are required. Only authenticated
+  `/api/auth/me` may prefill the value, never consent. Editing the value resets
+  consent; logout and account switches clear the draft and ignore stale responses.
+- Route details use the server's `is_mine` flag; only an authenticated owner whose
+  contact is unavailable sees the initially blank repair form. Saving submits
+  `PATCH /api/companions/{id}/contact` with `contact_wechat` and `contact_consent: true`.
+  Old values are not prefilled from post data, and the repair never spends quota.
 - Publishing and restored login now send the existing backend's Authorization
   header. No backend, mini-program, production configuration or database changes
   are included in this frontend work.

@@ -398,17 +398,17 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <label for="contactWechatInput">微信号（选填）</label>
-                            <input type="text" id="contactWechatInput" maxlength="100" autocomplete="off" placeholder="不填也可发布路线" oninput="document.getElementById('contactConsent').checked = false">
+                            <label for="contactWechatInput">微信号（必填）</label>
+                            <input type="text" id="contactWechatInput" maxlength="100" autocomplete="off" placeholder="请输入你的微信号" aria-required="true" oninput="editPublishWechat()">
                             <label class="check-label" style="margin-top:10px;text-transform:none;">
                                 <input type="checkbox" id="contactConsent" autocomplete="off">
                                 我授权将此微信号用于本条路线，由其他用户按平台额度解锁查看
                             </label>
-                            <small class="hint">不会直接公开展示；填写微信号后须主动勾选授权。</small>
+                            <small class="hint">微信号不会直接公开展示，发布前须主动勾选授权。</small>
                         </div>
                         <button type="submit" class="btn">发布行程</button>
                     </form>
-                    <div id="publishResult"></div>
+                    <div id="publishResult" aria-live="polite"></div>
                 </div>
             </div>
         </div>
@@ -714,6 +714,28 @@
         </div>
     </div>
 
+    <div id="routeDetailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="routeDetailTitle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="routeDetailTitle">路线详情</h3>
+                <button class="close-btn" aria-label="关闭路线详情" onclick="closeRouteDetail()">&times;</button>
+            </div>
+            <p id="routeDetailSummary" class="hint" aria-live="polite"></p>
+            <form id="routeContactForm" hidden autocomplete="off" onsubmit="saveRouteContact(event)">
+                <p class="hint">这条路线尚未提供可解锁的微信。补填并确认授权后，其他用户才能按平台额度解锁查看。</p>
+                <div class="form-group">
+                    <label for="routeContactWechat">微信号（必填）</label>
+                    <input id="routeContactWechat" type="text" maxlength="100" aria-required="true" oninput="document.getElementById('routeContactConsent').checked = false">
+                    <label class="check-label" style="margin-top:10px;text-transform:none;">
+                        <input id="routeContactConsent" type="checkbox">
+                        我授权将此微信号用于本条路线，由其他用户按平台额度解锁查看
+                    </label>
+                </div>
+                <button class="btn" type="submit">确认授权并保存</button>
+            </form>
+            <p id="routeContactMessage" class="hint" aria-live="polite"></p>
+        </div>
+    </div>
     <div id="contactModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
         <div class="modal-content">
             <div class="modal-header">
@@ -1335,12 +1357,14 @@
             const resultDiv = document.getElementById('publishResult');
             const token = localStorage.getItem('token');
             if (!token) { showAuthModal('login'); return; }
-            const contactWechat = document.getElementById('contactWechatInput').value.trim();
-            const contactConsent = document.getElementById('contactConsent').checked;
-            if (contactWechat && !contactConsent) {
-                resultDiv.textContent = '请先主动勾选微信展示授权，或清空微信号后发布路线。';
-                return;
-            }
+            const sessionVersion = contactSessionVersion;
+            const isCurrent = () => isContactSessionCurrent(sessionVersion, token);
+            if (!isCurrent()) return;
+            const contact = confirmedContact('contactWechatInput', 'contactConsent', resultDiv);
+            if (!contact) return;
+            const submit = e.currentTarget.querySelector('button[type="submit"]');
+            if (submit.disabled) return;
+            submit.disabled = true;
             resultDiv.innerHTML = '<div class="loading">正在发布...</div>';
 
             try {
@@ -1436,12 +1460,18 @@
                 }
 
                 // 发布搭子
+                if (!isCurrent()) return;
+                const latestContact = confirmedContact('contactWechatInput', 'contactConsent', resultDiv);
+                if (!latestContact) return;
+                if (latestContact.contact_wechat !== contact.contact_wechat) {
+                    resultDiv.textContent = '微信号已修改，请重新提交发布。';
+                    return;
+                }
                 const publishResponse = await fetch(`${API_BASE}/companions/publish`, {
                     method: 'POST',
-                    headers: authHeaders(),
+                    headers: authHeaders(token),
                     body: JSON.stringify({
-                        contact_consent: Boolean(contactWechat && contactConsent),
-                        ...(contactWechat && contactConsent ? { contact_wechat: contactWechat } : {}),
+                        ...contact,
                         user_id: `user_${Date.now()}`,
                         user_name: document.getElementById('userName').value,
                         route_json: routeToPublish,
@@ -1464,11 +1494,10 @@
                 });
 
                 if (!publishResponse.ok) throw new Error('发布失败');
-
                 const publishData = await publishResponse.json();
+                if (!isCurrent()) return;
                 if (!publishData.success) throw new Error(publishData.message || '发布失败');
-                document.getElementById('contactConsent').checked = false;
-                document.getElementById('contactWechatInput').value = '';
+                clearPublishWechat();
 
                 resultDiv.innerHTML = `
                     <div class="success">
@@ -1501,6 +1530,7 @@
 
                     if (autoMatchResponse.ok) {
                         const autoMatchData = await autoMatchResponse.json();
+                        if (!isCurrent()) return;
                         resultDiv.innerHTML = `
                             <div class="success">
                                 ✅ 发布成功！ID: ${publishData.companion_id}<br>
@@ -1523,7 +1553,9 @@
                 setTimeout(() => loadAllCompanions(), 500);
 
             } catch (error) {
-                resultDiv.innerHTML = `<div class="error">❌ ${error.message}</div>`;
+                if (isCurrent()) resultDiv.textContent = error.message;
+            } finally {
+                if (isCurrent()) submit.disabled = false;
             }
         });
 
@@ -1673,6 +1705,7 @@
                         💰 ${match.budget_level} · ⏱️ ${match.travel_pace || '不限'} · 📷 拍照${match.good_at_photo}<br>
                         📊 路线 ${Math.round(match.similarity_score * 100)}% · 时间 ${Math.round(match.time_score * 100)}% · 偏好 ${Math.round(match.preference_score * 100)}%
                     </div>
+                    ${routeDetailButton(match.companion_id ?? match.id)}
                     ${contactButton(match.companion_id ?? match.id)}
                 </div>
             `).join('');
@@ -1706,6 +1739,7 @@
                             <div class="match-info">
                                 ${c.current_people} · ${c.transport_mode} · ${c.budget_level} · ${c.travel_pace || '不限'}
                             </div>
+                            ${routeDetailButton(c.id ?? c.companion_id)}
                             ${contactButton(c.id ?? c.companion_id)}
                         </div>
                     `).join('');
@@ -1735,6 +1769,7 @@
                             <div class="match-info">
                                 👥 找${companion.seeking.people_count}人 · ${companion.seeking.gender}
                             </div>
+                            ${routeDetailButton(companion.id ?? companion.companion_id)}
                             ${contactButton(companion.id ?? companion.companion_id)}
                         </div>
                     `).join('');
@@ -1786,23 +1821,22 @@
                 if (!res.ok) throw new Error(data.detail || '操作失败');
 
                 localStorage.setItem('token', data.token);
+                resetContactSession();
                 localStorage.setItem('nickname', data.nickname);
                 currentUser = data;
                 updateUserBar();
                 closeAuthModal();
                 // 用登录的昵称填入发布表单
                 document.getElementById('userName').value = data.nickname;
+                void restoreLogin();
             } catch (e) {
                 alert(e.message);
             }
         }
 
         function logout() {
-            closeContactModal();
-            closeMembershipModal();
-            document.getElementById('contactConsent').checked = false;
-            document.getElementById('contactWechatInput').value = '';
             localStorage.removeItem('token');
+            resetContactSession();
             localStorage.removeItem('nickname');
             currentUser = null;
             updateUserBar();
@@ -1858,18 +1892,32 @@
         async function restoreLogin() {
             const token = localStorage.getItem('token');
             if (!token) return;
+            const sessionVersion = contactSessionVersion;
+            const editVersion = publishWechatVersion;
             try {
-                const res = await fetch(`${API_BASE}/auth/me`, { headers: authHeaders(), cache: 'no-store' });
+                const res = await fetch(`${API_BASE}/auth/me`, { headers: authHeaders(token), cache: 'no-store' });
                 const data = await res.json();
-                if (data.success) {
-                    currentUser = { ...data, token };
+                if (!isContactSessionCurrent(sessionVersion, token)) return;
+                if (res.ok && data.success) {
+                    currentUser = { user_id: data.user_id, nickname: data.nickname };
                     updateUserBar();
                     document.getElementById('userName').value = data.nickname;
+                    prefillPublishWechat(data.wechat_id, editVersion);
+                } else if (res.status === 401) {
+                    logout();
                 }
-            } catch (e) {
-                localStorage.removeItem('token');
+            } catch {
+                // If profile loading fails, the user can still manually fill in their WeChat.
             }
         }
+
+        window.addEventListener('storage', (event) => {
+            if (event.key !== 'token' && event.key !== null) return;
+            resetContactSession();
+            currentUser = null;
+            updateUserBar();
+            void restoreLogin();
+        });
 
         window.addEventListener('load', () => {
             loadCountries('欧洲');

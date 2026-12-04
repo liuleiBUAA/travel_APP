@@ -9,6 +9,7 @@ import unittest
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
@@ -49,6 +50,7 @@ class ContactBrowserTests(unittest.TestCase):
         self.remaining, self.used, self.unlocked, self.available = 3, 0, False, True
         self.failure = None
         self.page.route('**/*', self.route)
+        self.owner, self.profile_wechat, self.patch_failure = False, None, None
         self.page.add_init_script("localStorage.setItem('token','local-test-token')")
         self.page.goto(self.origin)
         self.page.wait_for_function("document.getElementById('userBarNickname').textContent.length > 0")
@@ -68,16 +70,24 @@ class ContactBrowserTests(unittest.TestCase):
         req, url = route.request, urlsplit(route.request.url)
         if url.path.startswith('/api/'):
             self.calls.append((req.method, url.path, req.post_data_json if req.post_data else None, req.headers))
-            data, status = {'success': True}, 200
+            data: dict[str, Any] = {'success': True}
+            status = 200
             if url.path == '/api/auth/me':
-                data.update(nickname='回归用户', user_id='viewer')
+                data.update(nickname='回归用户', user_id='viewer', wechat_id=self.profile_wechat)
+            elif url.path == '/api/auth/login':
+                data.update(token='second-test-token', nickname='新账号')
             elif url.path == '/api/membership':
                 data.update(tier='free', contact_remaining=self.remaining, contact_used=self.used, contact_limit=3,
                             tiers={'free': {'name': '免费', 'contact_limit': 3},
                                    'basic': {'name': '基础', 'contact_limit': 20},
                                    'vip': {'name': 'VIP', 'contact_limit': 60}}, pricing_pending=True)
             elif url.path.endswith('/contact'):
-                if self.failure:
+                if req.method == 'PATCH':
+                    if self.patch_failure:
+                        status, data = self.patch_failure
+                    else:
+                        self.available, self.unlocked = True, self.owner
+                elif self.failure:
                     status, data = self.failure
                 else:
                     if req.method == 'POST' and self.available and not self.unlocked and self.remaining > 0:
@@ -85,6 +95,8 @@ class ContactBrowserTests(unittest.TestCase):
                         self.used += 1
                         self.unlocked = True
                     data = self.contact()
+            elif url.path == '/api/companions/7':
+                data.update(data=dict(POST, is_mine=self.owner and bool(req.headers.get('authorization'))))
             elif url.path in ('/api/companions/list', '/api/companions/search'):
                 data.update(count=1, data=[POST], keyword='巴黎')
             elif url.path == '/api/companions/match':
@@ -185,16 +197,144 @@ class ContactBrowserTests(unittest.TestCase):
         self.assertIs(calls[0][2]['contact_consent'], True)
         self.assertEqual(calls[0][3].get('authorization'), 'local-test-token')
         expect(self.page.locator('#contactConsent')).not_to_be_checked()
-
-    def test_publish_without_wechat_keeps_route_and_auto_match(self):
-        self.prepare_publish()
-        self.submit_publish()
-        expect(self.page.locator('#publishResult')).to_contain_text('发布成功')
-        call = next(c for c in self.calls if c[1] == '/api/companions/publish')
-        self.assertNotIn('contact_wechat', call[2])
-        self.assertIs(call[2]['contact_consent'], False)
-        self.assertEqual(call[2]['route_json']['cities'], ['巴黎', '里昂'])
+        expect(self.page.locator('#contactWechatInput')).to_be_empty()
+        self.assertEqual(calls[0][2]['route_json']['cities'], ['巴黎', '里昂'])
+        expect(self.page.locator('#publishResult')).to_contain_text('找到')
         self.assertTrue(any(c[1] == '/api/companions/match' for c in self.calls))
+
+    def test_publish_rejects_whitespace_even_with_consent(self):
+        self.prepare_publish()
+        self.page.locator('#contactWechatInput').fill('   ')
+        self.page.locator('#contactConsent').check()
+        self.submit_publish()
+        expect(self.page.locator('#publishResult')).to_contain_text('请填写微信号', timeout=1500)
+        self.assertFalse(any(c[1] == '/api/companions/publish' for c in self.calls))
+
+    def test_publish_prefill_reads_only_authenticated_profile_without_consent(self):
+        self.profile_wechat = '  my_profile_wechat  '
+        self.page.reload()
+        expect(self.page.locator('#contactWechatInput')).to_have_value('my_profile_wechat', timeout=1500)
+        expect(self.page.locator('#contactConsent')).not_to_be_checked()
+        self.assertEqual([c for c in self.calls if c[1] == '/api/auth/me'][-1][3]['authorization'], 'local-test-token')
+        if os.environ.get('PUBLISH_CONTACT_SCREENSHOT'):
+            self.page.locator('#contactWechatInput').scroll_into_view_if_needed()
+            self.page.screenshot(path=os.environ['PUBLISH_CONTACT_SCREENSHOT'])
+        self.page.locator('#contactConsent').check()
+        self.page.locator('#contactWechatInput').fill('another_wechat')
+        expect(self.page.locator('#contactConsent')).not_to_be_checked()
+
+    def test_late_profile_prefill_cannot_replace_new_account_value(self):
+        self.page.evaluate('''() => {
+            const original = window.fetch;
+            window.fetch = (url, options) => String(url).endsWith('/auth/me')
+                && options.headers.Authorization === 'local-test-token'
+                ? new Promise(resolve => { window.resolveLateProfile = () => resolve(new Response(JSON.stringify({
+                    success: true, nickname: '旧账号', wechat_id: 'old_private_wechat'
+                }), {status: 200})); }) : original(url, options);
+            void restoreLogin();
+        }''')
+        self.page.wait_for_function('typeof window.resolveLateProfile === "function"')
+        self.page.evaluate("logout(); showAuthModal('login')")
+        self.profile_wechat = 'new_private_wechat'
+        self.page.locator('#authUsername').fill('account-two')
+        self.page.locator('#authPassword').fill('local-test-password')
+        self.page.locator('#authSubmitBtn').click()
+        expect(self.page.locator('#contactWechatInput')).to_have_value('new_private_wechat', timeout=1500)
+        self.page.evaluate('async () => { window.resolveLateProfile(); await new Promise(requestAnimationFrame); }')
+        expect(self.page.locator('#contactWechatInput')).to_have_value('new_private_wechat')
+        expect(self.page.locator('#contactConsent')).not_to_be_checked()
+
+    def test_account_switch_during_route_generation_does_not_publish_old_wechat(self):
+        self.prepare_publish()
+        self.page.locator('#contactWechatInput').fill('old_draft_wechat')
+        self.page.locator('#contactConsent').check()
+        self.page.evaluate('''() => {
+            generatedRoute = null;
+            const original = window.fetch;
+            window.fetch = (url, options) => {
+                if (String(url).endsWith('/companions/publish')) window.publishAttempted = true;
+                if (!String(url).endsWith('/routes/generate')) return original(url, options);
+                return new Promise(resolve => { window.resolveLateRoute = () => resolve({
+                    ok: true, json: async () => ({route: {cities: ['巴黎', '里昂'], total_days: 4}})
+                }); });
+            };
+        }''')
+        self.submit_publish()
+        self.page.wait_for_function('typeof window.resolveLateRoute === "function"')
+        self.page.evaluate('''async () => {
+            logout(); localStorage.setItem('token', 'second-test-token');
+            window.resolveLateRoute(); await new Promise(requestAnimationFrame);
+        }''')
+        self.assertFalse(self.page.evaluate('Boolean(window.publishAttempted)'))
+
+    def open_detail(self):
+        self.page.locator('.tab-item').filter(has_text='找搭子').click()
+        self.page.locator('#matchList').get_by_role('button', name='路线详情').click(timeout=1500)
+
+    def test_legacy_owner_explicitly_submits_contact_via_patch(self):
+        self.owner, self.available = True, False
+        self.open_detail()
+        expect(self.page.locator('#routeContactForm')).to_be_visible()
+        wechat, consent = self.page.locator('#routeContactWechat'), self.page.locator('#routeContactConsent')
+        expect(wechat).to_be_empty()
+        expect(consent).not_to_be_checked()
+        if os.environ.get('OWNER_CONTACT_SCREENSHOT'):
+            self.page.screenshot(path=os.environ['OWNER_CONTACT_SCREENSHOT'])
+        wechat.fill('  owner_new_wechat  ')
+        submit = self.page.locator('#routeContactForm button')
+        submit.click()
+        expect(self.page.locator('#routeContactMessage')).to_contain_text('授权')
+        self.assertFalse(any(c[0] == 'PATCH' for c in self.calls))
+        consent.check()
+        wechat.fill('  owner_corrected_wechat  ')
+        expect(consent).not_to_be_checked()
+        consent.check()
+        self.patch_failure = (503, {'detail': '请稍后重试'})
+        submit.click()
+        expect(self.page.locator('#routeContactMessage')).to_have_text('请稍后重试')
+        self.patch_failure = None
+        submit.click()
+        expect(self.page.locator('#routeContactMessage')).to_contain_text('已保存')
+        expect(self.page.locator('#routeContactForm')).to_be_hidden()
+        patches = [c for c in self.calls if c[0] == 'PATCH']
+        self.assertEqual(len(patches), 2)
+        self.assertEqual(patches[-1][1:3], ('/api/companions/7/contact', {
+            'contact_wechat': 'owner_corrected_wechat', 'contact_consent': True,
+        }))
+        self.assertEqual(patches[-1][3]['authorization'], 'local-test-token')
+        self.assertFalse(any(c[0] == 'POST' and c[1].endswith('/contact') for c in self.calls))
+        self.page.get_by_role('button', name='关闭路线详情').click()
+        with self.page.expect_response(lambda r: r.url.endswith('/companions/7/contact')):
+            self.open_detail()
+        expect(self.page.locator('#routeContactForm')).to_be_hidden()
+
+    def test_non_owner_detail_has_no_contact_editor_or_legacy_value(self):
+        self.available = False
+        self.open_detail()
+        expect(self.page.locator('#routeDetailSummary')).to_contain_text('巴黎')
+        expect(self.page.locator('#routeContactForm')).to_be_hidden()
+        self.assertFalse(any(c[1].endswith('/contact') for c in self.calls))
+        self.assertNotIn('SHOULD_NEVER_RENDER', self.page.content())
+
+    def test_logout_clears_legacy_draft_while_patch_is_pending(self):
+        self.owner, self.available = True, False
+        self.open_detail()
+        self.page.locator('#routeContactWechat').fill('private_draft')
+        self.page.locator('#routeContactConsent').check()
+        self.page.evaluate('''() => {
+            const original = window.fetch;
+            window.fetch = (url, options) => options?.method === 'PATCH'
+                ? new Promise(resolve => { window.resolveLatePatch = () => resolve({
+                    ok: true, json: async () => ({success: true})
+                }); }) : original(url, options);
+        }''')
+        self.page.locator('#routeContactForm button').click()
+        self.page.wait_for_function('typeof window.resolveLatePatch === "function"')
+        self.page.evaluate('async () => { logout(); window.resolveLatePatch(); await new Promise(requestAnimationFrame); }')
+        expect(self.page.locator('#routeDetailModal')).not_to_have_class('modal active')
+        expect(self.page.locator('#routeContactWechat')).to_be_empty()
+        expect(self.page.locator('#routeContactConsent')).not_to_be_checked()
+        expect(self.page.locator('#routeContactMessage')).to_be_empty()
 
     def test_search_and_match_render_controlled_contact_without_raw_wechat(self):
         self.page.locator('.tab-item').filter(has_text='找搭子').click()
