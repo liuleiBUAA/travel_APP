@@ -438,3 +438,59 @@ def test_publish_storage_failure_does_not_echo_private_wechat(env, monkeypatch):
     })
     assert response.status_code == 500, response.text
     assert 'wx-private' not in response.text
+
+
+@pytest.mark.parametrize('contact,code', INVALID_CONTACT)
+def test_patch_contact_rejects_invalid_payload_without_changing_old_post(env, contact, code):
+    client, factory, auth, _ = env
+    cid = seed_legacy_post(factory, 'legacy-private')
+    response = client.patch(f'/api/companions/{cid}/contact', headers=auth(2), json=contact)
+    assert response.status_code == code, response.text
+    assert 'legacy-private' not in response.text and 'wx-private' not in response.text
+    with factory() as db:
+        post = db.get(models.Companion, cid)
+        assert (post.contact_wechat, post.contact_consent) == ('legacy-private', False)
+
+
+def test_patch_contact_requires_owner_and_existing_post(env):
+    client, factory, auth, _ = env
+    cid = seed_legacy_post(factory, 'legacy-private')
+    path = f'/api/companions/{cid}/contact'
+    payload = {'contact_wechat': 'wx-replacement', 'contact_consent': True, 'user_id': '2'}
+    assert client.patch(path, json=payload).status_code == 401
+    assert client.patch(path, json=payload, headers=auth()).status_code == 403
+    assert client.patch('/api/companions/999/contact', json=payload, headers=auth(2)).status_code == 404
+    with factory() as db:
+        post = db.get(models.Companion, cid)
+        assert (post.contact_wechat, post.contact_consent) == ('legacy-private', False)
+
+
+@pytest.mark.parametrize('old_wechat', ['legacy-private', None], ids=['unconsented', 'empty'])
+def test_owner_patch_contact_authorizes_only_target_and_preserves_unlock_rules(env, old_wechat):
+    client, factory, auth, _ = env
+    cid = seed_legacy_post(factory, old_wechat)
+    other = seed_legacy_post(factory, 'other-legacy-private')
+    path = f'/api/companions/{cid}/contact'
+    assert client.get(path, headers=auth(2)).json()['available'] is False
+    payload = {'contact_wechat': '  wx-replacement  ', 'contact_consent': True}
+    for _ in range(2):
+        response = client.patch(path, json=payload, headers=auth(2))
+        assert response.status_code == 200, response.text
+        assert response.json() == {'success': True}
+    owner = client.get(path, headers=auth(2)).json()
+    assert owner['wechat_id'] == 'wx-replacement' and owner['contact_used'] == 0
+    locked = client.get(path, headers=auth()).json()
+    assert locked['available'] is True and locked['unlocked'] is False
+    assert 'wechat_id' not in locked and locked['contact_used'] == 0
+    for public_path in ['/api/companions/list', '/api/companions/search?keyword=北京', f'/api/companions/{cid}']:
+        public = client.get(public_path)
+        assert public.status_code == 200, public.text
+        assert all(secret not in public.text for secret in ('wx-replacement', 'legacy-private', 'contact_wechat', 'wechat_id'))
+    unlocked = client.post(path, headers=auth()).json()
+    assert unlocked['wechat_id'] == 'wx-replacement' and unlocked['contact_used'] == 1
+    assert client.get(f'/api/companions/{other}/contact', headers=auth()).json()['available'] is False
+    with factory() as db:
+        post = db.get(models.Companion, cid)
+        assert (post.contact_wechat, post.contact_consent, post.cities) == ('wx-replacement', True, None)
+        assert db.get(models.User, 2).wechat_id == 'private2'
+        assert db.query(models.ContactUnlock).count() == 1

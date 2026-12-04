@@ -198,9 +198,9 @@ class CompanionContactRequest(BaseModel):
 
 
 @app.exception_handler(RequestValidationError)
-async def validate_private_publish_request(request, exc):
+async def redact_private_contact_validation_error(request, exc):
     # Missing fields can make Pydantic include the entire submitted body in `input`.
-    if request.scope.get("endpoint") is publish_companion:
+    if request.scope.get("endpoint") in (publish_companion, update_companion_contact):
         exc = RequestValidationError([{k: error[k] for k in ("loc", "msg", "type")} for error in exc.errors()])
     return await request_validation_exception_handler(request, exc)
 
@@ -1641,6 +1641,32 @@ def unlock_contact(companion_id: int, current_user: User = Depends(get_current_u
         return contact_status(db, companion_id, current_user.id, unlock=True)
     finally:
         db.close()
+
+
+@app.patch("/api/companions/{companion_id}/contact")
+def update_companion_contact(
+    companion_id: int,
+    request: CompanionContactRequest,
+    current_user: User = Depends(get_current_user_from_token),
+    db=Depends(get_db),
+):
+    """仅发帖者能为这一帖设置微信号并显式授权。"""
+    from models import Companion
+
+    companion = db.get(Companion, companion_id)
+    if companion is None:
+        raise HTTPException(404, "行程不存在")
+    if companion.user_id != str(current_user.id):
+        raise HTTPException(403, "只能修改自己发布的行程的联系方式")
+
+    companion.contact_wechat = request.confirmed_wechat()
+    companion.contact_consent = True
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise HTTPException(500, "保存联系方式失败，请稍后重试") from None
+    return {"success": True}
 
 
 if __name__ == "__main__":
