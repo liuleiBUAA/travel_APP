@@ -8,7 +8,7 @@ const source = file => fs.readFileSync(path.join(root, file), 'utf8')
 
 function harness(file, responses = [], loggedIn = true, component = false) {
   const calls = [], navigation = [], clipboard = [], toasts = [], logs = []
-  const app = { globalData: { userInfo: loggedIn ? { nickname: '旅人' } : null, selectedCities: [] } }
+  const app = { globalData: { userInfo: loggedIn ? { nickname: '旅人', wechat_id: 'do_not_use_cache' } : null, selectedCities: [] } }
   const wx = {
     getStorageSync: () => loggedIn ? 'token' : '',
     request(opts) { calls.push(opts); const r = responses.shift(); if (typeof r === 'function') r(opts); else if (r instanceof Error) opts.fail(r); else opts.success({ statusCode: r && r.detail ? 403 : 200, data: r }) },
@@ -21,13 +21,13 @@ function harness(file, responses = [], loggedIn = true, component = false) {
   const apiModule = { exports: {} }
   vm.runInNewContext(source('utils/api.js'), { module: apiModule, wx, console: { log: (...args) => logs.push(args.join(' ')), error: (...args) => logs.push(args.join(' ')) } })
   let definition
-  vm.runInNewContext(source(file), { require: () => apiModule.exports, Page: d => { definition = d }, Component: d => { definition = d }, getApp: () => app, wx, console, setTimeout: () => {} })
+  vm.runInNewContext(source(file), { require: () => apiModule.exports, requirePlugin: () => ({ getRecordRecognitionManager: () => ({}) }), Page: d => { definition = d }, Component: d => { definition = d }, getApp: () => app, wx, console, setTimeout: () => {} })
   const page = { ...definition, ...(component ? definition.methods : {}), data: JSON.parse(JSON.stringify(definition.data)), setData(update) { Object.assign(this.data, update) } }
   page.data.companionId = '42'
   page.data.isLoggedIn = loggedIn
   if (page.syncContactIdentity) page.syncContactIdentity()
   if (page.syncMembershipIdentity) page.syncMembershipIdentity()
-  return { page, calls, navigation, clipboard, toasts, logs, api: apiModule.exports, setToken(token) { wx.getStorageSync = () => token } }
+  return { page, calls, navigation, clipboard, toasts, logs, app, api: apiModule.exports, setToken(token) { wx.getStorageSync = () => token } }
 }
 const locked = { success: true, available: true, unlocked: false, contact_remaining: 3, contact_limit: 3, contact_used: 0 }
 const unlocked = { success: true, available: true, unlocked: true, wechat_id: 'travel_42', contact_remaining: 2, contact_limit: 3, contact_used: 1 }
@@ -239,10 +239,10 @@ function publishHarness(response = { success: true, companion_id: 5 }) {
   Object.assign(h.page.data, { inputMode: 'smart', isCN: true, currentRegion: '国内', selectedCities: ['北京'], travelDate: '2027-01-01' })
   return h
 }
-test('publish requires separate opt-in only when wechat has value; sends explicit consent', async () => {
+test('publish requires separate opt-in and sends trimmed wechat with explicit consent', async () => {
   const h = publishHarness()
   assert.equal(h.page.data.contactConsent, false)
-  h.page.data.contactWechat = 'wx_test'
+  h.page.onContactWechatInput({ detail: { value: ' wx_test ' } })
   await h.page.publish()
   assert.equal(h.calls.length, 0)
   assert.ok(h.toasts.some(t => /授权|同意/.test(t)))
@@ -250,18 +250,24 @@ test('publish requires separate opt-in only when wechat has value; sends explici
   await h.page.publish()
   assert.equal(h.calls[0].data.contact_wechat, 'wx_test')
   assert.equal(h.calls[0].data.contact_consent, true)
+  assert.equal(h.page.data.contactConsent, false)
   assert.deepEqual(Array.from(h.calls[0].data.route_json.cities), ['北京'])
 })
-test('blank wechat does not block route publishing or implicitly consent', async () => {
-  const h = publishHarness()
-  h.page.data.contactWechat = '   '
-  await h.page.publish()
-  assert.equal(h.calls[0].data.contact_consent, false)
-  assert.ok(!h.calls[0].data.contact_wechat)
-  assert.equal(h.page.data.publishOk, true)
+test('blank wechat blocks every standard publishing mode even if checked', async () => {
+  for (const inputMode of ['smart', 'manual', 'custom']) {
+    const h = publishHarness()
+    Object.assign(h.page.data, { inputMode, manualCities: '北京', manualSelectedCountries: ['北京'], currentCountry: '北京', customTitle: '北京' })
+    h.page.onContactWechatInput({ detail: { value: '   ' } })
+    h.page.onContactConsentChange({ detail: { value: ['consent'] } })
+    await h.page.publish()
+    assert.equal(h.calls.length, 0)
+    assert.ok(h.toasts.some(t => /填写微信/.test(t)))
+  }
 })
 test('failed publication detail is not shown as publish success', async () => {
   const h = publishHarness({ detail: { message: '发布未通过' } })
+  h.page.onContactWechatInput({ detail: { value: 'wx_test' } })
+  h.page.onContactConsentChange({ detail: { value: ['consent'] } })
   await h.page.publish()
   assert.equal(h.page.data.publishOk, false)
   assert.match(h.page.data.publishMsg, /发布未通过/)
@@ -308,4 +314,162 @@ test('changing wechat resets explicit consent; membership error stays readable',
   await m.page.loadMembership()
   assert.match(m.page.data.error, /会员信息暂不可用/)
   assert.equal(m.page.data.loading, false)
+})
+
+test('publish prefills only authenticated profile value without consent', async () => {
+  const h = publishHarness({ user_id: 1, wechat_id: ' my_profile ' })
+  await h.page.prefillFromCard()
+  assert.match(h.calls[0].url, /\/auth\/me$/)
+  assert.equal(h.calls[0].header.Authorization, 'token')
+  assert.equal(h.page.data.contactWechat, 'my_profile')
+  assert.equal(h.page.data.contactConsent, false)
+  await h.page.publish()
+  assert.equal(h.calls.length, 1)
+})
+
+test('a restored token can prefill on show before the global profile is hydrated', async () => {
+  const h = publishHarness({ user_id: 1, wechat_id: 'restored_profile' })
+  h.app.globalData.userInfo = null
+  h.page.refreshOnShow()
+  await tick()
+  assert.equal(h.page.data.contactWechat, 'restored_profile')
+  assert.equal(h.page.data.contactConsent, false)
+})
+
+test('publish prefill ignores previous account and does not overwrite a manual edit', async () => {
+  const a = deferred(), b = deferred()
+  const h = harness('components/publish-panel/publish-panel.js', [a.response, b.response], true, true)
+  const old = h.page.prefillFromCard()
+  h.setToken('token-B')
+  const current = h.page.prefillFromCard()
+  assert.equal(h.calls.length, 2)
+  a.resolve({ user_id: 1, wechat_id: 'account_a' })
+  await old
+  assert.equal(h.page.data.contactWechat, '')
+  h.page.onContactWechatInput({ detail: { value: 'manual_b' } })
+  b.resolve({ user_id: 2, wechat_id: 'account_b' })
+  await current
+  assert.equal(h.page.data.contactWechat, 'manual_b')
+  assert.equal(h.page.data.contactConsent, false)
+})
+
+test('switching accounts during route generation never publishes old wechat or consent', async () => {
+  const route = deferred()
+  const h = publishHarness(route.response)
+  Object.assign(h.page.data, { isCN: false, currentRegion: '欧洲' })
+  h.page.onContactWechatInput({ detail: { value: 'account_a' } })
+  h.page.onContactConsentChange({ detail: { value: ['consent'] } })
+  const pending = h.page.publish()
+  h.setToken('token-B')
+  route.resolve({ route: { cities: ['巴黎'] } })
+  await pending
+  assert.equal(h.calls.length, 1)
+  assert.equal(h.page.data.contactWechat, '')
+  assert.equal(h.page.data.contactConsent, false)
+})
+
+const tripFile = 'pages/trip-detail/trip-detail.js'
+const detailResponse = is_mine => ({ success: true, data: { is_mine, route: { cities: [] } } })
+const legacyContact = { ...locked, available: false, wechat_id: 'hidden_legacy' }
+const input = value => ({ detail: { value } })
+
+test('only owner of an unavailable trip can explicitly enable a freshly provided wechat', async () => {
+  const patch = deferred()
+  const h = harness(tripFile, [detailResponse(true), legacyContact, patch.response, unlocked])
+  await h.page.loadDetail()
+  assert.equal(h.page.data.canSetContact, true)
+  assert.equal(h.page.data.ownerWechat, '')
+  assert.equal(h.page.data.ownerConsent, false)
+  await h.page.onSaveOwnerContact()
+  h.page.onOwnerWechatInput(input('  new_wechat  '))
+  await h.page.onSaveOwnerContact()
+  assert.equal(h.calls.length, 2)
+  h.page.onOwnerConsentChange(input(['consent']))
+  h.page.onOwnerWechatInput(input('  revised_wechat  '))
+  assert.equal(h.page.data.ownerConsent, false)
+  h.page.onOwnerConsentChange(input(['consent']))
+  const pending = h.page.onSaveOwnerContact()
+  await h.page.onSaveOwnerContact()
+  assert.equal(h.calls.length, 3)
+  assert.equal(h.calls[2].method, 'PATCH')
+  assert.match(h.calls[2].url, /\/companions\/42\/contact$/)
+  assert.deepEqual(JSON.parse(JSON.stringify(h.calls[2].data)), { contact_wechat: 'revised_wechat', contact_consent: true })
+  patch.resolve({ success: true })
+  await pending
+  assert.equal(h.calls[3].method, 'GET')
+  assert.equal(h.page.data.canSetContact, false)
+  assert.equal(h.page.data.ownerConsent, false)
+})
+
+test('visitor or different account cannot use a legacy owner form', async () => {
+  for (const mine of [false, true]) {
+    const h = harness(tripFile, [detailResponse(mine), legacyContact])
+    await h.page.loadDetail()
+    h.page.onOwnerWechatInput(input('new_wechat'))
+    h.page.onOwnerConsentChange(input(['consent']))
+    if (mine) h.setToken('token-B')
+    await h.page.onSaveOwnerContact()
+    assert.equal(h.calls.length, 2)
+    assert.equal(h.page.data.canSetContact, false)
+    assert.equal(h.page.data.ownerWechat, '')
+  }
+})
+
+test('legacy owner can retry failed patch, but stale patch success cannot update new account', async () => {
+  const patch = deferred()
+  const h = harness(tripFile, [detailResponse(true), legacyContact, { detail: '保存失败' }, patch.response, detailResponse(false), legacyContact])
+  await h.page.loadDetail()
+  h.page.onOwnerWechatInput(input('owner_wx'))
+  h.page.onOwnerConsentChange(input(['consent']))
+  await h.page.onSaveOwnerContact()
+  assert.equal(h.page.data.contactError, '保存失败')
+  assert.equal(h.page.data.canSetContact, true)
+  const pending = h.page.onSaveOwnerContact()
+  h.setToken('token-B')
+  h.page.onShow()
+  await tick()
+  patch.resolve({ success: true })
+  await pending
+  assert.equal(h.page.data.canSetContact, false)
+  assert.equal(h.page.data.ownerWechat, '')
+  assert.equal(h.page.data.contact.available, false)
+  assert.equal(h.calls.length, 6)
+})
+
+test('a GET-shaped response in place of PATCH is not reported as a save', async () => {
+  const h = harness(tripFile, [detailResponse(true), legacyContact, legacyContact])
+  await h.page.loadDetail()
+  h.page.onOwnerWechatInput(input('owner_wx'))
+  h.page.onOwnerConsentChange(input(['consent']))
+  await h.page.onSaveOwnerContact()
+  assert.equal(h.calls.length, 3)
+  assert.ok(!h.toasts.includes('微信已保存'))
+  assert.ok(h.page.data.contactError)
+  assert.equal(h.page.data.canSetContact, true)
+})
+
+test('voice confirmation uses own prefill but cannot publish until explicitly checked', async () => {
+  const h = harness('pages/voice-assistant/voice-assistant.js', [{ user_id: 1, wechat_id: 'voice_wx' }, { route: { cities: ['东京'] } }, { success: true }])
+  h.page.renderAction({ action: 'confirm_publish', data: { cities: ['东京'], travel_month: 7 } })
+  await tick()
+  assert.equal(h.page.data.contactWechat, 'voice_wx')
+  assert.equal(h.page.data.contactConsent, false)
+  await h.page.onConfirmPublish()
+  assert.equal(h.calls.length, 1)
+  h.page.onContactConsentChange(input(['consent']))
+  await h.page.onConfirmPublish()
+  assert.equal(h.calls[2].data.contact_wechat, 'voice_wx')
+  assert.equal(h.calls[2].data.contact_consent, true)
+  assert.equal(h.page.data.contactConsent, false)
+})
+
+test('required contact UI binds explicit checkbox and owner-only save', () => {
+  const publish = source('components/publish-panel/publish-panel.wxml')
+  const trip = source('pages/trip-detail/trip-detail.wxml')
+  const voice = source('pages/voice-assistant/voice-assistant.wxml')
+  assert.doesNotMatch(publish, /不填也可|联系微信（选填）/)
+  assert.doesNotMatch(source('pages/agreement/agreement.wxml'), /行程联系微信为选填|不填写不影响路线发布/)
+  assert.match(publish, /checked="{{contactConsent}}"/)
+  assert.match(trip, /wx:elif="{{canSetContact}}"[\s\S]*?checked="{{ownerConsent}}"[\s\S]*?bindtap="onSaveOwnerContact"/)
+  assert.match(voice, /checked="{{contactConsent}}"/)
 })

@@ -35,10 +35,17 @@
           <view class="cc-row">月份：{{item.data.travel_month}}月</view>
           <view class="cc-row" wx:if="{{item.data.duration_days}}">天数：{{item.data.duration_days}}天</view>
           <view class="cc-row" wx:if="{{item.data.seeking}}">想找：{{item.data.seeking}}</view>
-          <view class="cc-btns">
-            <button class="cc-btn cancel" bindtap="onCancelPublish">取消</button>
-            <button class="cc-btn confirm" bindtap="onConfirmPublish" data-card="{{item.data}}">确认发布</button>
-          </view>
+          <block wx:if="{{index === publishIndex}}">
+            <view class="cc-row">本条行程联系微信（必填）</view>
+            <input class="form-input" value="{{contactWechat}}" maxlength="50" placeholder="请输入微信号" disabled="{{publishing}}" bindinput="onContactWechatInput" />
+            <checkbox-group class="cc-row" bindchange="onContactConsentChange">
+              <label><checkbox value="consent" checked="{{contactConsent}}" disabled="{{publishing}}" color="#07c160" />我同意将本条行程的微信号提供给按会员额度查看的已登录用户，用于沟通旅行安排。</label>
+            </checkbox-group>
+            <view class="cc-btns">
+              <button class="cc-btn cancel" disabled="{{publishing}}" bindtap="onCancelPublish">取消</button>
+              <button class="cc-btn confirm" disabled="{{publishing}}" bindtap="onConfirmPublish">确认发布</button>
+            </view>
+          </block>
         </view>
 
       </view>

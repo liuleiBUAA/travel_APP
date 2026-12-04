@@ -79,20 +79,16 @@ Component({
         this.setData({ selectedCities: g.selectedCities, currentRegion: region, isCN: region === '国内' })
       }
       this.loadCountries(this.data.currentRegion)
-      // 同页 tab 切换时只触发 attached、不触发 pageLifetimes.show，
-      // 故在此也执行一次 show 逻辑。置标志位，避免独立页里 attached+show 重复请求
-      this._justAttached = true
+      this._publishDetached = false
       this.refreshOnShow()
+    },
+    detached() {
+      this._publishDetached = true
     }
   },
 
   pageLifetimes: {
     show() {
-      // attached 刚跑过则跳过本次，防止重复请求
-      if (this._justAttached) {
-        this._justAttached = false
-        return
-      }
       this.refreshOnShow()
     },
 
@@ -105,16 +101,17 @@ Component({
   methods: {
     // show 时的刷新逻辑（attached 与 pageLifetimes.show 共用）
     refreshOnShow() {
+      this.syncPublishIdentity()
       // 同步用户信息，自动填充昵称
       if (app.globalData.userInfo) {
         this.setData({
           userInfo: app.globalData.userInfo,
           userName: app.globalData.userInfo.nickname || app.globalData.userInfo.nickName || ''
         })
-        this.prefillFromCard()
       } else {
         this.setData({ userInfo: null, userName: '' })
       }
+      this.prefillFromCard()
 
       // 从「做攻略」带路线过来：填充已选城市并切到智能选城模式
       if (app.globalData.routeFromGuide) {
@@ -122,7 +119,7 @@ Component({
         const cities = Array.isArray(app.globalData.selectedCities) ? app.globalData.selectedCities : []
         if (cities.length > 0) {
           this.setData({ selectedCities: cities, inputMode: 'smart' })
-          wx.showToast({ title: '已带入攻略路线，填日期即可发布', icon: 'none', duration: 2200 })
+          wx.showToast({ title: '已带入攻略路线，请补全发布信息', icon: 'none', duration: 2200 })
         }
       }
 
@@ -304,15 +301,30 @@ Component({
       this.setData({ editingNickname: false })
     },
 
-    // 用旅行名片预填发布表单默认值（仅首次，用户改过不覆盖）
+    syncPublishIdentity() {
+      const token = wx.getStorageSync('token') || ''
+      if (!this._publishIdentity || this._publishIdentity.token !== token) {
+        this._publishIdentity = { token, prefilled: false, edited: false }
+        this.setData({ contactWechat: '', contactConsent: false, publishMsg: '', publishOk: false })
+      }
+      return this._publishIdentity
+    },
+
+    // 用当前账号的旅行名片预填；不覆盖用户手工编辑，不预勾选授权。
     async prefillFromCard() {
-      if (this._cardPrefilled) return
-      this._cardPrefilled = true
+      const identity = this.syncPublishIdentity()
+      if (!identity.token || identity.prefilled || this._publishDetached) return
+      identity.prefilled = true
       try {
         const me = await api.getMe()
+        if (this._publishDetached || identity !== this.syncPublishIdentity()) return
         if (!me || !(me.success || me.user_id)) return
         const d = this.data
         const patch = {}
+        if (!identity.edited && typeof me.wechat_id === 'string') {
+          patch.contactWechat = me.wechat_id.trim()
+          patch.contactConsent = false
+        }
         if (me.budget_level && d.budgetOptions.includes(me.budget_level)) {
           patch.budgetSelected = [me.budget_level]
         }
@@ -329,8 +341,8 @@ Component({
           if (i >= 0) patch.paceIndex = i
         }
         if (Object.keys(patch).length > 0) this.setData(patch)
-      } catch (e) {
-        console.error('名片预填失败', e)
+      } catch (_) {
+        identity.prefilled = false
       }
     },
 
@@ -527,19 +539,26 @@ Component({
     },
 
     onContactWechatInput(e) {
+      const identity = this.syncPublishIdentity()
+      if (!identity.token) return
+      identity.edited = true
       this.setData({ contactWechat: e.detail.value, contactConsent: false })
     },
 
     onContactConsentChange(e) {
+      if (!this.syncPublishIdentity().token) return
       this.setData({ contactConsent: e.detail.value.indexOf('consent') !== -1 })
     },
 
     // ---- 发布 ----
     async publish() {
+      const identity = this.syncPublishIdentity()
+      const isCurrent = () => !this._publishDetached && identity === this.syncPublishIdentity()
+      if (this._publishing) return
       const d = this.data
 
       // 必须先登录
-      if (!app.globalData.userInfo) {
+      if (!identity.token) {
         wx.showModal({
           title: '请先登录',
           content: '登录后才能发布行程，是否去登录？',
@@ -554,14 +573,17 @@ Component({
       }
 
       const contactWechat = (d.contactWechat || '').trim()
-      if (contactWechat && !d.contactConsent) {
+      if (!contactWechat) {
+        wx.showToast({ title: '请填写微信号', icon: 'none' })
+        return
+      }
+      if (d.contactConsent !== true) {
         wx.showToast({ title: '请单独勾选同意微信展示授权', icon: 'none' })
         return
       }
 
-      const userName = app.globalData.userInfo.nickname || app.globalData.userInfo.nickName || '匿名用户'
-
       let route = null
+      this._publishing = true
       wx.showLoading({ title: '发布中...' })
 
       try {
@@ -677,12 +699,16 @@ Component({
           }
         }
 
+        if (!isCurrent() || this.data.contactWechat.trim() !== contactWechat || this.data.contactConsent !== true) {
+          wx.hideLoading()
+          return
+        }
         app.globalData.generatedRoute = route
 
         // 发布 - ✅ 修复: 不传 user_id 和 user_name，后端从 token 自动获取
         const pubRes = await api.publishCompanion({
-          contact_wechat: contactWechat || null,
-          contact_consent: !!(contactWechat && d.contactConsent),
+          contact_wechat: contactWechat,
+          contact_consent: true,
           route_json: route,
           travel_date: d.travelDate,
           duration_days: (d.inputMode === 'custom' || route.route_type === 'cities_only') ? (route.total_days || null) : (route.total_days || 10),
@@ -703,6 +729,7 @@ Component({
 
         if (!pubRes || !pubRes.success) throw new Error(api.errorMessage(pubRes, '发布失败'))
         wx.hideLoading()
+        if (!isCurrent()) return
         this.setData({ publishMsg: '发布成功！ID: ' + pubRes.companion_id, publishOk: true, contactConsent: false })
 
         // 自动搜索匹配的搭子
@@ -724,6 +751,7 @@ Component({
           }
 
           const matchRes = await api.matchCompanions(matchParams)
+          if (!isCurrent()) return
 
           if (matchRes.count > 0) {
             wx.showModal({
@@ -741,6 +769,7 @@ Component({
             wx.showToast({ title: '发布成功，暂无匹配的搭子', icon: 'none', duration: 2000 })
           }
         } catch (matchErr) {
+          if (!isCurrent()) return
           console.error('自动匹配失败:', matchErr)
           // 即使匹配失败，也保持发布成功的状态
           wx.showToast({ title: '发布成功', icon: 'success' })
@@ -748,7 +777,9 @@ Component({
 
       } catch (err) {
         wx.hideLoading()
-        this.setData({ publishMsg: '发布失败: ' + api.errorMessage(err, '网络错误'), publishOk: false })
+        if (isCurrent()) this.setData({ publishMsg: '发布失败: ' + api.errorMessage(err, '网络错误'), publishOk: false })
+      } finally {
+        this._publishing = false
       }
     }
   }

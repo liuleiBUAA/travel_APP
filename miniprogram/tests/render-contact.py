@@ -61,7 +61,10 @@ def render(browser, name, page, state, required, absent=()):
     view = browser.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
     view.set_content('<html><head><meta charset="utf-8"></head><body></body></html>')
     view.add_style_tag(content=css(['app.wxss', page + '.wxss']) + '\nbody{margin:0}button{font-family:inherit;border:0;width:100%}input[type=checkbox]{width:20px;height:20px;flex-shrink:0}')
-    view.evaluate(RENDER, {'markup': (ROOT / (page + '.wxml')).read_text(), 'state': state})
+    markup = (ROOT / (page + '.wxml')).read_text()
+    if page.startswith('components/publish-panel/'):
+        markup = markup.split('<!-- 发布信息 -->', 1)[1]
+    view.evaluate(RENDER, {'markup': markup, 'state': state})
     text = view.locator('body').inner_text()
     for phrase in required:
         assert phrase in text, (name, phrase, text)
@@ -71,7 +74,12 @@ def render(browser, name, page, state, required, absent=()):
     for selector in ['.contact-unlock', '.contact-quota', '.quota-number']:
         if view.locator(selector).count():
             assert view.locator(selector).first.is_visible(), (name, selector, 'hidden')
-    view.screenshot(path=str(OUT / (name + '.png')))
+    if name in ('owner-fill', 'publish-required'):
+        checkbox = view.locator('input[type=checkbox]')
+        assert checkbox.count() == 1 and checkbox.is_visible() and not checkbox.is_checked(), name
+        field = view.locator('input[placeholder="请输入微信号"]')
+        assert field.is_visible() and field.input_value() == ('profile_example' if name == 'publish-required' else ''), name
+    view.screenshot(path=str(OUT / (name + '.png')), full_page=True)
     (OUT / (name + '.html')).write_text(view.content())
     view.close()
     return {'name': name, 'required': required, 'screenshot': str(OUT / (name + '.png'))}
@@ -85,6 +93,13 @@ if __name__ == '__main__':
         results = []
         for name, contact, expected in [('locked', quota, ['查看微信', '剩余 3 / 3']), ('unlocked', {**quota, 'unlocked': True, 'wechat_id': 'travel_demo', 'contact_remaining': 2, 'contact_used': 1}, ['travel_demo', '复制微信']), ('exhausted', {**quota, 'contact_remaining': 0}, ['额度不足，查看会员权益']), ('unavailable', {**quota, 'available': False}, ['暂未提供'])]:
             results.append(render(browser, name, 'pages/trip-detail/trip-detail', {**detail, 'contact': contact}, expected, ['留言', '组队', '交换']))
+        results.append(render(browser, 'owner-fill', 'pages/trip-detail/trip-detail', {
+            **detail, 'detailIsMine': True, 'canSetContact': True, 'ownerWechat': '', 'ownerConsent': False,
+            'contact': {**quota, 'available': False, 'wechat_id': 'private_legacy_fixture'},
+        }, ['本行程暂未启用微信联系方式', '确认并保存微信'], ['private_legacy_fixture', '发布者暂未提供']))
+        results.append(render(browser, 'publish-required', 'components/publish-panel/publish-panel', {
+            'travelDate': '2027-01-01', 'selectedCities': ['北京'], 'contactWechat': 'profile_example', 'contactConsent': False,
+        }, ['本条行程联系微信', '*必填', '手动勾选'], ['不填也可']))
         membership = {'loading': False, 'isLoggedIn': True, 'error': '', 'tierName': '基础会员', 'membership': {'tier': 'basic', 'contact_remaining': 17, 'contact_limit': 23, 'contact_used': 6}, 'tiers': [{'key': 'free', 'name': '免费用户', 'contact_limit': 4}, {'key': 'basic', 'name': '基础会员', 'contact_limit': 23}, {'key': 'vip', 'name': 'VIP会员', 'contact_limit': 65}]}
         results.append(render(browser, 'membership', 'pages/membership/membership', membership, ['17', '23 次查看额度', '65 次查看额度', '暂未开放付费开通'], ['充值', '¥', '￥']))
         browser.close()

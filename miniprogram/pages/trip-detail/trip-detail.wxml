@@ -48,8 +48,16 @@
       <block wx:else>
         <view wx:if="{{contact}}" class="contact-quota" bindtap="goMembership">微信查看额度：剩余 {{contact.contact_remaining}} / {{contact.contact_limit}} 次 · 已用 {{contact.contact_used}} 次 ›</view>
         <view wx:if="{{contact.unlocked && contact.wechat_id}}" class="contact-row" bindtap="copyWechat">
-          <view><view class="contact-label">{{detail.is_mine ? '本条行程微信' : '已查看微信'}}</view><view class="contact-value">{{contact.wechat_id}}</view></view>
+          <view><view class="contact-label">{{detailIsMine ? '本条行程微信' : '已查看微信'}}</view><view class="contact-value">{{contact.wechat_id}}</view></view>
           <view class="contact-copy">复制微信</view>
+        </view>
+        <view wx:elif="{{canSetContact}}" class="form-group">
+          <view class="contact-notice">本行程暂未启用微信联系方式。填写并授权后，其他已登录用户可按会员额度查看。</view>
+          <input class="form-input" value="{{ownerWechat}}" maxlength="50" placeholder="请输入微信号" disabled="{{contactLoading}}" bindinput="onOwnerWechatInput" />
+          <checkbox-group class="contact-notice" bindchange="onOwnerConsentChange">
+            <label><checkbox value="consent" checked="{{ownerConsent}}" disabled="{{contactLoading}}" color="#07c160" />我同意将本条行程的微信号提供给按会员额度查看的已登录用户，用于沟通旅行安排。</label>
+          </checkbox-group>
+          <button class="btn-primary contact-unlock" loading="{{contactLoading}}" disabled="{{contactLoading}}" bindtap="onSaveOwnerContact">确认并保存微信</button>
         </view>
         <view wx:elif="{{contact.available === false}}" class="contact-row contact-none">发布者暂未提供可查看的微信</view>
         <block wx:elif="{{contact}}">
@@ -63,7 +71,7 @@
       </block>
       <view class="action-btns">
         <button class="btn-share" open-type="share"><text>↗️ 分享这条行程</text></button>
-        <button wx:if="{{detail.is_mine}}" class="btn-delete" bindtap="onDelete">删除</button>
+        <button wx:if="{{detailIsMine}}" class="btn-delete" bindtap="onDelete">删除</button>
       </view>
     </view>
 

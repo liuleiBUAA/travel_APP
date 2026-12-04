@@ -12,6 +12,10 @@ Page({
     contact: null,
     contactLoading: false,
     contactError: '',
+    detailIsMine: false,
+    canSetContact: false,
+    ownerWechat: '',
+    ownerConsent: false,
     liked: false,
     likeCount: 0,
     viewCount: 0
@@ -31,6 +35,7 @@ Page({
 
   onShow() {
     const token = this.syncContactIdentity()
+    if (this._detailRequest && this._detailRequest.context !== this._detailContext) { this.loadDetail(); return }
     if (this.data.detail && token) this.loadContact()
   },
 
@@ -46,8 +51,9 @@ Page({
       this._contactToken = token
       this._contactId = id
       this._contactGeneration = (this._contactGeneration || 0) + 1
+      this._detailContext = {}
       // 身份/行程变化时同时移除微信、额度和旧请求的 loading 锁。
-      this.setData({ isLoggedIn: !!token, contact: null, contactError: '', contactLoading: false })
+      this.setData({ isLoggedIn: !!token, contact: null, contactError: '', contactLoading: false, detailIsMine: false, canSetContact: false, ownerWechat: '', ownerConsent: false })
     }
     return token
   },
@@ -82,9 +88,17 @@ Page({
   },
 
   async loadDetail() {
+    const token = this.syncContactIdentity()
+    const request = this._detailRequest = { context: this._detailContext }
+    const current = () => {
+      if (this._contactUnloaded || request !== this._detailRequest) return false
+      this.syncContactIdentity()
+      return request.context === this._detailContext
+    }
     this.setData({ loading: true })
     try {
       const res = await api.getCompanionDetail(this.data.companionId)
+      if (!current()) return
       if (res.success && res.data) {
         const detail = res.data
         const route = detail.route || {}
@@ -95,6 +109,7 @@ Page({
           ? route.custom_images.map(u => api.imageUrl(u)) : []
         this.setData({
           loading: false, detail, route, isCustom, customImagesDisplay, seeking, preferences,
+          detailIsMine: !!token && detail.is_mine === true,
           liked: !!detail.liked_by_me, likeCount: detail.like_count || 0, viewCount: detail.view_count || 0
         })
         await this.loadContact()
@@ -103,6 +118,7 @@ Page({
         wx.showToast({ title: api.errorMessage(res, '获取详情失败'), icon: 'none' })
       }
     } catch (err) {
+      if (!current()) return
       wx.showToast({ title: api.errorMessage(err, '加载失败'), icon: 'none' })
       this.setData({ loading: false })
     }
@@ -124,6 +140,7 @@ Page({
   setContact(result, request) {
     if (!this.isCurrentContactRequest(request)) return
     // 不信任未解锁响应内的微信字段，也不从公开详情/本地缓存获取微信。
+    const canSetContact = this.data.detailIsMine && result.available === false
     this.setData({
       contact: {
         available: result.available,
@@ -133,6 +150,8 @@ Page({
         contact_limit: result.contact_limit,
         contact_used: result.contact_used
       },
+      canSetContact,
+      ...(!canSetContact ? { ownerWechat: '', ownerConsent: false } : {}),
       contactError: ''
     })
   },
@@ -146,7 +165,7 @@ Page({
       if (!res || !res.success) throw res || new Error('获取联系方式状态失败')
       this.setContact(res, request)
     } catch (err) {
-      if (this.isCurrentContactRequest(request)) this.setData({ contact: null, contactError: api.errorMessage(err, '获取联系方式状态失败，请重试') })
+      if (this.isCurrentContactRequest(request)) this.setData({ contact: null, canSetContact: false, ownerWechat: '', ownerConsent: false, contactError: api.errorMessage(err, '获取联系方式状态失败，请重试') })
     } finally {
       if (this.isCurrentContactRequest(request)) this.setData({ contactLoading: false })
     }
@@ -189,6 +208,44 @@ Page({
 
   goMembership() {
     wx.navigateTo({ url: '/pages/membership/membership' })
+  },
+
+  canEditOwnerContact() {
+    return this.syncContactIdentity() && !this._contactUnloaded && this.data.detailIsMine && this.data.canSetContact && !this.data.contactLoading
+  },
+
+  onOwnerWechatInput(e) {
+    if (this.canEditOwnerContact()) this.setData({ ownerWechat: e.detail.value, ownerConsent: false })
+  },
+
+  onOwnerConsentChange(e) {
+    if (this.canEditOwnerContact()) this.setData({ ownerConsent: e.detail.value.includes('consent') })
+  },
+
+  async onSaveOwnerContact() {
+    if (!this.canEditOwnerContact()) return
+    const wechat = this.data.ownerWechat.trim()
+    if (!wechat || this.data.ownerConsent !== true) {
+      this.setData({ contactError: !wechat ? '请填写微信号' : '请勾选同意后再保存' })
+      return
+    }
+    const request = this.beginContactRequest()
+    let saved = false
+    try {
+      const res = await api.updateCompanionContact(request.id, wechat)
+      if (!this.isCurrentContactRequest(request)) return
+      // 某些运行时可能将不支持的请求方法退回 GET；查询成功不代表保存成功。
+      if (res && typeof res.available === 'boolean') throw new Error('未能保存微信，请重试')
+      if (!res || res.success !== true) throw res || new Error('保存失败，请重试')
+      saved = true
+      this.setData({ contact: null, canSetContact: false, ownerWechat: '', ownerConsent: false })
+      wx.showToast({ title: '微信已保存', icon: 'success' })
+    } catch (err) {
+      if (this.isCurrentContactRequest(request)) this.setData({ contactError: api.errorMessage(err, '保存失败，请重试') })
+    } finally {
+      if (this.isCurrentContactRequest(request)) this.setData({ contactLoading: false })
+    }
+    if (saved && this.isCurrentContactRequest(request)) await this.loadContact()
   },
 
   async onToggleLike() {

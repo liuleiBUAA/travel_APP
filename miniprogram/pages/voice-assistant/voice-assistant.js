@@ -10,6 +10,11 @@ Page({
     messages: [],        // 对话气泡：{role:'user'|'assistant', text, type, data}
     recording: false,    // 是否正在录音
     loading: false,      // 是否在等后端
+    publishCard: null,
+    publishIndex: -1,
+    publishing: false,
+    contactWechat: '',
+    contactConsent: false,
     inputText: '',       // 文本输入兜底
     scrollToView: ''     // 滚动锚点
   },
@@ -18,6 +23,50 @@ Page({
     this.initRecord()
     // 开场白
     this.pushMsg('assistant', '你好呀！说一句话就行，比如「找7月去日本的搭子」「发布去瑞士10天的行程」「圣托里尼有什么好玩的」～', 'text')
+  },
+
+  onShow() {
+    this.prefillPublishWechat()
+  },
+
+  onUnload() {
+    this._publishUnloaded = true
+  },
+
+  syncPublishIdentity() {
+    const token = wx.getStorageSync('token') || ''
+    if (!this._publishIdentity || this._publishIdentity.token !== token) {
+      this._publishIdentity = { token }
+      this.setData({ contactWechat: '', contactConsent: false })
+    }
+    return this._publishIdentity
+  },
+
+  async prefillPublishWechat() {
+    if (this._publishUnloaded) return
+    const identity = this.syncPublishIdentity()
+    const card = this.data.publishCard
+    if (!card || !identity.token || identity.card === card) return
+    identity.card = card
+    const index = this.data.publishIndex
+    try {
+      const me = await api.getMe()
+      if (this._publishUnloaded || identity !== this.syncPublishIdentity() || this.data.publishIndex !== index || identity.editedIndex === index) return
+      if (me && (me.user_id || me.success === true) && typeof me.wechat_id === 'string') {
+        this.setData({ contactWechat: me.wechat_id.trim(), contactConsent: false })
+      }
+    } catch (_) {
+      if (identity.card === card) identity.card = null
+    }
+  },
+
+  onContactWechatInput(e) {
+    this.syncPublishIdentity().editedIndex = this.data.publishIndex
+    this.setData({ contactWechat: e.detail.value, contactConsent: false })
+  },
+
+  onContactConsentChange(e) {
+    if (this.syncPublishIdentity().token) this.setData({ contactConsent: e.detail.value.includes('consent') })
   },
 
   // 初始化语音识别回调
@@ -101,8 +150,10 @@ Page({
       const results = (res.data && res.data.results) || []
       if (results.length) this.pushMsg('assistant', '', 'guides', results)
     } else if (action === 'confirm_publish') {
-      // 二次确认卡：用户必须点【确认发布】才真正 publish
-      this.pushMsg('assistant', '', 'confirm', res.data || {})
+      const card = res.data || {}
+      this.setData({ publishCard: card, publishIndex: this.data.messages.length, contactWechat: '', contactConsent: false })
+      this.pushMsg('assistant', '', 'confirm', card)
+      this.prefillPublishWechat()
     }
     // ask / none / retry：仅回话气泡，无额外卡片
   },
@@ -120,8 +171,21 @@ Page({
   },
 
   // 【确认发布】：先生成路线，再 publish
-  onConfirmPublish(e) {
-    const card = e.currentTarget.dataset.card || {}
+  async onConfirmPublish() {
+    const identity = this.syncPublishIdentity()
+    const card = this.data.publishCard
+    const index = this.data.publishIndex
+    const isCurrent = () => !this._publishUnloaded && identity === this.syncPublishIdentity() && this.data.publishIndex === index
+    if (!card || this.data.publishing) return
+    if (!identity.token) {
+      wx.navigateTo({ url: '/pages/login/login' })
+      return
+    }
+    const contactWechat = this.data.contactWechat.trim()
+    if (!contactWechat || this.data.contactConsent !== true) {
+      wx.showToast({ title: !contactWechat ? '请填写微信号' : '请先勾选同意微信展示授权', icon: 'none' })
+      return
+    }
     const cities = card.cities || []
     const month = card.travel_month
     const days = card.duration_days || 7
@@ -129,9 +193,11 @@ Page({
       wx.showToast({ title: '信息不全，无法发布', icon: 'none' })
       return
     }
+    this.setData({ publishing: true })
     wx.showLoading({ title: '正在发布...' })
-    // 1) 生成路线（destination 模式：按城市生成）
-    api.generateRoute({ mode: 'destination', cities }).then(r => {
+    try {
+      const r = await api.generateRoute({ mode: 'destination', cities })
+      if (!isCurrent() || this.data.contactConsent !== true || this.data.contactWechat.trim() !== contactWechat) return
       const route = (r && r.route) || { cities }
       // 2) 拼出发日期：当年(或明年)该月1号
       const now = new Date()
@@ -139,27 +205,33 @@ Page({
       if (month < now.getMonth() + 1) year += 1  // 月份已过则明年
       const travelDate = `${year}-${String(month).padStart(2, '0')}-01`
       // 3) 发布
-      return api.publishCompanion({
+      const pr = await api.publishCompanion({
+        contact_wechat: contactWechat,
+        contact_consent: true,
         route_json: route,
         travel_date: travelDate,
         duration_days: days,
         seeking: { description: card.seeking || '不限', gender: '不限', people_min: 1, people_max: 4 }
       })
-    }).then(pr => {
-      wx.hideLoading()
+      if (!isCurrent()) return
       if (pr && pr.success) {
+        this.setData({ publishCard: null, publishIndex: -1, contactWechat: '', contactConsent: false })
         this.pushMsg('assistant', '发布成功啦！其他人就能搜到你的行程了～', 'text')
       } else {
-        this.pushMsg('assistant', '发布失败：' + ((pr && pr.message) || '请稍后重试'), 'text')
+        this.pushMsg('assistant', '发布失败：' + api.errorMessage(pr, '请稍后重试'), 'text')
       }
-    }).catch(() => {
+    } catch (_) {
+      if (isCurrent()) this.pushMsg('assistant', '发布失败，请稍后重试～', 'text')
+    } finally {
       wx.hideLoading()
-      this.pushMsg('assistant', '发布失败，请稍后重试～', 'text')
-    })
+      if (!this._publishUnloaded) this.setData({ publishing: false })
+    }
   },
 
   // 取消发布
   onCancelPublish() {
+    if (this.data.publishing) return
+    this.setData({ publishCard: null, publishIndex: -1, contactWechat: '', contactConsent: false })
     this.pushMsg('assistant', '好的，已取消发布。还需要我帮你做点什么吗？', 'text')
   }
 })
