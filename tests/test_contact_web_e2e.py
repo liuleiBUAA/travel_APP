@@ -94,22 +94,22 @@ def live_backend(tmp_path, monkeypatch):
         tokens = {uid: create_token(uid, name) for uid, name in
                   [(1, 'live-viewer'), (2, 'live-publisher')]}
         with TestClient(main.app) as client:
-            def publish(wechat, consent=True):
+            def publish(wechat):
                 response = client.post('/api/companions/publish', headers={
                     'Authorization': tokens[2],
                 }, json={
                     'route_json': {'cities': ['北京·朝阳区'], 'itinerary': []},
                     'travel_date': '2027-05-15', 'duration_days': 3,
-                    'contact_wechat': wechat, 'contact_consent': consent,
+                    'contact_wechat': wechat, 'contact_consent': True,
                 })
                 assert response.status_code == 200, response.text
                 return response.json()['companion_id']
 
             first = publish('live_beijing_wechat')
             second = publish('live_beijing_second')
-            hidden = publish('NO_CONSENT_MUST_STAY_PRIVATE', False)
-            # Include a legacy stored secret: absence of consent, not blank data,
-            # must be what prevents disclosure even after publisher-wide unlock.
+            hidden = publish('legacy-fixture-placeholder')
+            # Recreate a legacy stored secret before yielding the fixture: lack of
+            # consent must prevent disclosure even after publisher-wide unlock.
             with factory() as db:
                 post = db.get(models.Companion, hidden)
                 post.contact_wechat = 'NO_CONSENT_MUST_STAY_PRIVATE'

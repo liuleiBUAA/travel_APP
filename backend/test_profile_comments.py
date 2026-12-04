@@ -96,7 +96,8 @@ def _publish_companion(token: str) -> int:
         "good_at_photo": "擅长",
         "user_male_count": 1,
         "user_female_count": 0,
-        "contact_wechat": "test_wx_001"
+        "contact_wechat": "test_wx_001",
+        "contact_consent": True,
     })
     assert res.status_code == 200, res.text
     data = res.json()

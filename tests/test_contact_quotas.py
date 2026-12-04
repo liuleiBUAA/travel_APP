@@ -4,7 +4,7 @@ import sys
 import tempfile
 import types
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -54,16 +54,29 @@ def env(tmp_path, monkeypatch):
     client = TestClient(main.app)
     def auth(uid=1):
         return {'Authorization': create_token(uid, f'test{uid}')}
-    def publish(uid=2, consent=True, wechat='wx-secret'):
-        payload = {'route_json': {'cities': ['北京·朝阳区'], 'itinerary': []}, 'travel_date': '2026-12-01', 'duration_days': 3, 'contact_wechat': wechat}
-        if consent is not None:
-            payload['contact_consent'] = consent
+    def publish(uid=2, wechat='wx-secret'):
+        payload = {**PUBLISH_ROUTE, 'contact_wechat': wechat, 'contact_consent': True}
         response = client.post('/api/companions/publish', json=payload, headers=auth(uid))
         assert response.status_code == 200, response.text
         return response.json()['companion_id']
     yield client, factory, auth, publish
     client.close()
     engine.dispose()
+
+
+PUBLISH_ROUTE = {'route_json': {'cities': ['北京·朝阳区'], 'itinerary': []},
+                 'travel_date': '2026-12-01', 'duration_days': 3}
+
+
+def seed_legacy_post(factory, wechat=None, consent=False):
+    # Old rows intentionally bypass today's required-contact publish policy.
+    with factory() as db:
+        post = models.Companion(user_id='2', user_name='用户2', route_json='{"cities":["北京"]}',
+                                travel_date=date(2026, 12, 1), duration_days=3, seeking='{}',
+                                contact_wechat=wechat, contact_consent=consent)
+        db.add(post)
+        db.commit()
+        return post.id
 
 
 def test_membership_defaults_and_no_purchase_routes(env):
@@ -147,10 +160,10 @@ def test_contact_status_unlock_and_cross_post_lifetime(env):
     assert own['wechat_id'] == 'wx-secret' and own['contact_used'] == 0
 
 
-@pytest.mark.parametrize('consent,wechat,reason', [(False, 'hidden', '授权'), (None, 'legacy', '授权'), (True, '', '微信')])
+@pytest.mark.parametrize('consent,wechat,reason', [(False, 'legacy-private', '授权'), (False, None, '授权'), (True, '', '微信')])
 def test_unavailable_never_charges_or_falls_back_to_profile(env, consent, wechat, reason):
-    client, _, auth, publish = env
-    cid = publish(consent=consent, wechat=wechat)
+    client, factory, auth, _ = env
+    cid = seed_legacy_post(factory, wechat, consent)
     path = f'/api/companions/{cid}/contact'
     status = client.get(path, headers=auth())
     assert status.status_code == 200
@@ -371,9 +384,57 @@ def test_publish_validation_gets_user_id_and_never_sees_private_wechat(env, monk
     assert 'wx-secret' not in repr(seen)
 
 
-@pytest.mark.parametrize('consent', [False, None])
-def test_publish_without_consent_does_not_store_wechat(env, consent):
-    _, factory, _, publish = env
-    cid = publish(consent=consent, wechat='wx-unconsented')
+INVALID_CONTACT = [
+    pytest.param({'contact_consent': True}, 422, id='missing-wechat'),
+    pytest.param({'contact_wechat': '', 'contact_consent': True}, 400, id='empty-wechat'),
+    pytest.param({'contact_wechat': ' \t\n ', 'contact_consent': True}, 400, id='blank-wechat'),
+    pytest.param({'contact_wechat': None, 'contact_consent': True}, 422, id='null-wechat'),
+    pytest.param({'contact_wechat': 123, 'contact_consent': True}, 422, id='numeric-wechat'),
+    pytest.param({'contact_wechat': 'w' * 101, 'contact_consent': True}, 400, id='long-wechat'),
+    pytest.param({'contact_wechat': 'wx-private'}, 422, id='missing-consent'),
+    pytest.param({'contact_wechat': 'wx-private', 'contact_consent': False}, 400, id='false-consent'),
+    pytest.param({'contact_wechat': 'wx-private', 'contact_consent': 'true'}, 422, id='string-consent'),
+    pytest.param({'contact_wechat': 'wx-private', 'contact_consent': 1}, 422, id='numeric-consent'),
+]
+
+
+@pytest.mark.parametrize('contact,code', INVALID_CONTACT)
+@pytest.mark.parametrize('custom', [False, True], ids=['route', 'custom'])
+def test_publish_requires_wechat_and_explicit_boolean_consent(env, contact, code, custom):
+    client, factory, auth, _ = env
+    route = PUBLISH_ROUTE
+    if custom:
+        route = {**route, 'route_json': {'cities': ['北京'], 'route_type': 'custom', 'custom_text': '找搭子'}}
+    response = client.post('/api/companions/publish', headers=auth(2), json={**route, **contact})
+    assert response.status_code == code, response.text
+    assert 'wx-private' not in response.text and 'private2' not in response.text
     with factory() as db:
-        assert db.query(models.Companion).filter_by(id=cid).one().contact_wechat is None
+        assert db.query(models.Companion).count() == 0
+
+
+def test_publish_trims_and_saves_contact_without_exposing_it(env):
+    client, factory, auth, _ = env
+    response = client.post('/api/companions/publish', headers=auth(2), json={
+        **PUBLISH_ROUTE, 'contact_wechat': '  wx-new-route  ', 'contact_consent': True,
+    })
+    assert response.status_code == 200, response.text
+    cid = response.json()['companion_id']
+    assert response.json() == {'success': True, 'companion_id': cid, 'message': '发布成功'}
+    with factory() as db:
+        post = db.get(models.Companion, cid)
+        assert (post.contact_wechat, post.contact_consent) == ('wx-new-route', True)
+        assert db.get(models.User, 2).wechat_id == 'private2'
+
+
+def test_publish_storage_failure_does_not_echo_private_wechat(env, monkeypatch):
+    client, factory, auth, _ = env
+
+    def fail_commit(db):
+        raise RuntimeError('insert parameters include wx-private')
+
+    monkeypatch.setattr(factory.class_, 'commit', fail_commit)
+    response = client.post('/api/companions/publish', headers=auth(2), json={
+        **PUBLISH_ROUTE, 'contact_wechat': 'wx-private', 'contact_consent': True,
+    })
+    assert response.status_code == 500, response.text
+    assert 'wx-private' not in response.text

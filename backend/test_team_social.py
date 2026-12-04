@@ -99,7 +99,8 @@ def _publish(token: str, people_max: int = 2) -> int:
         "good_at_photo": "擅长",
         "user_male_count": 1,
         "user_female_count": 0,
-        "contact_wechat": "leader_wx"
+        "contact_wechat": "leader_wx",
+        "contact_consent": True,
     })
     assert res.status_code == 200, res.text
     data = res.json()

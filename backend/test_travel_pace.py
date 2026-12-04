@@ -108,6 +108,8 @@ def _publish(token: str, pace, date="2027-05-01") -> int:
         "good_at_photo": "不限",
         "user_male_count": 1,
         "user_female_count": 0,
+        "contact_wechat": "pace-test-wx",
+        "contact_consent": True,
     }
     if pace is not None:
         payload["travel_pace"] = pace

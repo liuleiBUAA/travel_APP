@@ -61,6 +61,7 @@ def _png_bytes():
 def main():
     token, uid = _ensure_user()
     headers = {"Authorization": token}  # 前端传裸 token，不带 Bearer 前缀
+    contact = {"contact_wechat": "custom-route-test-wx", "contact_consent": True}
     print(f"测试用户 id={uid}")
 
     # 1. 上传图片
@@ -86,6 +87,7 @@ def main():
             "custom_images": [img_url],
         },
         "travel_date": "2026-10-01",
+        **contact,
     }
     r = client.post("/api/companions/publish", json=payload_img, headers=headers)
     print("发布图片型帖:", r.status_code, r.json())
@@ -101,6 +103,7 @@ def main():
             "custom_images": [],
         },
         "travel_date": "2026-12-20",
+        **contact,
     }
     r = client.post("/api/companions/publish", json=payload_text, headers=headers)
     print("发布文字型帖:", r.status_code, r.json())
@@ -111,6 +114,7 @@ def main():
     payload_empty = {
         "route_json": {"route_type": "custom", "cities": ["泰国"], "custom_text": "", "custom_images": []},
         "travel_date": "2026-11-01",
+        **contact,
     }
     r = client.post("/api/companions/publish", json=payload_empty, headers=headers)
     print("空内容帖:", r.status_code)
@@ -120,6 +124,7 @@ def main():
     payload_noloc = {
         "route_json": {"route_type": "custom", "cities": [], "custom_text": "随便走走"},
         "travel_date": "2026-11-01",
+        **contact,
     }
     r = client.post("/api/companions/publish", json=payload_noloc, headers=headers)
     print("无地点帖:", r.status_code)
@@ -142,6 +147,7 @@ def main():
     payload_old = {
         "route_json": {"cities": ["罗马", "佛罗伦萨"], "city_count": 2, "total_days": 5},
         "travel_date": "2026-09-01",
+        **contact,
         "duration_days": 5,
         "seeking": {"people_min": 1, "people_max": 2, "gender": "不限"},
     }

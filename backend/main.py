@@ -9,8 +9,10 @@ Harness Engineering 集成：
 """
 
 from fastapi import FastAPI, HTTPException, Header, Depends, UploadFile, File
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictBool, StrictStr
 from typing import List, Optional, Dict, Any
 from datetime import datetime, date, timedelta
 import json
@@ -180,7 +182,30 @@ class RouteGenerateRequest(BaseModel):
     options_display_mode: Optional[str] = "compact"  # 显示模式：compact/detailed
 
 
-class CompanionPublishRequest(BaseModel):
+class CompanionContactRequest(BaseModel):
+    contact_wechat: StrictStr  # 仅本帖授权且解锁后可见
+    contact_consent: StrictBool  # 只接受 JSON 布尔值，不接受字符串或数字
+
+    def confirmed_wechat(self) -> str:
+        wechat = self.contact_wechat.strip()
+        if not wechat:
+            raise HTTPException(400, "请填写微信号")
+        if len(wechat) > 100:
+            raise HTTPException(400, "微信号不能超过 100 个字符")
+        if not self.contact_consent:
+            raise HTTPException(400, "请确认授权查看本帖微信号")
+        return wechat
+
+
+@app.exception_handler(RequestValidationError)
+async def validate_private_publish_request(request, exc):
+    # Missing fields can make Pydantic include the entire submitted body in `input`.
+    if request.scope.get("endpoint") is publish_companion:
+        exc = RequestValidationError([{k: error[k] for k in ("loc", "msg", "type")} for error in exc.errors()])
+    return await request_validation_exception_handler(request, exc)
+
+
+class CompanionPublishRequest(CompanionContactRequest):
     """发布找搭子请求 - 已修复：user_id 和 user_name 从 token 自动获取"""
     route_json: Dict[str, Any]  # 完整的路线JSON（自定义帖 route_type="custom"）
     travel_date: str  # "2026-05-01"
@@ -198,8 +223,6 @@ class CompanionPublishRequest(BaseModel):
     good_at_photo: Optional[str] = "不限"  # 拍照技能：不限/一般/擅长/大师
     user_male_count: int = 0  # 男生人数
     user_female_count: int = 1  # 女生人数
-    contact_wechat: Optional[str] = None  # 私密联系方式，仅授权且解锁后可见
-    contact_consent: bool = False  # 必须显式授权，旧客户端/旧帖默认不授权
 
     preferences: Optional[Dict[str, Any]] = None  # 其他偏好
 
@@ -595,6 +618,7 @@ async def upload_image(file: UploadFile = File(...),
 @harness.api_guard  # Harness 守卫：自动计时 + 验证返回格式 + 异常捕获
 async def publish_companion(request: CompanionPublishRequest, current_user: User = Depends(get_current_user_from_token)):
     """发布找搭子信息 - 已修复：从 token 获取 user_id"""
+    wechat = request.confirmed_wechat()
     # Harness 约束：发布前验证数据完整性
     # user_id 来自 token；私密微信号不进入校验/日志
     publish_data = {**request.model_dump(exclude={"contact_wechat"}), "user_id": str(current_user.id)}
@@ -655,9 +679,8 @@ async def publish_companion(request: CompanionPublishRequest, current_user: User
             good_at_photo=request.good_at_photo,
             user_male_count=request.user_male_count,
             user_female_count=request.user_female_count,
-            # 未显式授权不保存微信号
-            contact_wechat=((request.contact_wechat or '').strip()[:100] or None) if request.contact_consent else None,
-            contact_consent=request.contact_consent,
+            contact_wechat=wechat,
+            contact_consent=True,
             preferences=json.dumps(request.preferences or {}, ensure_ascii=False)
         )
 
@@ -675,9 +698,11 @@ async def publish_companion(request: CompanionPublishRequest, current_user: User
     except HTTPException:
         db.rollback()
         raise
-    except Exception as e:
+    except Exception:
         db.rollback()
-        raise HTTPException(500, f"发布失败: {str(e)}")
+        raise HTTPException(500, "发布失败，请稍后重试") from None
+    finally:
+        db.close()
 
 
 @app.post("/api/companions/match")
