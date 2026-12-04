@@ -1644,6 +1644,7 @@ def unlock_contact(companion_id: int, current_user: User = Depends(get_current_u
 
 
 @app.patch("/api/companions/{companion_id}/contact")
+@app.put("/api/companions/{companion_id}/contact")
 def update_companion_contact(
     companion_id: int,
     request: CompanionContactRequest,

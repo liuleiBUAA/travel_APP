@@ -391,7 +391,7 @@ test('only owner of an unavailable trip can explicitly enable a freshly provided
   const pending = h.page.onSaveOwnerContact()
   await h.page.onSaveOwnerContact()
   assert.equal(h.calls.length, 3)
-  assert.equal(h.calls[2].method, 'PATCH')
+  assert.equal(h.calls[2].method, 'PUT')
   assert.match(h.calls[2].url, /\/companions\/42\/contact$/)
   assert.deepEqual(JSON.parse(JSON.stringify(h.calls[2].data)), { contact_wechat: 'revised_wechat', contact_consent: true })
   patch.resolve({ success: true })

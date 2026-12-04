@@ -140,7 +140,7 @@ module.exports = {
     return request(`/companions/${companionId}/contact`, 'POST', {})
   },
   updateCompanionContact(companionId, contactWechat) {
-    return request(`/companions/${companionId}/contact`, 'PATCH', { contact_wechat: contactWechat, contact_consent: true })
+    return request(`/companions/${companionId}/contact`, 'PUT', { contact_wechat: contactWechat, contact_consent: true })
   },
   getMembership() {
     return request('/membership')

@@ -452,21 +452,23 @@ def test_patch_contact_rejects_invalid_payload_without_changing_old_post(env, co
         assert (post.contact_wechat, post.contact_consent) == ('legacy-private', False)
 
 
-def test_patch_contact_requires_owner_and_existing_post(env):
+@pytest.mark.parametrize('method', ['PATCH', 'PUT'])
+def test_patch_contact_requires_owner_and_existing_post(env, method):
     client, factory, auth, _ = env
     cid = seed_legacy_post(factory, 'legacy-private')
     path = f'/api/companions/{cid}/contact'
     payload = {'contact_wechat': 'wx-replacement', 'contact_consent': True, 'user_id': '2'}
-    assert client.patch(path, json=payload).status_code == 401
-    assert client.patch(path, json=payload, headers=auth()).status_code == 403
-    assert client.patch('/api/companions/999/contact', json=payload, headers=auth(2)).status_code == 404
+    assert client.request(method, path, json=payload).status_code == 401
+    assert client.request(method, path, json=payload, headers=auth()).status_code == 403
+    assert client.request(method, '/api/companions/999/contact', json=payload, headers=auth(2)).status_code == 404
     with factory() as db:
         post = db.get(models.Companion, cid)
         assert (post.contact_wechat, post.contact_consent) == ('legacy-private', False)
 
 
 @pytest.mark.parametrize('old_wechat', ['legacy-private', None], ids=['unconsented', 'empty'])
-def test_owner_patch_contact_authorizes_only_target_and_preserves_unlock_rules(env, old_wechat):
+@pytest.mark.parametrize('method', ['PATCH', 'PUT'])
+def test_owner_patch_contact_authorizes_only_target_and_preserves_unlock_rules(env, old_wechat, method):
     client, factory, auth, _ = env
     cid = seed_legacy_post(factory, old_wechat)
     other = seed_legacy_post(factory, 'other-legacy-private')
@@ -474,7 +476,7 @@ def test_owner_patch_contact_authorizes_only_target_and_preserves_unlock_rules(e
     assert client.get(path, headers=auth(2)).json()['available'] is False
     payload = {'contact_wechat': '  wx-replacement  ', 'contact_consent': True}
     for _ in range(2):
-        response = client.patch(path, json=payload, headers=auth(2))
+        response = client.request(method, path, json=payload, headers=auth(2))
         assert response.status_code == 200, response.text
         assert response.json() == {'success': True}
     owner = client.get(path, headers=auth(2)).json()
