@@ -66,9 +66,10 @@ class RouteService:
             if playbooks:
                 day["playbooks"] = playbooks
             stay = day.get("stay", "")
-            city_pb = pb_index.get_city(stay) if stay not in guided_cities else None
-            if city_pb:
-                guided_cities.add(stay)
+            # 按攻略名去重：巴厘岛这类一个目的地住好几个地方（乌布/水明漾/金巴兰），入口只挂一次
+            city_pb = pb_index.get_city(stay)
+            if city_pb and city_pb["name"] not in guided_cities:
+                guided_cities.add(city_pb["name"])
                 day["city_guide"] = {"name": city_pb["name"], "summary": city_pb.get("summary", "")}
             legs = dist_index.legs_for_activity(day.get("activity", ""))
             if legs:
