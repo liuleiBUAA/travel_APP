@@ -15,7 +15,7 @@
 .ld-avatar-img { width: 100%; height: 100%; }
 .ld-member-count { margin-left: 28rpx; font-size: 24rpx; }
 .ld-invite {
-  position: absolute; right: 28rpx; top: 32rpx; margin: 0; padding: 0 24rpx;
+  position: absolute; right: 28rpx; top: 32rpx; margin: 0; padding: 0 24rpx; width: auto;
   height: 56rpx; line-height: 56rpx; font-size: 24rpx; border-radius: 28rpx;
   background: rgba(255, 255, 255, 0.95); color: var(--c-primary); font-weight: 600;
 }
@@ -43,6 +43,6 @@
 .ld-del { color: var(--c-danger); font-size: 24rpx; }
 .ld-bottom-space { height: 140rpx; }
 .ld-add {
-  position: fixed; left: 40rpx; right: 40rpx; bottom: 40rpx; text-align: center;
+  position: fixed; left: 40rpx; right: 40rpx; bottom: 40rpx; text-align: center; width: auto;
   box-shadow: 0 10rpx 30rpx rgba(14, 165, 198, 0.35);
 }

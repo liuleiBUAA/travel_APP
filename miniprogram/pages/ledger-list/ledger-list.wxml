@@ -26,12 +26,12 @@
   <view wx:for="{{ledgers}}" wx:key="id" class="card ll-card" bindtap="open" data-id="{{item.id}}">
     <view class="ll-row">
       <view class="ll-name">{{item.name}}</view>
-      <view class="ll-total">{{item.base_currency}} {{item.total}}</view>
+      <view class="ll-total">{{item.base_currency}} {{item.totalText}}</view>
     </view>
     <view class="ll-row ll-meta">
       <text>{{item.member_count}} 人</text>
-      <text wx:if="{{item.my_balance > 0}}" class="ll-pos">我应收 {{item.my_balance}}</text>
-      <text wx:elif="{{item.my_balance < 0}}" class="ll-neg">我应付 {{-item.my_balance}}</text>
+      <text wx:if="{{item.my_balance > 0}}" class="ll-pos">我应收 {{item.balanceText}}</text>
+      <text wx:elif="{{item.my_balance < 0}}" class="ll-neg">我应付 {{item.balanceText}}</text>
       <text wx:else>我已两清</text>
     </view>
   </view>

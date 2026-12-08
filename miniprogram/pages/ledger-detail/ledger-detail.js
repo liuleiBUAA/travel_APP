@@ -1,4 +1,5 @@
 const api = require('../../utils/api')
+const { fmt } = require('../../utils/money')
 
 // 两种进入方式：?id=账本ID（自己的列表点进来）/ ?code=邀请码（别人分享的卡片点进来，自动加入）
 Page({
@@ -48,7 +49,14 @@ Page({
       const res = await api.getLedger(this.data.id)
       if (res && res.success) {
         const ledger = res.data
-        ledger.expenses = ledger.expenses.map(x => ({ ...x, participantsText: x.participant_names.join('、'), rateText: Number(x.rate.toPrecision(5)) }))
+        const base = ledger.base_currency
+        ledger.totalText = fmt(ledger.total, base)
+        ledger.expenses = ledger.expenses.map(x => ({
+          ...x, participantsText: x.participant_names.join('、'), rateText: Number(x.rate.toPrecision(5)),
+          amountText: fmt(x.amount, x.currency), baseText: fmt(x.base_amount, base)
+        }))
+        ledger.settlement = ledger.settlement.map(t => ({ ...t, amountText: fmt(t.amount, base) }))
+        ledger.members = ledger.members.map(m => ({ ...m, balanceText: fmt(Math.abs(m.balance), base) }))
         this.setData({ ledger, loading: false })
         wx.setNavigationBarTitle({ title: ledger.name })
       } else {

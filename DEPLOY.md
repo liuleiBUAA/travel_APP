@@ -37,6 +37,11 @@ cp -r travel_guide/data/playbooks/* /opt/travel_companion_miniapp/travel_guide/d
 cd /opt/travel_companion_miniapp/backend
 python3 migrate_add_user_profile_comments.py
 python3 migrate_add_contact_exchange.py
+# 2026-12-08 组队人数 + AA 记账本：新表(ledgers/ledger_members/ledger_expenses/ledger_shares/fx_rates)
+# 和老帖 team_size 回填都在后端启动时自动完成（database.init_db），无需手动跑；想手动也行：
+python3 migrate_team_count.py
+# AA 记账汇率要求服务器能访问 https://open.er-api.com ，部署后验证：
+curl -s -m 10 https://open.er-api.com/v6/latest/USD | head -c 200
 ```
 
 ## 2. 更新环境变量（本次必做：Secret 已重置）

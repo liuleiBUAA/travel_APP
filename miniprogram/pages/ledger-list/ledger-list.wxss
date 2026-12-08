@@ -9,7 +9,7 @@
 .ll-picker { color: var(--c-text); }
 .ll-actions { display: flex; align-items: center; justify-content: flex-end; margin-top: 28rpx; }
 .ll-cancel { color: var(--c-text-sub); font-size: 28rpx; margin-right: 32rpx; }
-.ll-create { margin: 0; padding: 0 60rpx; }
+.ll-create { margin: 0; padding: 0 60rpx; width: auto; }
 .ll-row { display: flex; justify-content: space-between; align-items: center; }
 .ll-name { font-size: 32rpx; font-weight: 600; color: var(--c-text); }
 .ll-total { font-size: 30rpx; color: var(--c-primary); font-weight: 600; }
