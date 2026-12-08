@@ -1,0 +1,41 @@
+<view class="container">
+  <view wx:if="{{loading}}" class="loading-text">加载中...</view>
+  <block wx:elif="{{fav}}">
+    <view class="card rv-head">
+      <view wx:if="{{isCustom && route.custom_title}}" class="rv-title">{{route.custom_title}}</view>
+      <view class="rv-cities">
+        <block wx:for="{{cities}}" wx:key="index">
+          <text class="rv-city">{{item}}</text><text wx:if="{{index < cities.length - 1}}" class="rv-arrow">→</text>
+        </block>
+      </view>
+      <view class="rv-meta">
+        {{!isCustom && fav.duration_days ? fav.duration_days + '天 · ' : ''}}{{fav.user_name}} 的路线 · 收藏于 {{fav.favorited_at}}
+        <text wx:if="{{!fav.exists}}" class="rv-gone">原帖已删除，以下是收藏时保存的内容</text>
+      </view>
+    </view>
+
+    <view wx:if="{{isCustom && (route.custom_text || images.length)}}" class="card">
+      <view class="card-title">路线说明</view>
+      <view wx:if="{{route.custom_text}}" class="rv-text">{{route.custom_text}}</view>
+      <view wx:if="{{images.length}}" class="rv-images">
+        <image wx:for="{{images}}" wx:key="index" class="rv-image" src="{{item}}" mode="widthFix" bindtap="previewImage" data-index="{{index}}" />
+      </view>
+    </view>
+
+    <view wx:if="{{route.itinerary && route.itinerary.length > 0}}" class="card">
+      <view class="card-title">每日行程</view>
+      <view wx:for="{{route.itinerary}}" wx:key="day" class="rv-day">
+        <view class="rv-day-head">Day {{item.day}}<text wx:if="{{item.city || item.stay}}" class="rv-day-city"> · {{item.city || item.stay}}</text></view>
+        <view wx:if="{{item.activity || item.activities}}" class="rv-row"><text class="rv-label">活动</text><text class="rv-value">{{item.activity || item.activities}}</text></view>
+        <view wx:if="{{item.transport}}" class="rv-row"><text class="rv-label">交通</text><text class="rv-value">{{item.transport}}</text></view>
+        <view wx:if="{{item.accommodation}}" class="rv-row"><text class="rv-label">住宿</text><text class="rv-value">{{item.accommodation}}</text></view>
+      </view>
+    </view>
+
+    <view class="rv-space"></view>
+    <view class="rv-bar">
+      <view wx:if="{{fav.exists}}" class="rv-orig" bindtap="goOriginal">看原帖</view>
+      <view class="btn-primary rv-use" bindtap="useRoute">照这条路线去</view>
+    </view>
+  </block>
+</view>

@@ -18,7 +18,8 @@
     "pages/ledger-list/ledger-list",
     "pages/ledger-detail/ledger-detail",
     "pages/expense-add/expense-add",
-    "pages/my-favorites/my-favorites"
+    "pages/my-favorites/my-favorites",
+    "pages/route-view/route-view"
   ],
   "plugins": {
     "WechatSI": {

@@ -10,7 +10,8 @@ Page({
     try {
       const res = await api.getFavorites()
       const list = ((res && res.data) || []).map(f => ({
-        ...f, cities: (f.route && Array.isArray(f.route.cities)) ? f.route.cities : []
+        ...f, cities: (f.route && Array.isArray(f.route.cities)) ? f.route.cities : [],
+        title: (f.route && f.route.custom_title) || ''
       }))
       this.setData({ list, loading: false })
     } catch (e) {
@@ -22,14 +23,7 @@ Page({
   open(e) {
     const f = this.data.list[Number(e.currentTarget.dataset.index)]
     if (!f) return
-    if (f.exists) {
-      wx.navigateTo({ url: `/pages/trip-detail/trip-detail?id=${f.companion_id}` })
-    } else {
-      wx.showModal({
-        title: '原帖已删除', showCancel: false,
-        content: `路线：${f.cities.join(' → ')}${f.duration_days ? '（' + f.duration_days + '天）' : ''}`
-      })
-    }
+    wx.navigateTo({ url: `/pages/route-view/route-view?id=${f.companion_id}` })
   },
 
   async unfav(e) {

@@ -192,6 +192,9 @@ module.exports = {
   toggleFavorite(companionId) {
     return request(`/companions/${companionId}/favorite`, 'POST', {})
   },
+  getFavoriteDetail(companionId) {
+    return request(`/favorites/${companionId}`)
+  },
   getFavorites() {
     return request('/favorites')
   },

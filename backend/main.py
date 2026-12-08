@@ -1197,6 +1197,11 @@ async def delete_companion(companion_id: int, current_user: User = Depends(get_c
         if str(companion.user_id) != str(current_user.id):
             raise HTTPException(403, "只能删除自己发布的行程")
 
+        # SQLite 会复用最大的已删 id：收藏改挂到负数键（-收藏id）上，
+        # 否则下一条新帖拿到同一个 id，别人的收藏会错连到新帖。快照内容不受影响。
+        from models import CompanionFavorite
+        db.query(CompanionFavorite).filter(CompanionFavorite.companion_id == companion_id) \
+            .update({CompanionFavorite.companion_id: -CompanionFavorite.id}, synchronize_session=False)
         db.delete(companion)
         db.commit()
         return {"success": True, "message": "已删除"}
@@ -1294,19 +1299,31 @@ def my_favorites(current_user: User = Depends(get_current_user_from_token), db=D
     from models import Companion, CompanionFavorite
     favs = db.query(CompanionFavorite).filter_by(user_id=current_user.id) \
         .order_by(CompanionFavorite.created_at.desc(), CompanionFavorite.id.desc()).all()
-    out = []
-    for f in favs:
-        c = db.get(Companion, f.companion_id)
-        item = {"companion_id": f.companion_id, "exists": c is not None,
-                "route": json.loads(c.route_json if c else f.route_json),
-                "duration_days": c.duration_days if c else f.duration_days,
-                "user_name": _get_display_name(db, c.user_id, c.user_name) if c else f.author_name,
-                "favorited_at": f.created_at.strftime("%Y-%m-%d") if f.created_at else ""}
-        if c:
-            item.update({"travel_date": c.travel_date.strftime("%Y-%m-%d"),
-                         "like_count": c.like_count or 0, **team_info(c)})
-        out.append(item)
-    return {"success": True, "data": out}
+    return {"success": True, "data": [_favorite_item(db, f) for f in favs]}
+
+
+@app.get("/api/favorites/{companion_id}")
+def favorite_detail(companion_id: int, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    """收藏路线详情页：原帖在就用最新内容，删了用快照（含每日行程 / 自写帖的正文和配图）。"""
+    from models import CompanionFavorite
+    f = db.query(CompanionFavorite).filter_by(user_id=current_user.id, companion_id=companion_id).first()
+    if f is None:
+        raise HTTPException(404, "没有收藏这条路线")
+    return {"success": True, "data": _favorite_item(db, f)}
+
+
+def _favorite_item(db, f):
+    from models import Companion
+    c = db.get(Companion, f.companion_id)
+    item = {"companion_id": f.companion_id, "exists": c is not None,
+            "route": json.loads(c.route_json if c else f.route_json),
+            "duration_days": c.duration_days if c else f.duration_days,
+            "user_name": _get_display_name(db, c.user_id, c.user_name) if c else f.author_name,
+            "favorited_at": f.created_at.strftime("%Y-%m-%d") if f.created_at else ""}
+    if c:
+        item.update({"travel_date": c.travel_date.strftime("%Y-%m-%d"),
+                     "like_count": c.like_count or 0, **team_info(c)})
+    return item
 
 
 @app.post("/api/companions/{companion_id}/view")

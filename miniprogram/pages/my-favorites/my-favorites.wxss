@@ -6,3 +6,4 @@
 .fv-gone { margin-left: 12rpx; color: var(--c-text-muted); background: #f1f4f6; padding: 2rpx 12rpx; border-radius: 12rpx; }
 .fv-foot { display: flex; justify-content: space-between; margin-top: 16rpx; font-size: 22rpx; color: var(--c-text-muted); }
 .fv-unfav { color: var(--c-primary); }
+.fv-title { font-size: 32rpx; font-weight: 700; color: var(--c-text); margin-bottom: 6rpx; }

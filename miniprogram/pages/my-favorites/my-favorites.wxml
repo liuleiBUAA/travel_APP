@@ -3,13 +3,14 @@
   <view wx:if="{{loading}}" class="loading-text">加载中...</view>
   <view wx:elif="{{list.length === 0}}" class="fv-empty">还没有收藏。在行程详情页点「☆ 收藏路线」</view>
   <view wx:for="{{list}}" wx:key="companion_id" class="card fv-card" bindtap="open" data-index="{{index}}">
+    <view wx:if="{{item.title}}" class="fv-title">{{item.title}}</view>
     <view class="fv-cities">
       <block wx:for="{{item.cities}}" wx:for-item="city" wx:for-index="ci" wx:key="ci">
         <text class="fv-city">{{city}}</text><text wx:if="{{ci < item.cities.length - 1}}" class="fv-arrow">→</text>
       </block>
     </view>
     <view class="fv-meta">
-      <text>{{item.duration_days || '?'}}天 · {{item.user_name}} 的路线</text>
+      <text>{{item.route.route_type !== 'custom' && item.duration_days ? item.duration_days + '天 · ' : ''}}{{item.user_name}} 的路线</text>
       <text wx:if="{{!item.exists}}" class="fv-gone">原帖已删除</text>
       <text wx:elif="{{item.like_count}}"> · ❤️ {{item.like_count}}</text>
     </view>
