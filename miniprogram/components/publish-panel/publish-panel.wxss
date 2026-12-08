@@ -5,8 +5,9 @@
 }
 
 .region-btn {
-  flex: 1;
-  min-width: 140rpx;
+  /* 6 个区域：一行 3 个，避免「东南亚」被挤成两行 */
+  flex: 0 0 calc((100% - 32rpx) / 3);
+  box-sizing: border-box;
   padding: 16rpx;
   background: var(--c-card);
   border: 2rpx solid var(--c-border);

@@ -162,7 +162,7 @@
   "槟城->兰卡威": {
     "flight_time_hours": 0.7,
     "is_nonstop": true,
-    "note": "渡轮约3小时"
+    "note": "直达渡轮已停航；也可陆路到瓜拉吉打再坐船约1-1.5小时"
   },
   "吉隆坡->兰卡威": {
     "flight_time_hours": 1.0,
@@ -235,12 +235,12 @@
   "宿务+薄荷岛->巴拉望": {
     "flight_time_hours": 1.4,
     "is_nonstop": true,
-    "note": "宿务飞公主港/布桑加，航班较少"
+    "note": "宿务飞科隆/公主港约1小时15分，飞爱妮岛约1小时50分，航班较少"
   },
   "长滩岛->巴拉望": {
-    "flight_time_hours": 3.5,
+    "flight_time_hours": 1.2,
     "is_nonstop": true,
-    "note": "经马尼拉中转"
+    "note": "Cebgo直飞卡蒂克兰→爱妮岛约1小时10分；去科隆需经马尼拉或宿务中转"
   },
   "新加坡->马尔代夫": {
     "flight_time_hours": 4.5,
