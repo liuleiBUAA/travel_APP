@@ -1725,6 +1725,117 @@ def update_companion_team(
         raise HTTPException(500, "保存失败，请稍后重试") from None
     return {"success": True, "data": team_info(companion)}
 
+
+# ==================== AA 记账本 ====================
+from services import ledger_service as ls
+
+
+class LedgerCreateRequest(BaseModel):
+    name: str
+    base_currency: str = "CNY"
+
+
+class LedgerJoinRequest(BaseModel):
+    invite_code: str
+
+
+class ExpenseCreateRequest(BaseModel):
+    title: str
+    amount: str  # 字符串传金额，避免前端浮点误差
+    currency: str
+    payer_id: int
+    participant_ids: List[int]
+    rate: Optional[float] = None  # 手动汇率（自动汇率拿不到时用）
+
+
+def _check_text(text_value: str, user: User):
+    check = msg_sec_check(text_value, user.openid, scene=1)
+    if not check["pass"]:
+        raise HTTPException(400, "内容包含违规信息，请修改")
+
+
+@app.get("/api/fx/currencies")
+def fx_currencies():
+    return {"success": True, "data": [{"code": c, "name": n} for c, n in ls.CURRENCIES]}
+
+
+@app.get("/api/fx/rate")
+def fx_rate(src: str, dst: str, db=Depends(get_db)):
+    rate, at = ls.get_rate(db, ls.check_currency(src), ls.check_currency(dst))
+    return {"success": True, "rate": rate,
+            "updated_at": (at + timedelta(hours=8)).strftime("%m-%d %H:%M") if at else None}
+
+
+@app.post("/api/ledgers")
+def create_ledger(request: LedgerCreateRequest, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    from models import Ledger, LedgerMember
+    name = request.name.strip()
+    if not name or len(name) > 50:
+        raise HTTPException(400, "请填写账本名称（50字以内）")
+    _check_text(name, current_user)
+    ledger = Ledger(name=name, base_currency=ls.check_currency(request.base_currency),
+                    owner_id=current_user.id, invite_code=ls.new_invite_code())
+    db.add(ledger)
+    db.flush()
+    db.add(LedgerMember(ledger_id=ledger.id, user_id=current_user.id))
+    db.commit()
+    return {"success": True, "ledger_id": ledger.id, "invite_code": ledger.invite_code}
+
+
+@app.get("/api/ledgers")
+def my_ledgers(current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    from models import Ledger, LedgerMember, LedgerExpense
+    ids = [m.ledger_id for m in db.query(LedgerMember).filter_by(user_id=current_user.id)]
+    out = []
+    for lg in db.query(Ledger).filter(Ledger.id.in_(ids)).order_by(Ledger.created_at.desc(), Ledger.id.desc()) if ids else []:
+        bal = ls.balances(db, lg.id)
+        total = sum(e.base_amount_minor for e in db.query(LedgerExpense).filter_by(ledger_id=lg.id))
+        out.append({"id": lg.id, "name": lg.name, "base_currency": lg.base_currency,
+                    "member_count": len(bal), "total": ls.from_minor(total, lg.base_currency),
+                    "my_balance": ls.from_minor(bal.get(current_user.id, 0), lg.base_currency)})
+    return {"success": True, "data": out}
+
+
+@app.post("/api/ledgers/join")
+def join_ledger(request: LedgerJoinRequest, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    from models import Ledger, LedgerMember
+    ledger = db.query(Ledger).filter_by(invite_code=request.invite_code).first()
+    if ledger is None:
+        raise HTTPException(404, "邀请链接无效或账本已删除")
+    if not db.query(LedgerMember).filter_by(ledger_id=ledger.id, user_id=current_user.id).first():
+        if len(ls.member_ids(db, ledger.id)) >= 50:
+            raise HTTPException(400, "账本人数已达上限 50 人")
+        db.add(LedgerMember(ledger_id=ledger.id, user_id=current_user.id))
+        try:
+            db.commit()
+        except Exception:  # 同一人并发点两次：唯一约束兜底，视为已加入
+            db.rollback()
+    return {"success": True, "ledger_id": ledger.id}
+
+
+@app.get("/api/ledgers/{ledger_id}")
+def ledger_detail(ledger_id: int, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    ledger = ls.require_member(db, ledger_id, current_user.id)
+    return {"success": True, "data": ls.ledger_view(db, ledger, current_user.id)}
+
+
+@app.post("/api/ledgers/{ledger_id}/expenses")
+def add_ledger_expense(ledger_id: int, request: ExpenseCreateRequest,
+                       current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    ledger = ls.require_member(db, ledger_id, current_user.id)
+    _check_text(request.title.strip() or "-", current_user)
+    exp = ls.add_expense(db, ledger, current_user.id, request.title, request.amount, request.currency,
+                         request.payer_id, request.participant_ids, request.rate)
+    return {"success": True, "expense_id": exp.id}
+
+
+@app.delete("/api/ledgers/{ledger_id}/expenses/{expense_id}")
+def delete_ledger_expense(ledger_id: int, expense_id: int,
+                          current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    ledger = ls.require_member(db, ledger_id, current_user.id)
+    ls.delete_expense(db, ledger, expense_id, current_user.id)
+    return {"success": True}
+
 if __name__ == "__main__":
     import uvicorn
     print("🚀 启动找搭子小程序后端...")

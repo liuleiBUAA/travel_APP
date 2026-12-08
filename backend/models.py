@@ -1,6 +1,6 @@
 """数据库模型"""
 
-from sqlalchemy import Column, Integer, String, Text, Date, DateTime, Boolean, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Text, Date, DateTime, Boolean, Float, UniqueConstraint
 from sqlalchemy.sql import func
 from database import Base
 
@@ -192,3 +192,60 @@ class UserMembership(Base):
 
     def __repr__(self):
         return f"<UserMembership {self.user_id}: {self.tier}>"
+
+
+class Ledger(Base):
+    """AA 记账本：分享邀请码拉人，所有金额按 base_currency 结算"""
+    __tablename__ = "ledgers"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    name = Column(String(50), nullable=False, comment="账本名称")
+    base_currency = Column(String(3), nullable=False, default="CNY", comment="结算币种")
+    owner_id = Column(Integer, nullable=False, index=True, comment="创建人用户ID")
+    invite_code = Column(String(32), nullable=False, unique=True, index=True, comment="分享邀请码")
+    created_at = Column(DateTime, server_default=func.now())
+
+
+class LedgerMember(Base):
+    __tablename__ = "ledger_members"
+    __table_args__ = (UniqueConstraint("ledger_id", "user_id", name="uq_ledger_member"),)
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    ledger_id = Column(Integer, nullable=False, index=True)
+    user_id = Column(Integer, nullable=False, index=True)
+    joined_at = Column(DateTime, server_default=func.now())
+
+
+class LedgerExpense(Base):
+    """一笔支出。金额一律存最小货币单位（分/日元）整数，记账时锁定汇率"""
+    __tablename__ = "ledger_expenses"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    ledger_id = Column(Integer, nullable=False, index=True)
+    title = Column(String(50), nullable=False, comment="用途，如 晚饭/租车")
+    payer_id = Column(Integer, nullable=False, comment="谁付的钱")
+    creator_id = Column(Integer, nullable=False, comment="谁记的账")
+    currency = Column(String(3), nullable=False, comment="支付币种")
+    amount_minor = Column(Integer, nullable=False, comment="支付金额（支付币种最小单位）")
+    rate = Column(Float, nullable=False, comment="1 支付币种 = rate 结算币种（记账时锁定）")
+    base_amount_minor = Column(Integer, nullable=False, comment="折合结算币种金额（最小单位）")
+    created_at = Column(DateTime, server_default=func.now())
+
+
+class LedgerShare(Base):
+    """每笔支出里每个人摊多少（结算币种最小单位）。平摊之外的分法以后只改这里的写入"""
+    __tablename__ = "ledger_shares"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    expense_id = Column(Integer, nullable=False, index=True)
+    user_id = Column(Integer, nullable=False, index=True)
+    share_minor = Column(Integer, nullable=False)
+
+
+class FxRate(Base):
+    """汇率缓存：1 USD = rate 该币种（open.er-api.com 每日更新）"""
+    __tablename__ = "fx_rates"
+
+    currency = Column(String(3), primary_key=True)
+    rate = Column(Float, nullable=False)
+    fetched_at = Column(DateTime, nullable=False)
