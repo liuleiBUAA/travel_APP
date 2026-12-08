@@ -11,6 +11,9 @@ from datetime import date
 from fastapi import HTTPException
 
 MAX_TEAM = 20
+# 「🔥热门」门槛：点赞或浏览（登录用户去重）任一达到即算
+HOT_LIKES = 5
+HOT_VIEWS = 50
 STATUS_TEXT = {'recruiting': '组队中', 'formed': '已成团', 'ended': '已结束'}
 
 
@@ -45,6 +48,7 @@ def team_info(c, today: date = None) -> dict:
         'team_status': status,
         'team_status_text': STATUS_TEXT[status],
         'manual_formed': c.team_status == 'full',
+        'is_hot': (c.like_count or 0) >= HOT_LIKES or (c.view_count or 0) >= HOT_VIEWS,
     }
 
 

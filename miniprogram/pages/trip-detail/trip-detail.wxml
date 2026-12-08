@@ -39,7 +39,7 @@
 
     <view class="card team-card">
       <view class="team-line">
-        <view class="team-count">已有 <text class="team-num">{{detail.current_count}}</text>/{{detail.team_size}} 人</view>
+        <view class="team-count">已有 <text class="team-num">{{detail.current_count}}</text>/{{detail.team_size}} 人<text wx:if="{{detail.is_hot}}" class="hot-tag">🔥热门</text></view>
         <text class="team-tag team-{{detail.team_status}}">{{detail.team_status_text}}{{detail.team_status === 'recruiting' ? ' · 还缺' + detail.missing_count + '人' : ''}}</text>
       </view>
       <view class="team-dots">

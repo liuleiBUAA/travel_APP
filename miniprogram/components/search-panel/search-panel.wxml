@@ -13,7 +13,7 @@
   <view wx:for="{{searchResults}}" wx:key="companion_id" class="match-card" bindtap="goToDetail" data-id="{{item.companion_id}}">
     <view class="match-header">
       <view class="match-user">{{item.user_name || '匿名'}}</view>
-      <text class="team-tag team-{{item.team_status}}">{{item.team_status_text}}{{item.team_status === 'recruiting' ? ' · 缺' + item.missing_count + '人' : ''}}</text>
+      <text class="team-tag team-{{item.team_status}}">{{item.team_status_text}}{{item.team_status === 'recruiting' ? ' · 缺' + item.missing_count + '人' : ''}}</text><text wx:if="{{item.is_hot}}" class="hot-tag">🔥热门</text>
     </view>
     <view class="match-date">{{item.travel_date || '待定'}} · {{item.duration_days || 0}}天</view>
     <view class="match-cities">
@@ -146,7 +146,7 @@
       <view class="match-user">{{item.user_name || '匿名'}}</view>
       <view class="match-score">{{item.match_score_pct || 0}}%</view>
     </view>
-    <view class="match-team-row"><text class="team-tag team-{{item.team_status}}">{{item.team_status_text}}{{item.team_status === 'recruiting' ? ' · 缺' + item.missing_count + '人' : ''}}</text></view>
+    <view class="match-team-row"><text class="team-tag team-{{item.team_status}}">{{item.team_status_text}}{{item.team_status === 'recruiting' ? ' · 缺' + item.missing_count + '人' : ''}}</text><text wx:if="{{item.is_hot}}" class="hot-tag">🔥热门</text></view>
 
     <view class="match-date">{{item.travel_date || '待定'}} · {{item.duration_days || 0}}天</view>
 
@@ -185,7 +185,7 @@
   <view wx:for="{{companions}}" wx:key="id" class="companion-card" bindtap="goToDetail" data-id="{{item.companion_id}}">
     <view class="match-header">
       <view class="match-user">{{item.user_name || '匿名'}}</view>
-      <text class="team-tag team-{{item.team_status}}">{{item.team_status_text}}{{item.team_status === 'recruiting' ? ' · 缺' + item.missing_count + '人' : ''}}</text>
+      <text class="team-tag team-{{item.team_status}}">{{item.team_status_text}}{{item.team_status === 'recruiting' ? ' · 缺' + item.missing_count + '人' : ''}}</text><text wx:if="{{item.is_hot}}" class="hot-tag">🔥热门</text>
     </view>
     <view class="match-date">{{item.travel_date || '待定'}} · {{item.duration_days || 0}}天</view>
     <view class="match-cities">

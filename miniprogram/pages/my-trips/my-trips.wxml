@@ -28,7 +28,7 @@
       <text class="trip-tag">{{item.good_at_photo || '不限'}}</text>
     </view>
     <view class="trip-footer">
-      <view class="trip-created">发布于 {{item.created_at || '未知'}}</view>
+      <view class="trip-created">👁 {{item.view_count || 0}} 浏览 · ❤️ {{item.like_count || 0}} 赞<text wx:if="{{item.is_hot}}" class="hot-tag">🔥热门</text> · {{item.created_at || '未知'}}</view>
       <view class="trip-delete" catchtap="onDeleteTrip" data-id="{{item.companion_id}}">删除</view>
     </view>
   </view>

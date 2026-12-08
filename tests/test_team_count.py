@@ -91,3 +91,17 @@ def test_backfill_old_posts_idempotent(env):
     migrate(database.engine)
     with factory() as db:
         assert sorted(c.team_size for c in db.query(models.Companion)) == [4, 4]
+
+
+def test_hot_flag_by_likes_or_views(env):
+    client, factory, auth, _ = env
+    cid = _publish(client, auth)
+    assert _detail(client, cid)['is_hot'] is False
+    for uid in range(3, 8):  # 5 个不同用户点赞
+        assert client.post(f'/api/companions/{cid}/like', headers=auth(uid)).status_code == 200
+    assert _detail(client, cid)['is_hot'] is True
+    with factory() as db:
+        c = db.get(models.Companion, cid)
+        c.like_count, c.view_count = 0, 50
+        db.commit()
+    assert _detail(client, cid)['is_hot'] is True

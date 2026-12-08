@@ -222,3 +222,17 @@ page {
 .team-recruiting { color: var(--c-warn); background: var(--c-warn-bg); }
 .team-formed { color: var(--c-primary); background: var(--c-soft); }
 .team-ended { color: var(--c-text-muted); background: #f1f4f6; }
+
+/* 🔥热门：点赞≥5 或浏览≥50（后端 team_service.HOT_*） */
+.hot-tag {
+  display: inline-block;
+  font-size: 22rpx;
+  line-height: 36rpx;
+  padding: 0 14rpx;
+  border-radius: 18rpx;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #ff9a3d 0%, #ff5a3d 100%);
+  margin-left: 8rpx;
+}
+.social-mini { font-size: 22rpx; color: var(--c-text-muted); }
