@@ -28,6 +28,22 @@
     </view>
   </view>
 
+  <!-- 快捷入口 -->
+  <view class="quick-row">
+    <view class="quick-item" bindtap="goHot">
+      <text class="quick-emoji">🔥</text>
+      <text class="quick-text">热门路线</text>
+    </view>
+    <view class="quick-item" bindtap="goProfile">
+      <text class="quick-emoji">👤</text>
+      <text class="quick-text">我的行程</text>
+    </view>
+    <view class="quick-item" bindtap="goLedger">
+      <text class="quick-emoji">🧾</text>
+      <text class="quick-text">AA 记账</text>
+    </view>
+  </view>
+
   <!-- 最新搭子动态 -->
   <view class="recent-section" wx:if="{{recent.length > 0}}">
     <view class="section-header">
@@ -53,22 +69,6 @@
           <view class="buddy-date-label">出发</view>
         </view>
       </view>
-    </view>
-  </view>
-
-  <!-- 快捷入口 -->
-  <view class="quick-row">
-    <view class="quick-item" bindtap="goHot">
-      <text class="quick-emoji">🔥</text>
-      <text class="quick-text">热门路线</text>
-    </view>
-    <view class="quick-item" bindtap="goProfile">
-      <text class="quick-emoji">👤</text>
-      <text class="quick-text">我的行程</text>
-    </view>
-    <view class="quick-item" bindtap="goLedger">
-      <text class="quick-emoji">🧾</text>
-      <text class="quick-text">AA 记账</text>
     </view>
   </view>
 

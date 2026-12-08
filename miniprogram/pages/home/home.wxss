@@ -265,7 +265,7 @@
 .quick-row {
   display: flex;
   gap: 24rpx;
-  margin-top: 36rpx;
+  margin-top: 20rpx;
 }
 
 .quick-item {
