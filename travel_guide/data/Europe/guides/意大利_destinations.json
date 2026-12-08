@@ -227,26 +227,32 @@
     ]
   },
   "那不勒斯/庞贝/阿马尔菲海岸": {
-    "full_title": "那不勒斯/庞贝/阿马尔菲海岸",
+    "full_title": "那不勒斯/庞贝/阿马尔菲海岸 - 4天",
     "best_season": "全年",
     "itinerary": [
       {
         "day": "Day 1",
-        "activity": "罗马→庞贝，庞贝古城",
-        "transport": "🚗 自驾2.5h",
+        "activity": "那不勒斯一整天：老城区、国家考古博物馆、蛋堡海滨，吃正宗披萨",
+        "transport": "🚶 步行",
         "stay": "那不勒斯"
       },
       {
         "day": "Day 2",
-        "activity": "那不勒斯→阿马尔菲，阿马尔菲镇",
-        "transport": "🚗 自驾1.5h",
-        "stay": "阿马尔菲"
+        "activity": "庞贝古城，傍晚坐环维苏威火车到索伦托",
+        "transport": "🚆 火车",
+        "stay": "索伦托"
       },
       {
         "day": "Day 3",
-        "activity": "阿马尔菲→索伦托，卡普里岛",
-        "transport": "🚗 自驾1h",
-        "stay": "阿马尔菲"
+        "activity": "卡普里岛一日游（蓝洞、奥古斯都花园）",
+        "transport": "⛴ 轮渡",
+        "stay": "索伦托"
+      },
+      {
+        "day": "Day 4",
+        "activity": "阿马尔菲海岸：波西塔诺、阿马尔菲镇",
+        "transport": "🚌 SITA巴士/轮渡",
+        "stay": "索伦托"
       }
     ],
     "tags": {

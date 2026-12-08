@@ -258,7 +258,7 @@ Page({
     recommendPreferences: '',
     recommendResult: [],
     // 路线选项
-    forceGateway: true,
+    forceGateway: false,  // 不强制从大城市进出
     forceOrder: false,
     maxHoursOptions: [
       { value: 3, label: '3小时' },

@@ -9,13 +9,25 @@
     "itinerary": [
       {
         "day": "Day 1",
-        "activity": "硫磺山缆车、惊奇角",
+        "activity": "班夫小镇、硫磺山缆车、惊奇角",
         "transport": "🚗 自驾",
         "stay": "班夫"
       },
       {
         "day": "Day 2",
         "activity": "路易斯湖、梦莲湖",
+        "transport": "🚗 自驾",
+        "stay": "班夫"
+      },
+      {
+        "day": "Day 3",
+        "activity": "冰原大道：弓湖、佩托湖、哥伦比亚冰原",
+        "transport": "🚗 自驾",
+        "stay": "班夫"
+      },
+      {
+        "day": "Day 4",
+        "activity": "幽鹤国家公园翡翠湖、约翰斯顿峡谷",
         "transport": "🚗 自驾",
         "stay": "班夫"
       }
@@ -46,14 +58,8 @@
     "itinerary": [
       {
         "day": "Day 1",
-        "activity": "斯坦利公园、卡皮拉诺吊桥",
+        "activity": "斯坦利公园、格兰维尔岛、煤气镇",
         "transport": "🚗 自驾",
-        "stay": "温哥华"
-      },
-      {
-        "day": "Day 2",
-        "activity": "格兰维尔岛、煤气镇",
-        "transport": "🚶 步行",
         "stay": "温哥华"
       }
     ]
@@ -64,13 +70,7 @@
     "itinerary": [
       {
         "day": "Day 1",
-        "activity": "CN塔、皇家安大略博物馆",
-        "transport": "🚶 步行",
-        "stay": "多伦多"
-      },
-      {
-        "day": "Day 2",
-        "activity": "卡萨罗马城堡、唐人街",
+        "activity": "CN塔、皇家安大略博物馆、唐人街",
         "transport": "🚶 步行",
         "stay": "多伦多"
       }

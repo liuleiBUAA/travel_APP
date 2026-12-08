@@ -236,12 +236,6 @@
     <view wx:if="{{showRouteOptions && !isCN}}">
       <view class="form-group">
         <label class="option-row">
-          <switch checked="{{forceGateway}}" bindchange="onSwitchChange" data-field="forceGateway" />
-          <text>大城市出发/离开（推荐）</text>
-        </label>
-      </view>
-      <view class="form-group">
-        <label class="option-row">
           <switch checked="{{forceOrder}}" bindchange="onSwitchChange" data-field="forceOrder" />
           <text>保持城市输入顺序</text>
         </label>

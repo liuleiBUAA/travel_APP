@@ -176,6 +176,10 @@
     "济州岛": {
       "region": "Asia",
       "country": "韩国"
+    },
+    "盐湖城": {
+      "region": "North_America",
+      "country": "美国"
     }
   }
 }

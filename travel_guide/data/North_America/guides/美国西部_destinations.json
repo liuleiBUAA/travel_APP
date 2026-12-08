@@ -120,13 +120,13 @@
       },
       {
         "day": "Day 3",
-        "activity": "大苏尔→SLO小镇，Pismo Beach日落，挖蛤蜊",
+        "activity": "大苏尔→圣路易斯奥比斯波（SLO）小镇，Pismo Beach日落，挖蛤蜊",
         "transport": "🚗 自驾",
-        "stay": "SLO"
+        "stay": "圣路易斯奥比斯波（SLO）"
       },
       {
         "day": "Day 4",
-        "activity": "SLO→丹麦小镇Solvang→圣巴巴拉→洛杉矶",
+        "activity": "圣路易斯奥比斯波→丹麦小镇Solvang→圣巴巴拉→洛杉矶",
         "transport": "🚗 自驾",
         "stay": "洛杉矶"
       }
@@ -148,19 +148,19 @@
         "day": "Day 1",
         "activity": "拉斯维加斯→锡安，The Narrows",
         "transport": "🚗 自驾2.5h",
-        "stay": "Springdale"
+        "stay": "斯普林代尔（Springdale，锡安门口小镇）"
       },
       {
         "day": "Day 2",
         "activity": "锡安→布莱斯峡谷，Navajo Loop",
         "transport": "🚗 自驾1.5h",
-        "stay": "Bryce Canyon City"
+        "stay": "布莱斯峡谷城（Bryce Canyon City）"
       },
       {
         "day": "Day 3",
         "activity": "布莱斯→拱门，Delicate Arch日落",
         "transport": "🚗 自驾3h",
-        "stay": "Moab"
+        "stay": "摩押（Moab，拱门国家公园门口）"
       },
       {
         "day": "Day 4",
@@ -218,7 +218,7 @@
         "day": "Day 3",
         "activity": "黄石：Old Faithful，Grand Prismatic大棱镜",
         "transport": "🚗 自驾",
-        "stay": "West Yellowstone"
+        "stay": "西黄石"
       },
       {
         "day": "Day 4",

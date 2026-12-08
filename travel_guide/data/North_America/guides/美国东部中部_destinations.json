@@ -162,14 +162,8 @@
     "itinerary": [
       {
         "day": "Day 1",
-        "activity": "马蹄瀑布、雾中少女号",
+        "activity": "马蹄瀑布、雾中少女号游船、瀑布夜景",
         "transport": "🚗 自驾",
-        "stay": "瀑布城"
-      },
-      {
-        "day": "Day 2",
-        "activity": "观瀑布视角、购物",
-        "transport": "🚶 步行",
         "stay": "瀑布城"
       }
     ],

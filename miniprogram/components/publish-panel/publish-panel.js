@@ -35,7 +35,7 @@ Component({
     keepOrder: false,         // 保持城市输入顺序（不让系统自动排顺序）
     // 路线选项：与「做攻略」页一致
     showRouteOptions: false,
-    forceGateway: true,
+    forceGateway: false,      // 不强制从大城市进出：从第一个城市进、最后一个城市走
     maxHoursOptions: [
       { value: 3, label: '3小时' }, { value: 4, label: '4小时（推荐）' },
       { value: 5, label: '5小时' }, { value: 6, label: '6小时' }

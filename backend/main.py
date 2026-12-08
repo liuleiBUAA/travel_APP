@@ -176,7 +176,7 @@ class RouteGenerateRequest(BaseModel):
     start_city: Optional[str] = None  # 起点城市（推荐算法用）
 
     # 路线生成选项
-    force_gateway_departure: Optional[bool] = True  # 是否大城市出发/离开
+    force_gateway_departure: Optional[bool] = False  # 是否强制从大城市出发/离开（默认否：首个城市进、最后城市走）
     force_order: Optional[bool] = False  # 是否保持输入顺序
     same_day_max_hours: Optional[float] = 4.0  # 单日最大行程时间（小时）
     start_node: Optional[str] = None  # 指定起始城市（路线生成用）

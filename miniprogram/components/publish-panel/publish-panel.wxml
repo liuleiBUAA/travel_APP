@@ -178,7 +178,6 @@
       <text class="more-arrow">{{showRouteOptions ? '收起 ▲' : '展开 ▼'}}</text>
     </view>
     <view wx:if="{{showRouteOptions}}" class="pv-options">
-      <label class="option-row"><switch checked="{{forceGateway}}" bindchange="onRouteSwitch" data-field="forceGateway" /><text>大城市出发/离开（推荐）</text></label>
       <label class="option-row"><switch checked="{{keepOrder}}" bindchange="onRouteSwitch" data-field="keepOrder" /><text>保持城市输入顺序（点城市前的 ‹ 可往前挪）</text></label>
       <view class="form-label">单日最大行程时间</view>
       <picker range="{{maxHoursOptions}}" range-key="label" value="{{maxHoursIndex}}" bindchange="onRoutePicker" data-field="maxHoursIndex">
