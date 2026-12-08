@@ -1,0 +1,229 @@
+[
+ {
+  "city": "巴厘岛",
+  "attraction": "德格拉朗梯田",
+  "status": "ok",
+  "local": "巴厘岛/德格拉朗梯田_1.jpg",
+  "license": "Pexels",
+  "artist": "Tom Fisk",
+  "commons_file": "pexels:36828569",
+  "source": "pexels:Tegallalang rice terrace",
+  "extras": [
+   {
+    "local": "巴厘岛/德格拉朗梯田_2.jpg",
+    "license": "Pexels",
+    "artist": "Tom Fisk",
+    "commons_file": "pexels:36856727",
+    "source": "pexels:Tegallalang rice terrace"
+   },
+   {
+    "local": "巴厘岛/德格拉朗梯田_3.jpg",
+    "license": "Pexels",
+    "artist": "alleksana",
+    "commons_file": "pexels:4239630",
+    "source": "pexels:Tegallalang rice terrace"
+   }
+  ]
+ },
+ {
+  "city": "巴厘岛",
+  "attraction": "圣泉寺",
+  "status": "ok",
+  "local": "巴厘岛/圣泉寺_1.jpg",
+  "license": "Pexels",
+  "artist": "Atlantic Ambience",
+  "commons_file": "pexels:2166608",
+  "source": "pexels:Tirta Empul temple",
+  "extras": [
+   {
+    "local": "巴厘岛/圣泉寺_2.jpg",
+    "license": "Pexels",
+    "artist": "Relaxing Journeys",
+    "commons_file": "pexels:35094737",
+    "source": "pexels:Tirta Empul temple"
+   }
+  ]
+ },
+ {
+  "city": "巴厘岛",
+  "attraction": "海神庙",
+  "status": "ok",
+  "local": "巴厘岛/海神庙_1.jpg",
+  "license": "Pexels",
+  "artist": "Patrick Gamelkoorn",
+  "commons_file": "pexels:18144499",
+  "source": "pexels:Tanah Lot temple",
+  "extras": [
+   {
+    "local": "巴厘岛/海神庙_2.jpg",
+    "license": "Pexels",
+    "artist": "Maria Orlova",
+    "commons_file": "pexels:4946925",
+    "source": "pexels:Tanah Lot temple"
+   },
+   {
+    "local": "巴厘岛/海神庙_3.jpg",
+    "license": "Pexels",
+    "artist": "Patrick Gamelkoorn",
+    "commons_file": "pexels:18144498",
+    "source": "pexels:Tanah Lot temple"
+   }
+  ]
+ },
+ {
+  "city": "巴厘岛",
+  "attraction": "精灵坠崖",
+  "status": "ok",
+  "local": "巴厘岛/精灵坠崖_1.jpg",
+  "license": "Pexels",
+  "artist": "Saksham Vikram",
+  "commons_file": "pexels:30286819",
+  "source": "pexels:Kelingking beach Nusa Penida",
+  "extras": [
+   {
+    "local": "巴厘岛/精灵坠崖_2.jpg",
+    "license": "Pexels",
+    "artist": "alleksana",
+    "commons_file": "pexels:4239627",
+    "source": "pexels:Kelingking beach Nusa Penida"
+   },
+   {
+    "local": "巴厘岛/精灵坠崖_3.jpg",
+    "license": "Pexels",
+    "artist": "Marlon Trottmann",
+    "commons_file": "pexels:5819116",
+    "source": "pexels:Kelingking beach Nusa Penida"
+   }
+  ]
+ },
+ {
+  "city": "巴厘岛",
+  "attraction": "乌鲁瓦图",
+  "status": "ok",
+  "local": "巴厘岛/乌鲁瓦图_1.jpg",
+  "license": "Pexels",
+  "artist": "Tom Fisk",
+  "commons_file": "pexels:34771557",
+  "source": "pexels:Uluwatu temple cliff",
+  "extras": [
+   {
+    "local": "巴厘岛/乌鲁瓦图_2.jpg",
+    "license": "Pexels",
+    "artist": "Tom Fisk",
+    "commons_file": "pexels:36407456",
+    "source": "pexels:Uluwatu temple cliff"
+   },
+   {
+    "local": "巴厘岛/乌鲁瓦图_3.jpg",
+    "license": "Pexels",
+    "artist": "Julien Pannetier",
+    "commons_file": "pexels:12739115",
+    "source": "pexels:Uluwatu temple cliff"
+   }
+  ]
+ },
+ {
+  "city": "巴厘岛",
+  "attraction": "金巴兰",
+  "status": "ok",
+  "local": "巴厘岛/金巴兰_1.jpg",
+  "license": "Pexels",
+  "artist": "Andreas Suwardy",
+  "commons_file": "pexels:41432856",
+  "source": "pexels:Jimbaran beach sunset",
+  "extras": [
+   {
+    "local": "巴厘岛/金巴兰_2.jpg",
+    "license": "Pexels",
+    "artist": "ClickerHappy",
+    "commons_file": "pexels:672",
+    "source": "pexels:Jimbaran beach sunset"
+   },
+   {
+    "local": "巴厘岛/金巴兰_3.jpg",
+    "license": "Pexels",
+    "artist": "Azwar  Ipank",
+    "commons_file": "pexels:1133086",
+    "source": "pexels:Jimbaran beach sunset"
+   }
+  ]
+ },
+ {
+  "city": "科莫多",
+  "attraction": "帕达尔岛",
+  "status": "ok",
+  "local": "科莫多/帕达尔岛_1.jpg",
+  "license": "Pexels",
+  "artist": "Vincent Nestyapradhana",
+  "commons_file": "pexels:5155804",
+  "source": "pexels:Padar island viewpoint",
+  "extras": [
+   {
+    "local": "科莫多/帕达尔岛_2.jpg",
+    "license": "Pexels",
+    "artist": "Giant Asparagus",
+    "commons_file": "pexels:37680404",
+    "source": "pexels:Padar island viewpoint"
+   },
+   {
+    "local": "科莫多/帕达尔岛_3.jpg",
+    "license": "Pexels",
+    "artist": "Nick Wehrli",
+    "commons_file": "pexels:10392196",
+    "source": "pexels:Padar island viewpoint"
+   }
+  ]
+ },
+ {
+  "city": "科莫多",
+  "attraction": "科莫多龙",
+  "status": "ok",
+  "local": "科莫多/科莫多龙_1.jpg",
+  "license": "Pexels",
+  "artist": "Timon Cornelissen",
+  "commons_file": "pexels:18622105",
+  "source": "pexels:Komodo dragon",
+  "extras": [
+   {
+    "local": "科莫多/科莫多龙_2.jpg",
+    "license": "Pexels",
+    "artist": "Mikhail Nilov",
+    "commons_file": "pexels:7715004",
+    "source": "pexels:Komodo dragon"
+   },
+   {
+    "local": "科莫多/科莫多龙_3.jpg",
+    "license": "Pexels",
+    "artist": "Mikhail Nilov",
+    "commons_file": "pexels:7715000",
+    "source": "pexels:Komodo dragon"
+   }
+  ]
+ },
+ {
+  "city": "科莫多",
+  "attraction": "粉红沙滩",
+  "status": "ok",
+  "local": "科莫多/粉红沙滩_1.jpg",
+  "license": "Pexels",
+  "artist": "Stijn Dijkstra",
+  "commons_file": "pexels:38330320",
+  "source": "pexels:Pink beach Komodo",
+  "extras": [
+   {
+    "local": "科莫多/粉红沙滩_2.jpg",
+    "license": "Pexels",
+    "artist": "Joyston Judah",
+    "commons_file": "pexels:27682192",
+    "source": "pexels:Pink beach Komodo"
+   },
+   {
+    "local": "科莫多/粉红沙滩_3.jpg",
+    "license": "Pexels",
+    "artist": "kevin yung",
+    "commons_file": "pexels:37875481",
+    "source": "pexels:Pink beach Komodo"
+   }
+  ]
+ }
+]

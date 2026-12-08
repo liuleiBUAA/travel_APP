@@ -1,0 +1,106 @@
+[
+ {
+  "city": "新加坡",
+  "attraction": "滨海湾花园",
+  "status": "ok",
+  "local": "新加坡/滨海湾花园_1.jpg",
+  "license": "Pexels",
+  "artist": "Nirjhar Basak",
+  "commons_file": "pexels:35163748",
+  "source": "pexels:Gardens by the Bay supertree",
+  "extras": [
+   {
+    "local": "新加坡/滨海湾花园_2.jpg",
+    "license": "Pexels",
+    "artist": "Kai Kai",
+    "commons_file": "pexels:5987044",
+    "source": "pexels:Gardens by the Bay supertree"
+   },
+   {
+    "local": "新加坡/滨海湾花园_3.jpg",
+    "license": "Pexels",
+    "artist": "Angelyn Sanjorjo",
+    "commons_file": "pexels:36882371",
+    "source": "pexels:Gardens by the Bay supertree"
+   }
+  ]
+ },
+ {
+  "city": "新加坡",
+  "attraction": "鱼尾狮公园",
+  "status": "ok",
+  "local": "新加坡/鱼尾狮公园_1.jpg",
+  "license": "Pexels",
+  "artist": "Timo Volz",
+  "commons_file": "pexels:30570494",
+  "source": "pexels:Merlion Park Singapore",
+  "extras": [
+   {
+    "local": "新加坡/鱼尾狮公园_2.jpg",
+    "license": "Pexels",
+    "artist": "Patel Poojan",
+    "commons_file": "pexels:33778829",
+    "source": "pexels:Merlion Park Singapore"
+   },
+   {
+    "local": "新加坡/鱼尾狮公园_3.jpg",
+    "license": "Pexels",
+    "artist": "Jan Tang",
+    "commons_file": "pexels:38337110",
+    "source": "pexels:Merlion Park Singapore"
+   }
+  ]
+ },
+ {
+  "city": "新加坡",
+  "attraction": "圣淘沙",
+  "status": "ok",
+  "local": "新加坡/圣淘沙_1.jpg",
+  "license": "Pexels",
+  "artist": "Joerg Hartmann",
+  "commons_file": "pexels:24374016",
+  "source": "pexels:Sentosa Singapore",
+  "extras": [
+   {
+    "local": "新加坡/圣淘沙_2.jpg",
+    "license": "Pexels",
+    "artist": "Joerg Hartmann",
+    "commons_file": "pexels:28748435",
+    "source": "pexels:Sentosa Singapore"
+   },
+   {
+    "local": "新加坡/圣淘沙_3.jpg",
+    "license": "Pexels",
+    "artist": "Kyaw Thu",
+    "commons_file": "pexels:15831727",
+    "source": "pexels:Sentosa Singapore"
+   }
+  ]
+ },
+ {
+  "city": "新加坡",
+  "attraction": "牛车水",
+  "status": "ok",
+  "local": "新加坡/牛车水_1.jpg",
+  "license": "Pexels",
+  "artist": "Joerg Hartmann",
+  "commons_file": "pexels:24374009",
+  "source": "pexels:Chinatown Singapore",
+  "extras": [
+   {
+    "local": "新加坡/牛车水_2.jpg",
+    "license": "Pexels",
+    "artist": "Gerard Bucud",
+    "commons_file": "pexels:34046298",
+    "source": "pexels:Chinatown Singapore"
+   },
+   {
+    "local": "新加坡/牛车水_3.jpg",
+    "license": "Pexels",
+    "artist": "Towfiqu barbhuiya",
+    "commons_file": "pexels:11484106",
+    "source": "pexels:Chinatown Singapore"
+   }
+  ]
+ }
+]
