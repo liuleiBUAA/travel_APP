@@ -1,0 +1,18 @@
+<view class="container">
+  <view wx:if="{{loading}}" class="loading-text">加载中...</view>
+  <view wx:elif="{{list.length === 0}}" class="ht-empty">还没有热门路线</view>
+  <view wx:for="{{list}}" wx:key="companion_id" class="card ht-card" bindtap="open" data-id="{{item.companion_id}}">
+    <view class="ht-rank {{item.rank <= 3 ? 'top' : ''}}">{{item.rank}}</view>
+    <view class="ht-main">
+      <view class="ht-title">{{item.title}}</view>
+      <view class="ht-meta">
+        <text>{{item.dateShort}} 出发 · {{item.duration_days}}天 · {{item.user_name}}</text>
+      </view>
+      <view class="ht-tags">
+        <text class="team-tag team-{{item.team_status}}">{{item.team_status_text}}{{item.team_status === 'recruiting' ? ' · 缺' + item.missing_count + '人' : ''}}</text>
+        <text wx:if="{{item.is_hot}}" class="hot-tag">🔥热门</text>
+        <text class="ht-like">❤️ {{item.like_count || 0}}</text>
+      </view>
+    </view>
+  </view>
+</view>

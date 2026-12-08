@@ -122,6 +122,9 @@ module.exports = {
   listCompanions(limit) {
     return request(`/companions/list?limit=${limit || 20}`)
   },
+  listHotCompanions(limit) {
+    return request(`/companions/list?sort=hot&limit=${limit || 30}`)
+  },
   getMyCompanions(limit) {
     // ✅ 修复: 不传user_id,后端从token中解析
     return request(`/companions/my?limit=${limit || 20}`)

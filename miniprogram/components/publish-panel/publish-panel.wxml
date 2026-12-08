@@ -163,10 +163,30 @@
     <view class="tags-wrap">
       <view wx:if="{{selectedCities.length === 0}}" class="hint-text">还没有选择{{isCN ? '地点' : '城市'}}</view>
       <view wx:for="{{selectedCities}}" wx:key="*this" class="tag">
-        {{item}}
+        <text wx:if="{{index > 0 && inputMode === 'smart' && !isCN}}" class="tag-move" catchtap="moveCityUp" data-index="{{index}}">‹</text>
+        {{index + 1}}. {{item}}
         <text class="tag-remove" catchtap="removeCity" data-name="{{item}}">×</text>
       </view>
     </view>
+  </view>
+
+  <!-- 攻略预览：选完城市先生成攻略，满意再发布 -->
+  <view wx:if="{{inputMode === 'smart' && !isCN && selectedCities.length > 0}}" class="card">
+    <view class="card-title">📋 攻略预览</view>
+    <view class="pv-order" bindtap="toggleKeepOrder">
+      <text>{{keepOrder ? '☑' : '☐'}} 按我排的顺序走</text>
+      <text class="pv-order-hint">{{keepOrder ? '点城市前的 ‹ 可往前挪' : '不勾就由系统按顺路排'}}</text>
+    </view>
+    <button class="btn-primary pv-btn" loading="{{previewLoading}}" disabled="{{previewLoading}}" bindtap="generatePreview">{{previewRoute ? '重新生成攻略' : '生成攻略看看'}}</button>
+    <block wx:if="{{previewRoute}}">
+      <view class="pv-sum">共 {{previewRoute.total_days || previewRoute.itinerary.length}} 天 · {{previewRoute.cities.length}} 个城市 · 下面满意就填信息发布</view>
+      <view wx:for="{{previewRoute.itinerary}}" wx:key="index" class="pv-day">
+        <view class="pv-day-head">Day {{item.day}}<text wx:if="{{item.stay && item.stay !== '-'}}" class="pv-stay"> · 住{{item.stay}}</text></view>
+        <view class="pv-act">{{item.activity}}</view>
+        <view wx:if="{{item.transport}}" class="pv-tr">{{item.transport}}</view>
+      </view>
+    </block>
+    <view wx:else class="pv-hint">选好城市后点上面按钮，先看看每天怎么玩、城市之间怎么走；不满意就加减城市或调顺序再生成</view>
   </view>
 </block>
 

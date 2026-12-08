@@ -27,6 +27,11 @@ Component({
     customImages: [],         // 已上传图片 URL 数组（相对路径，用于发布）
     customImagesDisplay: [],  // 完整 URL 数组（用于页面展示）
     customUploading: false,   // 上传中标志
+    // 攻略预览：选完城市先生成看看，满意再发布（发布时直接用这份，不再重新生成）
+    previewRoute: null,
+    previewKey: '',
+    previewLoading: false,
+    keepOrder: false,         // 按我排的城市顺序走（不让系统自动排顺序）
     // 表单
     userName: '',
     contactWechat: '',
@@ -56,6 +61,15 @@ Component({
     userInfo: null,
     editingNickname: false,
     newNickname: ''
+  },
+
+  observers: {
+    // 城市或顺序一变，旧的攻略预览就作废
+    'selectedCities, keepOrder': function (cities, keep) {
+      if (this.data.previewRoute && this.data.previewKey !== this.routeKey(cities, keep)) {
+        this.setData({ previewRoute: null })
+      }
+    }
   },
 
   lifetimes: {
@@ -129,6 +143,41 @@ Component({
 
       app.globalData.selectedCities = this.data.selectedCities
     },
+
+    // ---- 攻略预览 ----
+    routeKey(cities, keep) {
+      return (keep ? 'keep:' : 'auto:') + (cities || []).join('|')
+    },
+
+    async generatePreview() {
+      const { selectedCities, keepOrder } = this.data
+      if (selectedCities.length < 1) return wx.showToast({ title: '先选城市', icon: 'none' })
+      this.setData({ previewLoading: true })
+      try {
+        const res = await api.generateRoute({ mode: 'destination', cities: selectedCities, force_order: keepOrder })
+        if (res && res.success && res.route) {
+          this.setData({ previewRoute: res.route, previewKey: this.routeKey(selectedCities, keepOrder) })
+        } else {
+          wx.showToast({ title: api.errorMessage(res, '生成失败'), icon: 'none' })
+        }
+      } catch (e) {
+        wx.showToast({ title: '网络错误', icon: 'none' })
+      } finally {
+        this.setData({ previewLoading: false })
+      }
+    },
+
+    // 已选城市往前挪一位（自己调顺序），并切到「按我排的顺序」
+    moveCityUp(e) {
+      const i = Number(e.currentTarget.dataset.index)
+      if (i <= 0) return
+      const list = this.data.selectedCities.slice()
+      ;[list[i - 1], list[i]] = [list[i], list[i - 1]]
+      this.setData({ selectedCities: list, keepOrder: true })
+      app.globalData.selectedCities = list
+    },
+
+    toggleKeepOrder() { this.setData({ keepOrder: !this.data.keepOrder }) },
 
     // ---- 输入模式切换 ----
     switchInputMode(e) {
@@ -552,11 +601,17 @@ Component({
           if (d.isCN || d.currentRegion === '国内') {
             route = this.buildCitiesOnlyRoute(d.selectedCities)
           } else {
-            const routeRes = await api.generateRoute({
-              mode: 'destination',
-              cities: d.selectedCities
-            })
-            route = routeRes.route
+            // 预览过且城市没变：直接用预览的那份，保证发出去的就是你看到的
+            if (d.previewRoute && d.previewKey === this.routeKey(d.selectedCities, d.keepOrder)) {
+              route = d.previewRoute
+            } else {
+              const routeRes = await api.generateRoute({
+                mode: 'destination',
+                cities: d.selectedCities,
+                force_order: d.keepOrder
+              })
+              route = routeRes.route
+            }
           }
         }
 

@@ -1044,9 +1044,10 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
 
 
 @app.get("/api/companions/list")
-async def list_companions(limit: int = 20, offset: int = 0,
+async def list_companions(limit: int = 20, offset: int = 0, sort: str = "latest",
                           current_user: Optional[User] = Depends(get_optional_user)):
-    """获取所有发布列表（登录时剔除拉黑关系里的人）"""
+    """获取所有发布列表（登录时剔除拉黑关系里的人）。
+    sort=hot：热门路线，只看未出发的，按点赞、浏览从高到低。"""
     db = next(get_db())
 
     try:
@@ -1056,8 +1057,15 @@ async def list_companions(limit: int = 20, offset: int = 0,
         query = db.query(Companion)
         if hidden:
             query = query.filter(Companion.user_id.notin_(hidden))
+        if sort == "hot":
+            from sqlalchemy import func as sa_func
+            query = query.filter(Companion.travel_date >= date.today())
+            order = (sa_func.coalesce(Companion.like_count, 0).desc(), sa_func.coalesce(Companion.view_count, 0).desc(),
+                     Companion.created_at.desc())
+        else:
+            order = (_team_sort_key(Companion), Companion.created_at.desc())
         companions = query\
-            .order_by(_team_sort_key(Companion), Companion.created_at.desc())\
+            .order_by(*order)\
             .limit(limit)\
             .offset(offset)\
             .all()

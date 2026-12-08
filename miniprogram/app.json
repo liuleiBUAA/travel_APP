@@ -20,7 +20,8 @@
     "pages/expense-add/expense-add",
     "pages/my-favorites/my-favorites",
     "pages/route-view/route-view",
-    "pages/blocklist/blocklist"
+    "pages/blocklist/blocklist",
+    "pages/hot/hot"
   ],
   "plugins": {
     "WechatSI": {

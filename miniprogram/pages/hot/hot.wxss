@@ -1,0 +1,9 @@
+.ht-empty { text-align: center; color: var(--c-text-muted); font-size: 26rpx; padding: 80rpx 0; }
+.ht-card { display: flex; align-items: center; padding: 24rpx 28rpx; }
+.ht-rank { flex: 0 0 56rpx; height: 56rpx; line-height: 56rpx; text-align: center; border-radius: 50%; background: var(--c-soft); color: var(--c-text-sub); font-weight: 700; margin-right: 20rpx; }
+.ht-rank.top { background: linear-gradient(135deg, #ff9a3d, #ff5a3d); color: #fff; }
+.ht-main { flex: 1; min-width: 0; }
+.ht-title { font-size: 30rpx; font-weight: 600; color: var(--c-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ht-meta { font-size: 24rpx; color: var(--c-text-sub); margin: 8rpx 0; }
+.ht-tags { display: flex; align-items: center; }
+.ht-like { font-size: 22rpx; color: var(--c-text-muted); margin-left: 12rpx; }

@@ -121,3 +121,15 @@ def test_search_by_date_range(env):
     assert q(f'date_center={base}&date_range=3') == [near]          # 不填目的地也能按日期搜
     assert client.get('/api/companions/search').status_code == 400
     assert client.get('/api/companions/search?date_center=2027-13-01').status_code == 400
+
+
+def test_hot_sort(env):
+    client, factory, auth, _ = env
+    a = _publish(client, auth, uid=2)
+    b = _publish(client, auth, uid=3)
+    past = _publish(client, auth, uid=4, travel_date=(date.today() - timedelta(days=2)).isoformat())
+    for uid in (5, 6):
+        client.post(f'/api/companions/{a}/like', headers=auth(uid))
+    client.post(f'/api/companions/{past}/like', headers=auth(5))
+    ids = [x['companion_id'] for x in client.get('/api/companions/list?sort=hot').json()['data']]
+    assert ids == [a, b]   # 点赞多的在前；已出发的不算热门

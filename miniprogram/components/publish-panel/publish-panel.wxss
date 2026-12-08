@@ -386,3 +386,17 @@
 }
 .contact-consent { display: flex; align-items: flex-start; font-size: 25rpx; line-height: 1.7; color: var(--c-text-sub); margin: 20rpx 0; }
 .contact-consent checkbox { flex-shrink: 0; }
+
+/* 攻略预览 */
+.tag-move { margin-right: 8rpx; font-weight: 700; padding: 0 6rpx; }
+.pv-order { display: flex; justify-content: space-between; align-items: center; font-size: 26rpx; color: var(--c-text); margin-bottom: 16rpx; }
+.pv-order-hint { font-size: 22rpx; color: var(--c-text-muted); }
+.pv-btn { margin-bottom: 16rpx; }
+.pv-sum { font-size: 24rpx; color: var(--c-primary); background: var(--c-soft); border-radius: var(--radius-ctrl); padding: 14rpx 18rpx; margin-bottom: 12rpx; }
+.pv-day { padding: 16rpx 0; border-bottom: 2rpx solid var(--c-border-soft); }
+.pv-day:last-child { border-bottom: none; }
+.pv-day-head { font-size: 28rpx; font-weight: 600; color: var(--c-primary); }
+.pv-stay { color: var(--c-text-sub); font-weight: 400; font-size: 24rpx; }
+.pv-act { font-size: 26rpx; color: var(--c-text); line-height: 1.6; margin-top: 4rpx; }
+.pv-tr { font-size: 22rpx; color: var(--c-text-muted); margin-top: 4rpx; }
+.pv-hint { font-size: 24rpx; color: var(--c-text-muted); line-height: 1.6; }
