@@ -316,5 +316,31 @@
   "artist": "Illuminated Hungarian Parliament Building reflecting on the Danube River at night.",
   "source": "pexels",
   "extras": []
+ },
+ {
+  "city": "CK小镇",
+  "attraction": "克鲁姆洛夫城堡",
+  "status": "ok",
+  "local": "CK小镇/克鲁姆洛夫城堡_1.jpg",
+  "license": "Pexels",
+  "artist": "Magda Ehlers",
+  "commons_file": "pexels:15000822",
+  "source": "pexels:Cesky Krumlov castle town view",
+  "extras": [
+   {
+    "local": "CK小镇/克鲁姆洛夫城堡_2.jpg",
+    "license": "Pexels",
+    "artist": "Magda Ehlers",
+    "commons_file": "pexels:15259724",
+    "source": "pexels:Cesky Krumlov castle town view"
+   },
+   {
+    "local": "CK小镇/克鲁姆洛夫城堡_3.jpg",
+    "license": "Pexels",
+    "artist": "Magda Ehlers",
+    "commons_file": "pexels:15220305",
+    "source": "pexels:Cesky Krumlov castle town view"
+   }
+  ]
  }
 ]

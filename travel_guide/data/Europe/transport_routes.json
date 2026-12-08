@@ -7258,5 +7258,13 @@
   "布拉格->奥地利湖区": {
     "drive_time_hours": 4.5,
     "note": "不用坐飞机：自驾经林茨约4.5小时；或坐大巴到CK小镇（约3小时）再拼车到哈尔施塔特（约3小时）"
+  },
+  "布拉格->CK小镇": {
+    "drive_time_hours": 3.0,
+    "note": "大巴约3小时（RegioJet/Flixbus）"
+  },
+  "CK小镇->奥地利湖区": {
+    "drive_time_hours": 3.0,
+    "note": "拼车小巴（CK Shuttle 等）或自驾约3小时到巴德伊舍/哈尔施塔特"
   }
 }

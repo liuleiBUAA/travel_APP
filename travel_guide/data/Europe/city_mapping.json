@@ -53,7 +53,6 @@
   "西西里岛": "巴勒莫",
   "Sicily": "巴勒莫",
   "Palermo": "巴勒莫",
-
   "Paris": "巴黎",
   "London": "伦敦",
   "Frankfurt": "法兰克福",
@@ -81,7 +80,6 @@
   "Porto": "波尔图",
   "Dubai": "迪拜",
   "Cairo": "开罗",
-
   "Edinburgh": "爱丁堡",
   "Inverness": "因弗内斯",
   "Glasgow": "格拉斯哥",
@@ -94,7 +92,6 @@
   "Birmingham": "伯明翰",
   "Bristol": "布里斯托",
   "Lake District": "英国湖区",
-
   "Nice": "蔚蓝海岸（尼斯/摩纳哥/戛纳）",
   "Monaco": "蔚蓝海岸（尼斯/摩纳哥/戛纳）",
   "Cannes": "蔚蓝海岸（尼斯/摩纳哥/戛纳）",
@@ -106,7 +103,6 @@
   "Colmar": "科尔马/斯特拉斯堡",
   "Etretat": "埃特勒塔",
   "Mont Saint-Michel": "圣米歇尔山/圣马洛",
-
   "Florence": "佛罗伦萨",
   "Naples": "那不勒斯/庞贝/阿马尔菲海岸",
   "Pompeii": "那不勒斯/庞贝/阿马尔菲海岸",
@@ -114,7 +110,6 @@
   "Capri": "卡普里",
   "Siena": "锡耶纳",
   "La Spezia": "拉斯佩齐亚",
-
   "Heidelberg": "海德堡",
   "Rothenburg": "罗腾堡",
   "Dresden": "德累斯顿",
@@ -123,7 +118,6 @@
   "Dusseldorf": "杜塞尔多夫",
   "Stuttgart": "斯图加特",
   "Black Forest": "黑森林",
-
   "Santorini": "费拉",
   "Fira": "费拉",
   "Oia": "伊亚",
@@ -132,7 +126,6 @@
   "Crete": "伊拉克利翁",
   "Mykonos": "米克诺斯",
   "Rhodes": "林多斯",
-
   "Seville": "塞维利亚",
   "Granada": "格拉纳达",
   "Cordoba": "科尔多瓦",
@@ -140,17 +133,14 @@
   "Segovia": "塞戈维亚",
   "Tenerife": "特内里费",
   "Palma": "帕尔马",
-
   "Brussels": "布鲁塞尔",
   "Rotterdam": "鹿特丹",
-
   "Cappadocia": "卡帕多奇亚",
   "Antalya": "安塔利亚",
   "Fethiye": "费特希耶",
   "Izmir": "伊兹密尔",
   "Selcuk": "塞尔丘克",
   "Ephesus": "塞尔丘克",
-
   "Hallstatt": "奥地利湖区",
   "Salzburg": "奥地利湖区",
   "Dubrovnik": "杜布罗夫尼克",
@@ -158,21 +148,22 @@
   "Zadar": "扎达尔",
   "Zagreb": "萨格勒布",
   "Plitvice": "十六湖",
-
   "Bergen": "卑尔根",
   "Stavanger": "斯塔万格",
   "Lofoten": "罗弗敦",
   "Tromso": "特罗姆瑟",
   "Rovaniemi": "罗瓦涅米",
-
   "Bern": "伯尔尼",
   "St. Moritz": "圣莫里茨",
   "Grindelwald": "格林德尔瓦尔德",
   "Lauterbrunnen": "劳特布龙嫩",
   "Spiez": "施皮茨",
-
   "Abu Dhabi": "阿布扎比",
   "Luxor": "卢克索",
   "Aswan": "阿斯旺",
-  "Hurghada": "赫尔格达"
+  "Hurghada": "赫尔格达",
+  "克鲁姆洛夫": "CK小镇",
+  "CK": "CK小镇",
+  "Cesky Krumlov": "CK小镇",
+  "Český Krumlov": "CK小镇"
 }
