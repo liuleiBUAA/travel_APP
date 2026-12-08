@@ -1,0 +1,57 @@
+/* ============================================================
+   主题变量区  THEME START
+   切换主题：把 miniprogram/themes/ 下任一主题文件的内容
+   整段替换掉下面 THEME START ~ THEME END 之间的内容即可。
+   当前主题：D 青蓝（theme-D-teal）
+   ============================================================ */
+page {
+  /* 品牌色 */
+  --c-primary: #0ea5c6;
+  --c-primary-2: #22b8d6;
+  --grad-primary: linear-gradient(135deg, #13c2c2 0%, #1677ff 100%);
+
+  --c-accent: #1677ff;
+  --grad-accent: linear-gradient(135deg, #3b8cff 0%, #1677ff 100%);
+
+  /* 提醒色：只用于「还缺 N 人」这类需要抢眼的小标签 */
+  --c-warn: #ff8a3d;
+  --c-warn-bg: #fff3ea;
+
+  --c-success: #14b8a6;
+  --grad-success: linear-gradient(135deg, #2bd4a0 0%, #14b89a 100%);
+
+  --c-danger: #ef4444;
+
+  /* 背景 */
+  --c-bg: #f2f9fb;
+  --c-card: #ffffff;
+  --c-soft: #e6f6fa;
+  --c-input-bg: #f7fcfd;
+
+  /* 文字 */
+  --c-text: #1f2a30;
+  --c-text-sub: #5b6b73;
+  --c-text-muted: #94a3ab;
+  --c-text-faint: #c3cfd5;
+
+  /* 描边 */
+  --c-border: #dcedf2;
+  --c-border-soft: #eaf5f8;
+
+  /* 城市徽章 */
+  --c-badge-bg: #e6f2ff;
+  --c-badge-text: #1677ff;
+
+  /* 匹配分数条 */
+  --c-score-route: #0ea5c6;
+  --c-score-time: #1677ff;
+  --c-score-pref: #f59e0b;
+
+  /* 圆角 / 阴影 */
+  --radius-card: 24rpx;
+  --radius-ctrl: 16rpx;
+  --shadow-card: 0 6rpx 22rpx rgba(14, 165, 198, 0.10);
+}
+/* ============================================================
+   THEME END
+   ============================================================ */

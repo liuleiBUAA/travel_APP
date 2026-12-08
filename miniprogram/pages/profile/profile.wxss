@@ -293,7 +293,7 @@
 
 .card-edit-btn {
   font-size: 26rpx;
-  color: #ff6b5c;
+  color: #0ea5c6;
   padding: 4rpx 16rpx;
 }
 
@@ -313,8 +313,8 @@
 
 .card-tag {
   font-size: 24rpx;
-  color: #ff6b5c;
-  background: var(--c-soft, #fff1ec);
+  color: #0ea5c6;
+  background: var(--c-soft, #e6f6fa);
   border-radius: 999rpx;
   padding: 8rpx 20rpx;
 }

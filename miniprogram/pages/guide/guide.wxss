@@ -116,7 +116,7 @@
   display: inline-block;
   font-size: 20rpx;
   color: var(--c-primary);
-  background: rgba(255, 107, 92, 0.12);
+  background: rgba(14, 165, 198, 0.12);
   border-radius: 999rpx;
   padding: 2rpx 14rpx;
   margin-top: 6rpx;
@@ -432,12 +432,12 @@
 .playbook-link {
   font-size: 24rpx;
   color: var(--c-primary);
-  background: rgba(255, 107, 92, 0.08);
+  background: rgba(14, 165, 198, 0.08);
   border-radius: 999rpx;
   padding: 6rpx 20rpx;
 }
 
 .city-guide-link {
-  background: rgba(255, 107, 92, 0.16);
+  background: rgba(14, 165, 198, 0.16);
   font-weight: 500;
 }

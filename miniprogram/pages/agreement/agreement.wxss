@@ -22,7 +22,7 @@
 .ag-h {
   font-size: 30rpx;
   font-weight: 700;
-  color: #ff6b5c;
+  color: #0ea5c6;
   margin: 34rpx 0 14rpx;
 }
 
@@ -45,7 +45,7 @@
 
 .ag-strong {
   background: #fff6f4;
-  border-left: 6rpx solid #ff6b5c;
+  border-left: 6rpx solid #0ea5c6;
   padding: 18rpx 20rpx;
   border-radius: 8rpx;
   color: #333;

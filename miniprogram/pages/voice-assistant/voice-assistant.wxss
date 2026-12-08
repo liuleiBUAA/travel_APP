@@ -36,7 +36,7 @@
   box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
 }
 .bubble-user {
-  background: #ff6b5c;
+  background: #0ea5c6;
   color: #fff;
   border-top-right-radius: 6rpx;
 }
@@ -84,13 +84,13 @@
   background: #fff;
   border-radius: 20rpx;
   padding: 28rpx 30rpx;
-  border: 2rpx solid #ffd9d2;
-  box-shadow: 0 2rpx 10rpx rgba(255,107,92,0.12);
+  border: 2rpx solid #cdeef5;
+  box-shadow: 0 2rpx 10rpx rgba(14, 165, 198,0.12);
 }
 .cc-title {
   font-size: 32rpx;
   font-weight: 700;
-  color: #ff6b5c;
+  color: #0ea5c6;
   margin-bottom: 18rpx;
 }
 .cc-row {
@@ -115,7 +115,7 @@
   color: #666;
 }
 .cc-btn.confirm {
-  background: #ff6b5c;
+  background: #0ea5c6;
   color: #fff;
 }
 
@@ -141,7 +141,7 @@
   flex-shrink: 0;
   min-width: 200rpx;
   height: 72rpx;
-  background: #ff6b5c;
+  background: #0ea5c6;
   color: #fff;
   border-radius: 36rpx;
   display: flex;

@@ -20,7 +20,7 @@
   width: 120rpx;
   height: 120rpx;
   border-radius: 50%;
-  background: var(--c-soft, #fff1ec);
+  background: var(--c-soft, #e6f6fa);
   flex-shrink: 0;
 }
 
@@ -57,8 +57,8 @@
 
 .user-tag {
   font-size: 24rpx;
-  color: #ff6b5c;
-  background: var(--c-soft, #fff1ec);
+  color: #0ea5c6;
+  background: var(--c-soft, #e6f6fa);
   border-radius: 999rpx;
   padding: 8rpx 20rpx;
 }

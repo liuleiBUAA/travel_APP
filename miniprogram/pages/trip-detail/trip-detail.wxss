@@ -408,7 +408,7 @@
   width: 64rpx;
   height: 64rpx;
   border-radius: 32rpx;
-  background: var(--c-soft, #fff1ec);
+  background: var(--c-soft, #e6f6fa);
   flex-shrink: 0;
 }
 
@@ -425,7 +425,7 @@
 
 .comment-nickname {
   font-size: 26rpx;
-  color: #ff6b5c;
+  color: #0ea5c6;
   font-weight: 500;
 }
 
@@ -455,7 +455,7 @@
 
 .comment-exchange {
   font-size: 22rpx;
-  color: var(--c-primary, #ff6b5c);
+  color: var(--c-primary, #0ea5c6);
 }
 
 /* 交换微信：同意/拒绝按钮 */
@@ -498,7 +498,7 @@
 }
 
 .comment-send {
-  background: var(--grad-primary, #ff6b5c);
+  background: var(--grad-primary, #0ea5c6);
   color: #fff;
   border: none;
   flex-shrink: 0;
@@ -507,11 +507,11 @@
 
 .comment-login-hint {
   text-align: center;
-  color: #ff6b5c;
+  color: #0ea5c6;
   font-size: 26rpx;
   padding: 20rpx 0;
   margin-top: 12rpx;
-  background: var(--c-soft, #fff1ec);
+  background: var(--c-soft, #e6f6fa);
   border-radius: 999rpx;
 }
 
@@ -526,25 +526,25 @@
 }
 .team-progress-text {
   font-size: 26rpx;
-  color: #ff6b5c;
+  color: #0ea5c6;
   font-weight: 600;
 }
 .team-bar {
   height: 16rpx;
-  background: #f0e6e2;
+  background: #dcedf2;
   border-radius: 999rpx;
   overflow: hidden;
   margin: 18rpx 0 10rpx;
 }
 .team-bar-fill {
   height: 100%;
-  background: var(--grad-primary, linear-gradient(135deg, #ff7b5c, #ff5c8a));
+  background: var(--grad-primary, linear-gradient(135deg, #13c2c2, #1677ff));
   border-radius: 999rpx;
   transition: width .3s ease;
 }
 .team-slots-hint {
   font-size: 24rpx;
-  color: #9a8f8a;
+  color: #7a8a94;
   margin-bottom: 16rpx;
 }
 .team-slots-full {
@@ -574,13 +574,13 @@
 }
 .member-name {
   font-size: 28rpx;
-  color: #2a2320;
+  color: #1f2a30;
   font-weight: 500;
 }
 .member-role {
   font-size: 20rpx;
   color: #fff;
-  background: var(--grad-primary, linear-gradient(135deg, #ff7b5c, #ff5c8a));
+  background: var(--grad-primary, linear-gradient(135deg, #13c2c2, #1677ff));
   padding: 2rpx 12rpx;
   border-radius: 999rpx;
 }
@@ -588,8 +588,8 @@
   font-size: 22rpx;
   padding: 2rpx 14rpx;
   border-radius: 999rpx;
-  background: #f0e6e2;
-  color: #9a8f8a;
+  background: #dcedf2;
+  color: #7a8a94;
   margin-left: auto;
 }
 .member-flight.flight-searching {
@@ -602,7 +602,7 @@
 }
 .member-wechat {
   font-size: 22rpx;
-  color: #ff6b5c;
+  color: #0ea5c6;
   width: 100%;
   padding-left: 78rpx;
 }
@@ -619,15 +619,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--c-soft, #fff1ec);
+  background: var(--c-soft, #e6f6fa);
   border-radius: 16rpx;
   padding: 18rpx 24rpx;
   margin-top: 18rpx;
   font-size: 26rpx;
-  color: #2a2320;
+  color: #1f2a30;
 }
 .team-my-flight-edit {
-  color: #ff6b5c;
+  color: #0ea5c6;
   font-size: 24rpx;
 }
 
@@ -639,7 +639,7 @@
 }
 .pending-title {
   font-size: 26rpx;
-  color: #2a2320;
+  color: #1f2a30;
   font-weight: 600;
   margin-bottom: 14rpx;
 }
@@ -661,11 +661,11 @@
 }
 .pending-name {
   font-size: 28rpx;
-  color: #2a2320;
+  color: #1f2a30;
 }
 .pending-msg {
   font-size: 24rpx;
-  color: #9a8f8a;
+  color: #7a8a94;
   margin-top: 4rpx;
 }
 .pending-btns {
@@ -679,12 +679,12 @@
   border-radius: 999rpx;
 }
 .pending-reject {
-  color: #9a8f8a;
+  color: #7a8a94;
   border: 1rpx solid #d8ccc6;
 }
 .pending-approve {
   color: #fff;
-  background: var(--grad-primary, linear-gradient(135deg, #ff7b5c, #ff5c8a));
+  background: var(--grad-primary, linear-gradient(135deg, #13c2c2, #1677ff));
 }
 
 /* 申请加入按钮 */
@@ -696,19 +696,19 @@
   font-size: 30rpx;
   font-weight: 600;
   color: #fff;
-  background: var(--grad-primary, linear-gradient(135deg, #ff7b5c, #ff5c8a));
+  background: var(--grad-primary, linear-gradient(135deg, #13c2c2, #1677ff));
 }
 .team-apply-pending {
-  background: #f0e6e2;
-  color: #9a8f8a;
+  background: #dcedf2;
+  color: #7a8a94;
 }
 .team-apply-joined {
   background: #e6f7ed;
   color: #07c160;
 }
 .team-apply-disabled {
-  background: #f0e6e2;
-  color: #9a8f8a;
+  background: #dcedf2;
+  color: #7a8a94;
 }
 
 /* 社交栏 */
@@ -725,8 +725,8 @@
   padding: 22rpx 0;
   font-size: 28rpx;
   color: #6b615c;
-  box-shadow: var(--shadow-card, 0 6rpx 22rpx rgba(255,107,92,.10));
+  box-shadow: var(--shadow-card, 0 6rpx 22rpx rgba(14, 165, 198,.10));
 }
 .social-like.liked {
-  color: #ff5c8a;
+  color: #1677ff;
 }

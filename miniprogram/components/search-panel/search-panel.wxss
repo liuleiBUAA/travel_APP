@@ -139,8 +139,8 @@
   font-size: 22rpx;
   padding: 4rpx 16rpx;
   border-radius: 999rpx;
-  background: #fff1ec;
-  color: #ff6b5c;
+  background: #e6f6fa;
+  color: #0ea5c6;
   font-weight: 500;
 }
 .team-badge-full {
@@ -148,12 +148,12 @@
   color: #07c160;
 }
 .team-badge-closed {
-  background: #f0e6e2;
-  color: #9a8f8a;
+  background: #dcedf2;
+  color: #7a8a94;
 }
 .team-badge-social {
   font-size: 22rpx;
-  color: #9a8f8a;
+  color: #7a8a94;
 }
 
 /* ===== 模糊/精确 切换 ===== */

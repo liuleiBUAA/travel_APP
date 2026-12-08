@@ -24,13 +24,13 @@
   },
   "window": {
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#ff6b5c",
+    "navigationBarBackgroundColor": "#0ea5c6",
     "navigationBarTitleText": "找搭子",
     "navigationBarTextStyle": "white"
   },
   "tabBar": {
     "color": "#999999",
-    "selectedColor": "#ff6b5c",
+    "selectedColor": "#0ea5c6",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [

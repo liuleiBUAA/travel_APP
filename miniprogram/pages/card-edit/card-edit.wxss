@@ -64,7 +64,7 @@
 
 .card-tag-selected {
   color: #fff;
-  background: var(--grad-primary, #ff6b5c);
+  background: var(--grad-primary, #0ea5c6);
 }
 
 .btn-save {
