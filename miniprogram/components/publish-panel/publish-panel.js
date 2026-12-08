@@ -8,7 +8,7 @@ Component({
   },
 
   data: {
-    inputMode: 'smart',  // 'smart' | 'manual' | 'custom'
+    inputMode: 'smart',  // 'smart'=帮我生成路线 | 'custom'=自己写路线
     regions: ['国内', '欧洲', '亚洲', '北美', '大洋洲'],
     regionIcons: { '国内': '🇨🇳', '欧洲': '🇪🇺', '亚洲': '🌏', '北美': '🇺🇸', '大洋洲': '🦘' },
     currentRegion: '欧洲',
@@ -20,14 +20,6 @@ Component({
     selectedCities: [],
     cityInput: '',
     searchResults: [],
-    // 手动输入模式
-    manualRegionOptions: ['欧洲', '北美', '亚洲', '大洋洲', '国内'],
-    manualRegionIndex: 0,
-    manualCountries: [],
-    manualSelectedCountries: [],
-    manualCities: '',
-    manualDays: '',
-    manualPreviewText: '',
     // 自定义模式
     customTitle: '',          // 标题（必填）
     customText: '',           // 一句话
@@ -140,98 +132,11 @@ Component({
     // ---- 输入模式切换 ----
     switchInputMode(e) {
       const mode = e.currentTarget.dataset.mode
-      const d = this.data
-      // isCN 跟随当前模式各自的区域来源
-      const isCN = mode === 'manual'
-        ? d.manualRegionOptions[d.manualRegionIndex] === '国内'
-        : d.currentRegion === '国内'
-      this.setData({ inputMode: mode, isCN })
-      if (mode === 'manual') {
-        this.loadManualCountries()
-        this.updateManualPreview()
-      } else if (mode === 'custom') {
-        // 自定义模式复用智能选城的地区/国家/城市选择器
-        if (this.data.countries.length === 0) {
-          this.loadCountries(this.data.currentRegion)
-        }
+      this.setData({ inputMode: mode, isCN: this.data.currentRegion === '国内' })
+      if (mode === 'custom' && this.data.countries.length === 0) {
+        // 自写路线复用「生成路线」的地区/国家/城市选择器
+        this.loadCountries(this.data.currentRegion)
       }
-    },
-
-    async onManualRegionChange(e) {
-      const idx = e.detail.value
-      this.setData({ manualRegionIndex: idx, isCN: this.data.manualRegionOptions[idx] === '国内' })
-      await this.loadManualCountries()
-      this.updateManualPreview()
-    },
-
-    async loadManualCountries() {
-      const regionName = this.data.manualRegionOptions[this.data.manualRegionIndex]
-      try {
-        const res = await api.getCountries(regionName)
-        this.setData({
-          manualCountries: Array.isArray(res.countries) ? res.countries : [],
-          manualSelectedCountries: []
-        })
-      } catch (err) {
-        console.error('加载国家失败:', err)
-      }
-    },
-
-    toggleManualCountry(e) {
-      const country = e.currentTarget.dataset.country
-      const checked = e.detail.value.length > 0
-      let selected = [...this.data.manualSelectedCountries]
-      const idx = selected.indexOf(country)
-      if (checked && idx === -1) {
-        selected.push(country)
-      } else if (!checked && idx > -1) {
-        selected.splice(idx, 1)
-      }
-      this.setData({ manualSelectedCountries: selected })
-      this.updateManualPreview()
-    },
-
-    onManualCitiesInput(e) {
-      this.setData({ manualCities: e.detail.value })
-      this.updateManualPreview()
-    },
-
-    onManualDaysInput(e) {
-      this.setData({ manualDays: e.detail.value })
-      this.updateManualPreview()
-    },
-
-    updateManualPreview() {
-      const { manualCities, manualDays, manualRegionIndex, manualRegionOptions } = this.data
-      if (!manualCities.trim()) {
-        this.setData({ manualPreviewText: '' })
-        return
-      }
-
-      const cities = manualCities.split(',').map(c => c.trim()).filter(c => c)
-      const daysMap = {}
-
-      if (manualDays.trim()) {
-        const daysPairs = manualDays.split(',')
-        daysPairs.forEach(pair => {
-          const parts = pair.split(':').map(s => s.trim())
-          if (parts.length === 2) {
-            const [city, days] = parts
-            daysMap[city] = parseInt(days) || 2
-          }
-        })
-      }
-
-      cities.forEach(city => {
-        if (!daysMap[city]) daysMap[city] = 2
-      })
-
-      const totalDays = Object.values(daysMap).reduce((a, b) => a + b, 0)
-      const region = manualRegionOptions[manualRegionIndex]
-
-      this.setData({
-        manualPreviewText: `${region} - ${cities.join(' → ')} 共${totalDays}天`
-      })
     },
 
     // ---- 自定义模式 ----
@@ -632,62 +537,6 @@ Component({
             region: d.currentRegion,
             country: d.currentCountry,
             description: customTitle
-          }
-
-        } else if (d.inputMode === 'manual') {
-          // 手动输入模式
-          if (!d.manualCities.trim()) {
-            wx.hideLoading()
-            wx.showToast({ title: '请输入城市名称', icon: 'none' })
-            return
-          }
-
-          const cities = d.manualCities.split(',').map(c => c.trim()).filter(c => c)
-          if (cities.length < 1) {
-            wx.hideLoading()
-            wx.showToast({ title: '请至少输入1个城市', icon: 'none' })
-            return
-          }
-
-          const daysMap = {}
-          if (d.manualDays.trim()) {
-            const daysPairs = d.manualDays.split(',')
-            daysPairs.forEach(pair => {
-              const parts = pair.split(':').map(s => s.trim())
-              if (parts.length === 2) {
-                const [city, days] = parts
-                daysMap[city] = parseInt(days) || 2
-              }
-            })
-          }
-          cities.forEach(city => {
-            if (!daysMap[city]) daysMap[city] = 2
-          })
-
-          if (d.manualSelectedCountries.length === 0) {
-            wx.hideLoading()
-            wx.showToast({ title: d.isCN ? '请至少选择一个省份' : '请至少选择一个国家', icon: 'none' })
-            return
-          }
-
-          const regionMap = { '国内': 'China', '欧洲': 'Europe', '北美': 'North_America', '亚洲': 'Asia', '大洋洲': 'Oceania' }
-          const regionName = d.manualRegionOptions[d.manualRegionIndex]
-          const region = regionMap[regionName]
-
-          // 国内：数据里只有地点名，没有攻略/城际交通 → 不调路线引擎，勾选顺序即路线顺序
-          if (regionName === '国内') {
-            route = this.buildCitiesOnlyRoute(cities)
-          } else {
-          const routeRes = await api.generateRoute({
-            mode: 'manual',
-            region: region,
-            countries: d.manualSelectedCountries,
-            manual_route: {
-              cities: cities,
-              days: daysMap
-            }
-          })
-          route = routeRes.route
           }
 
         } else {

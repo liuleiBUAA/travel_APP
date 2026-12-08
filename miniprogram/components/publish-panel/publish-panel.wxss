@@ -238,26 +238,6 @@
   font-size: 26rpx;
 }
 
-.manual-preview {
-  margin-top: 24rpx;
-  padding: 20rpx;
-  background: var(--c-soft);
-  border-radius: var(--radius-ctrl);
-  border-left: 6rpx solid var(--c-primary);
-}
-
-.preview-title {
-  font-size: 24rpx;
-  color: var(--c-text-sub);
-  margin-bottom: 8rpx;
-}
-
-.preview-content {
-  font-size: 28rpx;
-  color: var(--c-text);
-  font-weight: 500;
-}
-
 /* 一键发布相关 */
 .req-mark {
   color: var(--c-danger);
