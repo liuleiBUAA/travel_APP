@@ -243,10 +243,10 @@
   "里斯本->塞维利亚": {
     "distance_km": 313.7,
     "drive_time_hours": 4.78,
-    "train_time_hours": 7.75,
     "flight_time_hours": 1.08,
     "flight_frequency_per_day": 0,
-    "is_nonstop": true
+    "is_nonstop": true,
+    "note": "两地没有直达火车，坐飞机约1小时"
   },
   "奥斯陆->卑尔根": {
     "distance_km": 305.1,
@@ -307,10 +307,11 @@
   "马德里->格拉纳达": {
     "distance_km": 360.4,
     "drive_time_hours": null,
-    "train_time_hours": null,
+    "train_time_hours": 3.5,
     "flight_time_hours": 1.17,
     "flight_frequency_per_day": 8,
-    "is_nonstop": true
+    "is_nonstop": true,
+    "note": "AVE高铁约3.5小时"
   },
   "罗马->斯普利特": {
     "distance_km": 368.3,
@@ -5842,10 +5843,11 @@
   "卢塞恩->苏黎世": {
     "distance_km": 52.8,
     "drive_time_hours": 0.83,
-    "train_time_hours": 0.8,
     "flight_time_hours": null,
     "flight_frequency_per_day": 0,
-    "is_nonstop": false
+    "is_nonstop": false,
+    "train_time_hours": 0.75,
+    "note": "约45分钟"
   },
   "采尔马特->苏黎世": {
     "distance_km": 162.5,
@@ -5866,18 +5868,20 @@
   "采尔马特->因特拉肯": {
     "distance_km": 73.9,
     "drive_time_hours": 1.75,
-    "train_time_hours": 2.17,
     "flight_time_hours": null,
     "flight_frequency_per_day": 0,
-    "is_nonstop": false
+    "is_nonstop": false,
+    "train_time_hours": 2.3,
+    "note": "经菲斯普、施皮茨约2小时20分"
   },
   "因特拉肯->卢塞恩": {
     "distance_km": 53.5,
     "drive_time_hours": 0.92,
-    "train_time_hours": 1.92,
     "flight_time_hours": null,
     "flight_frequency_per_day": 0,
-    "is_nonstop": false
+    "is_nonstop": false,
+    "train_time_hours": 1.85,
+    "note": "卢塞恩-因特拉肯快车约1小时50分"
   },
   "采尔马特->卢塞恩": {
     "distance_km": 122.3,
@@ -6402,10 +6406,11 @@
   "日内瓦->采尔马特": {
     "distance_km": 170,
     "drive_time_hours": 2.5,
-    "train_time_hours": 3.5,
     "flight_time_hours": null,
     "flight_frequency_per_day": 0,
-    "is_nonstop": false
+    "is_nonstop": false,
+    "train_time_hours": 3.7,
+    "note": "经菲斯普换车约3小时40分"
   },
   "采尔马特->日内瓦": {
     "distance_km": 170,
@@ -7241,5 +7246,13 @@
     "flight_time_hours": null,
     "flight_frequency_per_day": null,
     "is_nonstop": false
+  },
+  "巴黎->普罗旺斯（阿维尼翁/马赛）": {
+    "train_time_hours": 2.7,
+    "note": "TGV巴黎→阿维尼翁约2小时40分"
+  },
+  "日内瓦->因特拉肯": {
+    "train_time_hours": 2.85,
+    "note": "经伯尔尼约2小时50分"
   }
 }

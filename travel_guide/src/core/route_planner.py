@@ -241,6 +241,8 @@ class TravelEngine:
 
         if real_min_t >= 99.0:
             return f"🚆 {route_label}-h"
+        elif flight_t < 99 and abs(real_min_t - flight_actual) < 0.01:
+            return f"✈️ {route_label}飞机约 {flight_actual:.2f}h（{flight_t:.2f}h飞行 + {OVERHEAD_TXT}）"
         elif abs(real_min_t - train_t) < 0.01 or (train_t < 99 and real_min_t <= train_t * 1.01):
             return f"🚆 {route_label}火车约 {t['train']}h" if t['train'] else f"🚆 {route_label}火车 -h"
         elif abs(real_min_t - drive_t) < 0.01 or (drive_t < 99 and real_min_t <= drive_t * 1.01):
@@ -263,6 +265,9 @@ class TravelEngine:
         flight_actual = flight_t + FLIGHT_OVERHEAD if flight_t < 99 else 99.0
 
         route_label = f"{from_city}→{to_city} "
+        # 先认飞机：选中飞机时 real_min_t 恰好等于飞行+机场耗时，别被下面「≤自驾时间」误判成自驾
+        if flight_t < 99 and abs(real_min_t - flight_actual) < 0.01:
+            return f"✈️ {route_label}飞机 {flight_actual:.2f}h（{flight_t:.2f}h飞行 + {OVERHEAD_TXT}）"
         if abs(real_min_t - train_t) < 0.01 or (train_t < 99 and real_min_t <= train_t * 1.01):
             return f"🚆 {route_label}火车 {t['train']}h" if t['train'] else f"🚆 {route_label}火车 -h"
         elif abs(real_min_t - drive_t) < 0.01 or (drive_t < 99 and real_min_t <= drive_t * 1.01):

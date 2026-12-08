@@ -6,25 +6,7 @@
       {
         "day": "Day 1",
         "activity": "浅草寺，秋叶原、涩谷SKY夜景",
-        "transport": "🚶 步行",
-        "stay": "东京"
-      },
-      {
-        "day": "Day 2",
-        "activity": "迪士尼乐园/迪士尼海洋",
-        "transport": "🚗 自驾",
-        "stay": "东京"
-      },
-      {
-        "day": "Day 3",
-        "activity": "镰仓一日游",
-        "transport": "🚗 自驾",
-        "stay": "东京"
-      },
-      {
-        "day": "Day 4",
-        "activity": "河口湖一日游",
-        "transport": "🚗 自驾",
+        "transport": "🚇 地铁",
         "stay": "东京"
       }
     ],
@@ -41,33 +23,15 @@
     "itinerary": [
       {
         "day": "Day 1",
-        "activity": "环球影城",
-        "transport": "🚗 自驾",
+        "activity": "大阪环球影城",
+        "transport": "🚇 电车",
         "stay": "大阪"
       },
       {
         "day": "Day 2",
-        "activity": "大阪城公园，道顿掘",
-        "transport": "🚶 步行",
-        "stay": "大阪"
-      },
-      {
-        "day": "Day 3",
-        "activity": "姬路城，神户",
-        "transport": "🚗 自驾",
-        "stay": "大阪"
-      },
-      {
-        "day": "Day 4",
-        "activity": "广岛（选去）",
-        "transport": "🚗 自驾",
-        "stay": "大阪"
-      },
-      {
-        "day": "Day 5",
-        "activity": "奈良公园、东大寺",
-        "transport": "🚗 自驾",
-        "stay": "大阪"
+        "activity": "大阪城公园、道顿掘、黑门市场，晚上坐电车到京都",
+        "transport": "🚇 电车",
+        "stay": "京都"
       }
     ],
     "tags": {
@@ -82,27 +46,27 @@
     "itinerary": [
       {
         "day": "Day 1",
-        "activity": "金阁寺，二条城、清水寺、锦市场",
-        "transport": "🚶 步行",
+        "activity": "岚山一日游",
+        "transport": "🚃 电车",
         "stay": "京都"
       },
       {
         "day": "Day 2",
-        "activity": "岚山一日游",
-        "transport": "🚄 火车",
+        "activity": "伏见稻荷大社、宇治，再去奈良公园看小鹿",
+        "transport": "🚃 电车",
         "stay": "京都"
       },
       {
         "day": "Day 3",
-        "activity": "伏见稻荷大社、宇治",
-        "transport": "🚄 火车",
+        "activity": "京都市区：金阁寺、二条城、清水寺、锦市场",
+        "transport": "🚌 公交",
         "stay": "京都"
       },
       {
         "day": "Day 4",
-        "activity": "查漏补缺",
-        "transport": "🚶 步行",
-        "stay": "京都"
+        "activity": "京都查漏补缺，晚上坐新干线到三岛",
+        "transport": "🚄 新干线",
+        "stay": "三岛"
       }
     ],
     "tags": {
@@ -236,5 +200,33 @@
       }
     ],
     "hub_city": "冲绳"
+  },
+  "三岛": {
+    "full_title": "三岛（河口湖/箱根/镰仓）- 3天",
+    "best_season": "3-5月、10-11月（看富士山）",
+    "itinerary": [
+      {
+        "day": "Day 1",
+        "activity": "河口湖一日游（看富士山）",
+        "transport": "🚌 巴士",
+        "stay": "三岛"
+      },
+      {
+        "day": "Day 2",
+        "activity": "箱根一日游（芦之湖、大涌谷）",
+        "transport": "🚌 巴士/登山电车",
+        "stay": "三岛"
+      },
+      {
+        "day": "Day 3",
+        "activity": "镰仓一日游",
+        "transport": "🚃 电车",
+        "stay": "三岛"
+      }
+    ],
+    "tags": {
+      "自然风光": 0.9,
+      "人文历史": 0.6
+    }
   }
 }

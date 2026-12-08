@@ -291,5 +291,17 @@
   "首尔->新加坡": {
     "flight_time_hours": 6.5,
     "is_nonstop": true
+  },
+  "京都->三岛": {
+    "train_time_hours": 1.9,
+    "note": "东海道新干线约2小时"
+  },
+  "三岛->东京": {
+    "train_time_hours": 0.75,
+    "note": "新干线约45分钟"
+  },
+  "大阪->三岛": {
+    "train_time_hours": 2.1,
+    "note": "新干线约2小时"
   }
 }
