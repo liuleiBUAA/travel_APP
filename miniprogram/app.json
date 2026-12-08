@@ -14,7 +14,10 @@
     "pages/membership/membership",
     "pages/attraction/attraction",
     "pages/voice-assistant/voice-assistant",
-    "pages/agreement/agreement"
+    "pages/agreement/agreement",
+    "pages/ledger-list/ledger-list",
+    "pages/ledger-detail/ledger-detail",
+    "pages/expense-add/expense-add"
   ],
   "plugins": {
     "WechatSI": {

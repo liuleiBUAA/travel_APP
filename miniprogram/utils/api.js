@@ -146,6 +146,31 @@ module.exports = {
   updateHeadcount(companionId, data) {
     return request(`/companions/${companionId}/headcount`, 'PUT', data)
   },
+  // AA 记账本
+  getCurrencies() {
+    return request('/fx/currencies')
+  },
+  getFxRate(src, dst) {
+    return request(`/fx/rate?src=${src}&dst=${dst}`)
+  },
+  createLedger(name, baseCurrency) {
+    return request('/ledgers', 'POST', { name, base_currency: baseCurrency })
+  },
+  getMyLedgers() {
+    return request('/ledgers')
+  },
+  joinLedger(inviteCode) {
+    return request('/ledgers/join', 'POST', { invite_code: inviteCode })
+  },
+  getLedger(id) {
+    return request(`/ledgers/${id}`)
+  },
+  addExpense(ledgerId, data) {
+    return request(`/ledgers/${ledgerId}/expenses`, 'POST', data)
+  },
+  deleteExpense(ledgerId, expenseId) {
+    return request(`/ledgers/${ledgerId}/expenses/${expenseId}`, 'DELETE')
+  },
   getMembership() {
     return request('/membership')
   },

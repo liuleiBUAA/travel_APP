@@ -1,0 +1,40 @@
+<view class="container" wx:if="{{ledger}}">
+  <view class="card">
+    <view class="form-label">用途</view>
+    <input class="form-input" value="{{title}}" maxlength="50" placeholder="如：晚饭 / 租车 / 门票" bindinput="onTitle" />
+
+    <view class="form-label ea-gap">金额</view>
+    <view class="ea-amount-row">
+      <picker range="{{currencyLabels}}" value="{{curIndex}}" bindchange="onCurrency">
+        <view class="ea-cur">{{currencies[curIndex].code}} ▾</view>
+      </picker>
+      <input class="form-input ea-amount" type="digit" value="{{amount}}" placeholder="0.00" bindinput="onAmount" />
+    </view>
+    <view wx:if="{{currencies[curIndex].code !== ledger.base_currency}}" class="ea-rate">
+      <block wx:if="{{rateFailed}}">
+        <text class="ea-rate-warn">汇率暂时获取不到，请手动填：1 {{currencies[curIndex].code}} =</text>
+        <input class="form-input ea-rate-input" type="digit" value="{{manualRate}}" placeholder="汇率" bindinput="onManualRate" />
+        <text>{{ledger.base_currency}}</text>
+      </block>
+      <text wx:elif="{{rate}}">当前汇率 1 {{currencies[curIndex].code}} ≈ {{rate}} {{ledger.base_currency}}<text wx:if="{{rateTime}}">（{{rateTime}} 更新）</text>，记账后锁定</text>
+      <text wx:else>正在获取汇率...</text>
+    </view>
+
+    <view class="form-label ea-gap">谁付的钱</view>
+    <picker range="{{ledger.members}}" range-key="nickname" value="{{payerIndex}}" bindchange="onPayer">
+      <view class="form-input">{{ledger.members[payerIndex].nickname}} ▾</view>
+    </picker>
+
+    <view class="ea-split-head">
+      <view class="form-label ea-gap">谁来平摊</view>
+      <text class="ea-all" bindtap="pickAll">全选</text>
+    </view>
+    <view class="ea-chips">
+      <view wx:for="{{ledger.members}}" wx:key="user_id" class="ea-chip {{picked[item.user_id] ? 'on' : ''}}" bindtap="togglePick" data-uid="{{item.user_id}}">
+        {{picked[item.user_id] ? '✓ ' : ''}}{{item.nickname}}
+      </view>
+    </view>
+    <view wx:if="{{preview}}" class="ea-preview">{{preview}}</view>
+  </view>
+  <button class="btn-primary" loading="{{saving}}" disabled="{{saving}}" bindtap="save">保存</button>
+</view>

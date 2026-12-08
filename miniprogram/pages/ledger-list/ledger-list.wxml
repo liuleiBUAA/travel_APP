@@ -1,0 +1,39 @@
+<view class="container">
+  <view class="ll-hero">
+    <view class="ll-hero-title">一起出去玩，账一起记</view>
+    <view class="ll-hero-sub">谁付的钱、谁来平摊，记一笔就行；最后自动算出谁该给谁多少</view>
+  </view>
+
+  <view wx:if="{{!loggedIn}}" class="btn-primary ll-new" bindtap="goLogin">登录后使用记账本</view>
+  <block wx:else>
+  <view wx:if="{{!showCreate}}" class="btn-primary ll-new" bindtap="toggleCreate">＋ 新建账本</view>
+  <view wx:else class="card">
+    <view class="card-title">新建账本</view>
+    <view class="form-label">账本名称</view>
+    <input class="form-input" value="{{name}}" maxlength="50" placeholder="如：冰岛环岛自驾" bindinput="onName" />
+    <view class="form-label ll-gap">结算币种（最后按这个币种算谁给谁钱）</view>
+    <picker range="{{currencyLabels}}" value="{{baseIndex}}" bindchange="onBase">
+      <view class="form-input ll-picker">{{currencyLabels[baseIndex] || '人民币 CNY'}} ▾</view>
+    </picker>
+    <view class="ll-actions">
+      <view class="ll-cancel" bindtap="toggleCreate">取消</view>
+      <button class="btn-primary ll-create" loading="{{creating}}" disabled="{{creating}}" bindtap="create">创建</button>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-text">加载中...</view>
+  <view wx:elif="{{ledgers.length === 0}}" class="hint-text">还没有账本。新建一个，再分享到微信群拉人进来</view>
+  <view wx:for="{{ledgers}}" wx:key="id" class="card ll-card" bindtap="open" data-id="{{item.id}}">
+    <view class="ll-row">
+      <view class="ll-name">{{item.name}}</view>
+      <view class="ll-total">{{item.base_currency}} {{item.total}}</view>
+    </view>
+    <view class="ll-row ll-meta">
+      <text>{{item.member_count}} 人</text>
+      <text wx:if="{{item.my_balance > 0}}" class="ll-pos">我应收 {{item.my_balance}}</text>
+      <text wx:elif="{{item.my_balance < 0}}" class="ll-neg">我应付 {{-item.my_balance}}</text>
+      <text wx:else>我已两清</text>
+    </view>
+  </view>
+  </block>
+</view>

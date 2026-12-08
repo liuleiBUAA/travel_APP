@@ -1,0 +1,69 @@
+<view class="container">
+  <view wx:if="{{needLogin}}" class="card ld-login">
+    <view class="ld-login-text">登录后才能查看和加入账本</view>
+    <view class="btn-primary" bindtap="goLogin">去登录</view>
+  </view>
+  <view wx:elif="{{loading}}" class="loading-text">加载中...</view>
+  <block wx:elif="{{ledger}}">
+    <view class="ld-hero">
+      <view class="ld-hero-label">总支出（{{ledger.base_currency_name}}）</view>
+      <view class="ld-hero-total">{{ledger.total}}</view>
+      <view class="ld-avatars">
+        <view wx:for="{{ledger.members}}" wx:key="user_id" class="ld-avatar">
+          <image wx:if="{{item.avatar_url}}" src="{{item.avatar_url}}" mode="aspectFill" class="ld-avatar-img" />
+          <text wx:else>{{item.nickname[0]}}</text>
+        </view>
+        <text class="ld-member-count">{{ledger.members.length}} 人</text>
+      </view>
+      <button class="ld-invite" open-type="share">＋ 拉人进账本</button>
+    </view>
+
+    <view class="ld-tabs">
+      <view class="ld-tab {{tab === 'settle' ? 'on' : ''}}" bindtap="switchTab" data-tab="settle">结算</view>
+      <view class="ld-tab {{tab === 'list' ? 'on' : ''}}" bindtap="switchTab" data-tab="list">账单 {{ledger.expenses.length}}</view>
+    </view>
+
+    <block wx:if="{{tab === 'settle'}}">
+      <view class="card">
+        <view class="card-title">谁给谁转多少</view>
+        <view wx:if="{{ledger.settlement.length === 0}}" class="ld-empty">{{ledger.expenses.length ? '大家已两清 🎉' : '还没记账'}}</view>
+        <view wx:for="{{ledger.settlement}}" wx:key="index" class="ld-transfer">
+          <text class="ld-who">{{item.from_name}}</text>
+          <text class="ld-arrow">→ 转给 →</text>
+          <text class="ld-who">{{item.to_name}}</text>
+          <text class="ld-amt">{{ledger.base_currency}} {{item.amount}}</text>
+        </view>
+      </view>
+      <view class="card">
+        <view class="card-title">每人收支</view>
+        <view wx:for="{{ledger.members}}" wx:key="user_id" class="ld-bal">
+          <text>{{item.nickname}}</text>
+          <text wx:if="{{item.balance > 0}}" class="ld-pos">应收 {{item.balance}}</text>
+          <text wx:elif="{{item.balance < 0}}" class="ld-neg">应付 {{-item.balance}}</text>
+          <text wx:else class="ld-zero">两清</text>
+        </view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view wx:if="{{ledger.expenses.length === 0}}" class="ld-empty card">还没记账，点下面「记一笔」</view>
+      <view wx:for="{{ledger.expenses}}" wx:key="id" class="card ld-exp">
+        <view class="ld-exp-row">
+          <view class="ld-exp-title">{{item.title}}</view>
+          <view class="ld-exp-amt">{{item.currency}} {{item.amount}}</view>
+        </view>
+        <view class="ld-exp-sub">
+          {{item.payer_name}} 付 · {{item.participant_names.length}} 人平摊（{{item.participantsText}}）
+        </view>
+        <view class="ld-exp-row ld-exp-foot">
+          <text wx:if="{{item.currency !== ledger.base_currency}}">≈ {{ledger.base_currency}} {{item.base_amount}}（汇率 {{item.rateText}}）</text>
+          <text wx:else>{{item.created_at}}</text>
+          <text wx:if="{{item.can_delete}}" class="ld-del" bindtap="delExpense" data-id="{{item.id}}">删除</text>
+        </view>
+      </view>
+    </block>
+
+    <view class="ld-bottom-space"></view>
+    <view class="ld-add btn-primary" bindtap="addExpense">＋ 记一笔</view>
+  </block>
+</view>

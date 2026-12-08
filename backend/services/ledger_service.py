@@ -230,6 +230,7 @@ def ledger_view(db, ledger: Ledger, viewer_id: int) -> dict:
         "base_currency_name": CURRENCY_NAMES.get(base, base),
         "invite_code": ledger.invite_code,
         "is_owner": ledger.owner_id == viewer_id,
+        "my_user_id": viewer_id,
         "members": [{"user_id": uid, "nickname": name(uid),
                      "avatar_url": users[uid].avatar_url if uid in users else None,
                      "balance": from_minor(bal.get(uid, 0), base)} for uid in ids],
