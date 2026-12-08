@@ -33,12 +33,14 @@ def get(rid: str):
         return None
     meta = next(x for x in _routes() if x["id"] == rid)
     route = json.loads(raw)
-    return {**meta, "total_days": route.get("total_days"), "route": route, "cover": _cover(route)}
+    # 玩几天 = 去掉引擎自动加的「到达日」「离开日」（飞来飞去那两天）
+    play = sum(1 for d in route.get("itinerary", []) if not str(d.get("activity", "")).startswith(("【到达日】", "【离开日】")))
+    return {**meta, "total_days": route.get("total_days"), "play_days": play, "route": route, "cover": _cover(route)}
 
 
 def list_all():
     out = []
     for r in _routes():
         d = get(r["id"])
-        out.append({k: d[k] for k in ("id", "name", "area", "cities", "total_days", "cover")})
+        out.append({k: d[k] for k in ("id", "name", "area", "cities", "total_days", "play_days", "cover")})
     return out

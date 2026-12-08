@@ -7,7 +7,7 @@
       <image wx:if="{{item.coverUrl}}" class="cl-cover" src="{{item.coverUrl}}" mode="aspectFill" />
       <view wx:else class="cl-cover cl-cover-empty">🗺️</view>
       <view class="cl-info">
-        <view class="cl-name">{{item.name}}<text class="cl-days">{{item.total_days}}天</text></view>
+        <view class="cl-name">{{item.name}}<text class="cl-days">玩{{item.play_days}}天</text></view>
         <view class="cl-cities">{{item.cityText}}</view>
       </view>
     </view>

@@ -2,11 +2,11 @@
   <view wx:if="{{loading}}" class="loading-text">加载中...</view>
   <block wx:elif="{{r}}">
     <view class="card cd-head">
-      <view class="cd-name">{{r.name}}<text class="cd-days">{{r.total_days}}天</text></view>
+      <view class="cd-name">{{r.name}}<text class="cd-days">玩{{r.play_days}}天</text></view>
       <view class="cd-cities">
         <block wx:for="{{r.cityNames}}" wx:key="index"><text>{{item}}</text><text wx:if="{{index < r.cityNames.length - 1}}" class="cd-arrow">→</text></block>
       </view>
-      <view class="cd-note">含到达日和离开日；城市之间优先坐火车</view>
+      <view class="cd-note">另加到达、离开各 1 天（共 {{r.total_days}} 天）；城市之间优先坐火车</view>
     </view>
     <view class="card">
       <view class="card-title">每日行程</view>
