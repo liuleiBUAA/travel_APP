@@ -955,10 +955,15 @@ def _team_sort_key(Companion):
 
 @app.get("/api/companions/search")
 async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
+                            date_center: Optional[str] = None, date_range: int = 7,
+                            recruiting_only: bool = True,
                             current_user: Optional[User] = Depends(get_optional_user)):
-    """按目的地关键词搜索搭子 - 城市/国家均可命中，已剔除自己的发布"""
-    if not keyword.strip():
-        raise HTTPException(400, "请输入搜索关键词")
+    """按目的地关键词搜索搭子 - 城市/国家均可命中，已剔除自己的发布。
+    date_center + date_range：只要出发日期在 date_center 前后 date_range 天内的；
+    recruiting_only（默认开）：只要还缺人的（未出发、未手动成团、人没满）。"""
+    keyword = keyword.strip()
+    if not keyword and not date_center:
+        raise HTTPException(400, "请输入搜索关键词或选择出发日期")
 
     db = next(get_db())
     try:
@@ -973,11 +978,22 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
         norm_kw = normalize_place(keyword)
         if norm_kw and norm_kw != keyword:
             kws.append(norm_kw)
-        conds = []
-        for kw in kws:
-            conds.append(Companion.cities.like(f"%{kw}%"))
-            conds.append(Companion.route_json.like(f"%{kw}%"))
-        query = db.query(Companion).filter(or_(*conds))
+        query = db.query(Companion)
+        if keyword:
+            conds = []
+            for kw in kws:
+                conds.append(Companion.cities.like(f"%{kw}%"))
+                conds.append(Companion.route_json.like(f"%{kw}%"))
+            query = query.filter(or_(*conds))
+        if date_center:
+            try:
+                center = datetime.strptime(date_center, "%Y-%m-%d").date()
+            except ValueError:
+                raise HTTPException(400, "日期格式应为 YYYY-MM-DD")
+            span = timedelta(days=max(0, min(date_range, 60)))
+            query = query.filter(Companion.travel_date >= center - span, Companion.travel_date <= center + span)
+        if recruiting_only:
+            query = query.filter(_team_sort_key(Companion) == 0)
         # 🙋 剔除自己的发布（已登录时）
         if current_user is not None:
             query = query.filter(Companion.user_id != str(current_user.id))
@@ -1013,6 +1029,8 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
             "count": len(result),
             "data": result
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(500, f"搜索失败: {str(e)}")
 

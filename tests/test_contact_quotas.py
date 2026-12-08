@@ -208,7 +208,7 @@ def test_public_trip_counts_follow_real_views_and_likes_without_team(env, surfac
             })
         else:
             path = {'list': '/api/companions/list',
-                    'search': '/api/companions/search?keyword=北京',
+                    'search': '/api/companions/search?keyword=北京&recruiting_only=false',  # 测试帖日期已过，关掉「只看缺人」
                     'my': '/api/companions/my',
                     'detail': f'/api/companions/{cid}'}[surface]
             response = client.get(path, headers=auth(2) if surface == 'my' else {})

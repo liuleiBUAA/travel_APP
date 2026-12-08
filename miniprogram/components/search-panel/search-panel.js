@@ -12,6 +12,9 @@ Component({
     searchLoading: false,
     searchDone: false,
     searchResults: [],
+    searchDate: '',
+    searchRanges: [3, 7, 15],
+    searchRange: 7,
     matchMode: 'fuzzy',  // 'fuzzy'模糊(只看时间+地点,免费) / 'precise'精确(叠加偏好)
     selectedCities: [],
     matchDate: '',
@@ -92,15 +95,31 @@ Component({
       this.setData({ matchMode: mode })
     },
 
+    onSearchDate(e) {
+      this.setData({ searchDate: e.detail.value })
+      this.doSearch()
+    },
+
+    clearSearchDate() {
+      this.setData({ searchDate: '' })
+      if (this.data.searchKeyword.trim()) this.doSearch()
+    },
+
+    onSearchRange(e) {
+      this.setData({ searchRange: Number(e.currentTarget.dataset.range) })
+      this.doSearch()
+    },
+
     async doSearch() {
       const keyword = this.data.searchKeyword.trim()
-      if (!keyword) {
-        wx.showToast({ title: '请输入关键词', icon: 'none' })
+      const { searchDate, searchRange } = this.data
+      if (!keyword && !searchDate) {
+        wx.showToast({ title: '请输入目的地或选择出发日期', icon: 'none' })
         return
       }
       this.setData({ searchLoading: true, searchDone: false, searchResults: [] })
       try {
-        const res = await api.searchCompanions(keyword)
+        const res = await api.searchCompanions(keyword, 20, searchDate ? { dateCenter: searchDate, dateRange: searchRange } : null)
         const searchResults = (Array.isArray(res.data) ? res.data : []).map(item => ({
           ...item,
           route: (item.route && Array.isArray(item.route.cities)) ? item.route : { cities: [] }

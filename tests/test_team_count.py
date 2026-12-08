@@ -71,8 +71,11 @@ def test_past_trip_is_ended_and_list_sorted(env):
     assert _detail(client, past)['team_status'] == 'ended'
     ids = [x['companion_id'] for x in client.get('/api/companions/list').json()['data']]
     assert ids == [recruiting, formed, past]
-    ids = [x['companion_id'] for x in client.get('/api/companions/search?keyword=巴黎').json()['data']]
+    ids = [x['companion_id'] for x in client.get('/api/companions/search?keyword=巴黎&recruiting_only=false').json()['data']]
     assert ids == [recruiting, formed, past]
+    # 搜索默认只要还缺人的
+    ids = [x['companion_id'] for x in client.get('/api/companions/search?keyword=巴黎').json()['data']]
+    assert ids == [recruiting]
 
 
 def test_backfill_old_posts_idempotent(env):
@@ -105,3 +108,16 @@ def test_hot_flag_by_likes_or_views(env):
         c.like_count, c.view_count = 0, 50
         db.commit()
     assert _detail(client, cid)['is_hot'] is True
+
+
+def test_search_by_date_range(env):
+    client, _, auth, _ = env
+    base = date.today() + timedelta(days=60)
+    near = _publish(client, auth, uid=2, travel_date=(base + timedelta(days=3)).isoformat())
+    far = _publish(client, auth, uid=3, travel_date=(base + timedelta(days=20)).isoformat())
+    q = lambda extra: [x['companion_id'] for x in client.get('/api/companions/search?' + extra).json()['data']]
+    assert q(f'keyword=巴黎&date_center={base}&date_range=7') == [near]
+    assert sorted(q(f'keyword=巴黎&date_center={base}&date_range=30')) == sorted([near, far])
+    assert q(f'date_center={base}&date_range=3') == [near]          # 不填目的地也能按日期搜
+    assert client.get('/api/companions/search').status_code == 400
+    assert client.get('/api/companions/search?date_center=2027-13-01').status_code == 400

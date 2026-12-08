@@ -8,6 +8,19 @@
       <button class="btn-search" bindtap="doSearch">搜索</button>
     </view>
   </view>
+  <view class="form-group">
+    <view class="form-label">出发日期（可选）</view>
+    <view class="sf-row">
+      <picker mode="date" value="{{searchDate}}" start="{{todayStr}}" bindchange="onSearchDate">
+        <view class="form-input sf-date">{{searchDate || '不限日期'}}</view>
+      </picker>
+      <view wx:if="{{searchDate}}" class="sf-clear" bindtap="clearSearchDate">清除</view>
+    </view>
+    <view wx:if="{{searchDate}}" class="sf-chips">
+      <view wx:for="{{searchRanges}}" wx:key="*this" class="sf-chip {{searchRange === item ? 'on' : ''}}" bindtap="onSearchRange" data-range="{{item}}">前后 {{item}} 天</view>
+    </view>
+    <view class="form-hint">只显示还缺人的行程，已成团和已出发的不显示</view>
+  </view>
   <view wx:if="{{searchLoading}}" class="loading-text">搜索中...</view>
   <view wx:if="{{searchResults.length > 0}}" class="search-result-hint">找到 {{searchResults.length}} 条相关路线</view>
   <view wx:for="{{searchResults}}" wx:key="companion_id" class="match-card" bindtap="goToDetail" data-id="{{item.companion_id}}">
