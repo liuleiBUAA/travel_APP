@@ -1,6 +1,7 @@
 {
   "navigationBarTitleText": "行程详情",
   "usingComponents": {
-    "team-editor": "/components/team-editor/team-editor"
+    "team-editor": "/components/team-editor/team-editor",
+    "poster": "/components/poster/poster"
   }
 }

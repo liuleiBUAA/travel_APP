@@ -1,3 +1,4 @@
+<poster show="{{posterShow}}" detail="{{detail}}" route="{{route}}" bind:close="closePoster" />
 <team-editor show="{{teamEditorShow}}" companion-id="{{companionId}}" trip="{{detail}}" bind:close="closeTeamEditor" bind:saved="onTeamSaved" />
 <view class="container">
   <view wx:if="{{loading}}" class="loading"><text>加载中...</text></view>
@@ -85,6 +86,7 @@
       </block>
       <view class="action-btns">
         <button class="btn-share" open-type="share"><text>↗️ 分享这条行程</text></button>
+        <button class="btn-poster" bindtap="openPoster">🖼 海报</button>
         <button wx:if="{{detailIsMine}}" class="btn-delete" bindtap="onDelete">删除</button>
       </view>
     </view>

@@ -39,3 +39,24 @@ def test_block_hides_both_ways_and_unblock(env):
     client.delete('/api/blocks/3', headers=auth(2))
     assert cid in ids(3, '/api/companions/list')
     assert client.get(f'/api/companions/{cid}', headers=auth(3)).status_code == 200
+
+
+def test_qrcode_cached_and_errors(env, monkeypatch, tmp_path):
+    client, _, auth, _ = env
+    cid = _publish(client, auth, uid=2)
+    calls = []
+    def fake(scene, page):
+        calls.append((scene, page))
+        return b'\x89PNG fake'
+    monkeypatch.setattr(main, 'get_wxacode_unlimited', fake)
+    monkeypatch.setattr(main, '_qrcode_dir', tmp_path / 'qr')
+    for _ in range(2):
+        r = client.get(f'/api/companions/{cid}/qrcode')
+        assert r.status_code == 200 and r.content == b'\x89PNG fake' and r.headers['content-type'] == 'image/png'
+    assert calls == [(str(cid), 'pages/trip-detail/trip-detail')]   # 第二次走缓存
+    assert client.get('/api/companions/99999/qrcode').status_code == 404
+    def boom(scene, page):
+        raise RuntimeError('no appid')
+    monkeypatch.setattr(main, 'get_wxacode_unlimited', boom)
+    other = _publish(client, auth, uid=3)
+    assert client.get(f'/api/companions/{other}/qrcode').status_code == 503

@@ -1,0 +1,11 @@
+<view wx:if="{{show}}" class="ps-mask" bindtap="close">
+  <view class="ps-box" catchtap="noop">
+    <canvas type="2d" id="poster" class="ps-canvas"></canvas>
+    <view wx:if="{{drawing}}" class="ps-tip">海报生成中...</view>
+    <view class="ps-actions">
+      <view class="ps-cancel" bindtap="close">关闭</view>
+      <button class="btn-primary ps-save" loading="{{saving}}" disabled="{{drawing || saving}}" bindtap="save">保存到相册</button>
+    </view>
+    <view class="ps-hint">保存后可以发小红书、朋友圈</view>
+  </view>
+</view>

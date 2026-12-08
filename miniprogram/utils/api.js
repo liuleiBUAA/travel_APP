@@ -72,6 +72,9 @@ function uploadImage(filePath) {
 
 module.exports = {
   imageUrl,
+  qrcodeUrl(companionId) {
+    return `${BASE_URL}/companions/${companionId}/qrcode`
+  },
   uploadImage,
   // 认证
   wxLogin(code, nickname, avatarUrl) {

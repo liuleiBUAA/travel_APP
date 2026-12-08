@@ -759,3 +759,17 @@
 .safety-row { text-align: center; margin: 4rpx 0 24rpx; font-size: 24rpx; }
 .safety-link { color: var(--c-text-muted); }
 .safety-sep { color: var(--c-text-faint); margin: 0 20rpx; }
+
+.btn-poster {
+  flex: 0 0 180rpx;
+  width: auto;
+  margin: 0;
+  background: var(--c-soft);
+  color: var(--c-primary);
+  border: none;
+  border-radius: var(--radius-ctrl);
+  font-size: 28rpx;
+  font-weight: 600;
+  padding: 20rpx 0;
+}
+.btn-poster::after { border: none; }

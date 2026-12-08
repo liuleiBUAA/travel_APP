@@ -21,11 +21,12 @@ Page({
     favorited: false,
     likeCount: 0,
     viewCount: 0,
-    teamEditorShow: false
+    teamEditorShow: false,
+    posterShow: false
   },
 
   onLoad(options) {
-    const id = options.id || options.companion_id
+    const id = options.id || options.companion_id || (options.scene ? decodeURIComponent(options.scene) : '')
     if (!id) {
       wx.showToast({ title: '缺少行程ID', icon: 'none' })
       setTimeout(() => wx.navigateBack(), 1500)
@@ -74,6 +75,8 @@ Page({
     return request.token === this._contactToken && request.id === this._contactId && request.generation === this._contactGeneration
   },
 
+  openPoster() { this.setData({ posterShow: true }) },
+  closePoster() { this.setData({ posterShow: false }) },
   openTeamEditor() { this.setData({ teamEditorShow: true }) },
   closeTeamEditor() { this.setData({ teamEditorShow: false }) },
   onTeamSaved(e) {

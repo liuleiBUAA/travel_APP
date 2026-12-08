@@ -61,7 +61,7 @@ from services.match_service import MatchService
 from services.place_normalize import normalize_cities, normalize_place
 from services.auth_service import (wx_code2session, login_or_register, get_current_user,
                                     register_web, login_web, update_profile, verify_token)
-from services.wx_service import msg_sec_check
+from services.wx_service import msg_sec_check, get_wxacode_unlimited
 from services.team_service import team_info, update_team, current_count
 from services.safety_service import hidden_user_ids, is_blocked_between
 from services.llm_service import parse_intent
@@ -2001,6 +2001,29 @@ def my_blocks(current_user: User = Depends(get_current_user_from_token), db=Depe
                                        "nickname": users[r.blocked_id].nickname if r.blocked_id in users else f"旅行者{r.blocked_id}",
                                        "avatar_url": users[r.blocked_id].avatar_url if r.blocked_id in users else None}
                                       for r in rows]}
+
+
+# ==================== 分享海报：小程序码 ====================
+_qrcode_dir = _uploads_dir / "qrcodes"
+
+
+@app.get("/api/companions/{companion_id}/qrcode")
+def companion_qrcode(companion_id: int, db=Depends(get_db)):
+    """行程详情页的小程序码（扫码直达该帖），按帖子缓存成文件。"""
+    from fastapi.responses import FileResponse
+    from models import Companion
+    if db.get(Companion, companion_id) is None:
+        raise HTTPException(404, "行程不存在")
+    path = _qrcode_dir / f"{companion_id}.png"
+    if not path.exists():
+        try:
+            png = get_wxacode_unlimited(str(companion_id), "pages/trip-detail/trip-detail")
+        except Exception as e:
+            print(f"⚠️ 小程序码生成失败: {e}")
+            raise HTTPException(503, "小程序码暂时生成不了，请稍后再试") from None
+        _qrcode_dir.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(png)
+    return FileResponse(str(path), media_type="image/png")
 
 if __name__ == "__main__":
     import uvicorn

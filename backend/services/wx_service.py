@@ -65,3 +65,19 @@ def msg_sec_check(content: str, openid: str, scene: int = 2) -> dict:
     result = data.get("result", {})
     suggest = result.get("suggest", "pass")
     return {"pass": suggest == "pass", "label": str(result.get("label", ""))}
+
+
+def get_wxacode_unlimited(scene: str, page: str) -> bytes:
+    """生成小程序码（不限数量版）。scene 最长 32 字符；页面须已发布到线上版本。
+    未配置 appid 或微信返回错误时抛 RuntimeError。"""
+    if not WX_MINI_APPID or not WX_MINI_SECRET:
+        raise RuntimeError("未配置小程序 appid/secret")
+    url = f"https://api.weixin.qq.com/wxa/getwxacodeunlimit?access_token={get_access_token()}"
+    payload = json.dumps({"scene": scene, "page": page, "check_path": False, "width": 430}).encode("utf-8")
+    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        body = resp.read()
+        ctype = resp.headers.get("Content-Type", "")
+    if "image" not in ctype:  # 出错时微信返回 JSON
+        raise RuntimeError(f"生成小程序码失败: {body[:200]!r}")
+    return body
