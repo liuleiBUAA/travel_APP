@@ -225,6 +225,11 @@
     <picker mode="date" value="{{travelDate}}" start="{{todayStr}}" bindchange="onDateChange">
       <view class="form-input">{{travelDate}}</view>
     </picker>
+    <view class="win-box">
+      <view class="win-row"><text class="win-label">最多提前 {{flexBefore}} 天</text><slider min="0" max="30" value="{{flexBefore}}" block-size="20" activeColor="#0ea5c6" bindchanging="onFlexSlide" bindchange="onFlexSlide" data-field="flexBefore" /></view>
+      <view class="win-row"><text class="win-label">最多推后 {{flexAfter}} 天</text><slider min="0" max="30" value="{{flexAfter}}" block-size="20" activeColor="#0ea5c6" bindchanging="onFlexSlide" bindchange="onFlexSlide" data-field="flexAfter" /></view>
+      <view class="win-sum">可出发：{{winText}}（和别人的时间有重叠就能匹配上）</view>
+    </view>
   </view>
 
   <!-- 必填提示：地点在上方选择 -->

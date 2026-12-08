@@ -1,4 +1,5 @@
 const api = require('../../utils/api')
+const { windowText } = require('../../utils/datewin')
 const app = getApp()
 
 Component({
@@ -13,19 +14,18 @@ Component({
     searchDone: false,
     searchResults: [],
     searchDate: '',
-    searchRanges: [3, 7, 15],
-    searchRange: 7,
+    // 搜搭子的出发区间（滑块）
+    searchBefore: 7,
+    searchAfter: 7,
+    searchWinText: '',
     matchMode: 'fuzzy',  // 'fuzzy'模糊(只看时间+地点,免费) / 'precise'精确(叠加偏好)
     selectedCities: [],
     matchDate: '',
     todayStr: '',
-    flexOptions: [
-      { value: 3, label: '±3天' },
-      { value: 5, label: '±5天' },
-      { value: 7, label: '±7天' },
-      { value: 14, label: '±14天' }
-    ],
-    flexIndex: 2,
+    // 匹配搭子的出发区间（滑块，可前后不对称）
+    matchBefore: 7,
+    matchAfter: 7,
+    matchWinText: '',
     peopleMin: '',
     peopleMax: '',
     genderOptions: ['不限', '男', '女', '情侣'],
@@ -55,6 +55,7 @@ Component({
       const now = new Date()
       const defaultDate = new Date(now.getTime() + 30 * 24 * 3600 * 1000)
       this.setData({ todayStr: fmt(now), matchDate: fmt(defaultDate) })
+      this.refreshWinText()
 
       // 同页 tab 切换时只触发 attached、不触发 pageLifetimes.show，
       // 故在此也加载一次。置标志位，避免独立页里 attached+show 重复请求
@@ -97,6 +98,7 @@ Component({
 
     onSearchDate(e) {
       this.setData({ searchDate: e.detail.value })
+      this.refreshWinText()
       this.doSearch()
     },
 
@@ -105,21 +107,16 @@ Component({
       if (this.data.searchKeyword.trim()) this.doSearch()
     },
 
-    onSearchRange(e) {
-      this.setData({ searchRange: Number(e.currentTarget.dataset.range) })
-      this.doSearch()
-    },
-
     async doSearch() {
       const keyword = this.data.searchKeyword.trim()
-      const { searchDate, searchRange } = this.data
+      const { searchDate, searchBefore, searchAfter } = this.data
       if (!keyword && !searchDate) {
         wx.showToast({ title: '请输入目的地或选择出发日期', icon: 'none' })
         return
       }
       this.setData({ searchLoading: true, searchDone: false, searchResults: [] })
       try {
-        const res = await api.searchCompanions(keyword, 20, searchDate ? { dateCenter: searchDate, dateRange: searchRange } : null)
+        const res = await api.searchCompanions(keyword, 20, searchDate ? { dateCenter: searchDate, before: searchBefore, after: searchAfter } : null)
         const searchResults = (Array.isArray(res.data) ? res.data : []).map(item => ({
           ...item,
           route: (item.route && Array.isArray(item.route.cities)) ? item.route : { cities: [] }
@@ -137,10 +134,25 @@ Component({
 
     onDateChange(e) {
       this.setData({ matchDate: e.detail.value })
+      this.refreshWinText()
     },
 
-    onFlexChange(e) {
-      this.setData({ flexIndex: parseInt(e.detail.value) })
+    onWinSlide(e) {
+      this.setData({ [e.currentTarget.dataset.field]: e.detail.value })
+      this.refreshWinText()
+    },
+
+    onWinSlideSearch(e) {
+      this.onWinSlide(e)
+      if (e.type === 'change' && this.data.searchDate) this.doSearch()
+    },
+
+    refreshWinText() {
+      const d = this.data
+      this.setData({
+        matchWinText: windowText(d.matchDate, d.matchBefore, d.matchAfter),
+        searchWinText: windowText(d.searchDate, d.searchBefore, d.searchAfter)
+      })
     },
 
     onPickerChange(e) {
@@ -206,7 +218,8 @@ Component({
         const matchParams = {
           route_json: route,
           travel_date: this.data.matchDate,
-          time_flexibility_days: this.data.flexOptions[this.data.flexIndex].value,
+          time_before_days: this.data.matchBefore,
+          time_after_days: this.data.matchAfter,
           match_mode: this.data.matchMode
         }
 

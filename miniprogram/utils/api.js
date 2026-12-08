@@ -129,10 +129,10 @@ module.exports = {
     // ✅ 修复: 不传user_id,后端从token中解析
     return request(`/companions/my?limit=${limit || 20}`)
   },
-  // opts: { dateCenter: 'YYYY-MM-DD', dateRange: 天数 }；后端默认只返回还缺人的
+  // opts: { dateCenter: 'YYYY-MM-DD', before: 最多提前天数, after: 最多推后天数 }；后端默认只返回还缺人的
   searchCompanions(keyword, limit, opts) {
     const o = opts || {}
-    const dateQ = o.dateCenter ? `&date_center=${o.dateCenter}&date_range=${o.dateRange || 7}` : ''
+    const dateQ = o.dateCenter ? `&date_center=${o.dateCenter}&date_before=${o.before}&date_after=${o.after}` : ''
     return request(`/companions/search?keyword=${encodeURIComponent(keyword || '')}&limit=${limit || 20}${dateQ}`)
   },
   getCompanionDetail(id) {

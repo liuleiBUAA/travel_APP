@@ -9,7 +9,7 @@
         <view wx:else class="publisher-avatar">{{detail.user_name ? detail.user_name[0] : '旅'}}</view>
         <view class="publisher-info">
           <view class="publisher-name">{{detail.user_name}} <text wx:if="{{detail.author}}" class="publisher-arrow">›</text></view>
-          <view class="publisher-meta">{{detail.travel_date}} 出发 · {{detail.duration_days}}天 · ±{{detail.flexibility_days}}天</view>
+          <view class="publisher-meta">{{detail.date_window || detail.travel_date}} 出发 · {{detail.duration_days}}天</view>
           <view wx:if="{{detail.author && (detail.author.budget_level || detail.author.driving || detail.author.good_at_photo || detail.author.accommodation_pref)}}" class="publisher-card-tags">
             <text wx:if="{{detail.author.budget_level}}" class="publisher-card-tag">💰{{detail.author.budget_level}}</text>
             <text wx:if="{{detail.author.good_at_photo}}" class="publisher-card-tag">📷{{detail.author.good_at_photo}}</text>

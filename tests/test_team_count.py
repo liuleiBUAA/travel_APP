@@ -133,3 +133,32 @@ def test_hot_sort(env):
     client.post(f'/api/companions/{past}/like', headers=auth(5))
     ids = [x['companion_id'] for x in client.get('/api/companions/list?sort=hot').json()['data']]
     assert ids == [a, b]   # 点赞多的在前；已出发的不算热门
+
+
+def test_date_windows_overlap_in_search_and_match(env):
+    """帖子出发区间 [d-提前, d+推后]，搜索区间同理，有重叠就算对得上；可以前后不对称。"""
+    client, _, auth, _ = env
+    base = date.today() + timedelta(days=60)
+    body = lambda d, b, a: {'route_json': {'cities': ['巴黎'], 'itinerary': []}, 'travel_date': d.isoformat(),
+                            'duration_days': 7, 'flex_before_days': b, 'flex_after_days': a,
+                            'contact_wechat': 'wx', 'contact_consent': True}
+    # A: base 出发，可提前 5 天、推后 0 天 → [base-5, base]
+    a = client.post('/api/companions/publish', json=body(base, 5, 0), headers=auth(2)).json()['companion_id']
+    d = client.get(f'/api/companions/{a}').json()['data']
+    assert (d['flex_before_days'], d['flex_after_days']) == (5, 0)
+    s = lambda q: [x['companion_id'] for x in client.get('/api/companions/search?keyword=巴黎&' + q).json()['data']]
+    # 我 base+3 出发，最多提前 2 天 → [base+1, base+5]：和 A 不重叠
+    assert s(f'date_center={base + timedelta(days=3)}&date_before=2&date_after=10') == []
+    # 最多提前 3 天 → [base, ...]：刚好在 base 这天重叠
+    assert s(f'date_center={base + timedelta(days=3)}&date_before=3&date_after=0') == [a]
+    # 我 base-10 出发，最多推后 4 天 → [base-10, base-6]：差一天不重叠；推后 5 天就重叠
+    assert s(f'date_center={base - timedelta(days=10)}&date_before=0&date_after=4') == []
+    assert s(f'date_center={base - timedelta(days=10)}&date_before=0&date_after=5') == [a]
+    m = lambda when, b, af: [x['companion_id'] for x in client.post('/api/companions/match', headers=auth(3), json={
+        'route_json': {'cities': ['巴黎']}, 'travel_date': when.isoformat(), 'match_mode': 'fuzzy',
+        'time_before_days': b, 'time_after_days': af}).json()['matches']]
+    assert m(base + timedelta(days=3), 3, 0) == [a]
+    assert m(base + timedelta(days=3), 2, 0) == []
+    # 老帖（只有 flexibility_days=3）按 ±3 算
+    old = client.post('/api/companions/publish', json={**body(base, None, None), 'flexibility_days': 3}, headers=auth(4)).json()['companion_id']
+    assert client.get(f'/api/companions/{old}').json()['data']['flex_before_days'] == 3

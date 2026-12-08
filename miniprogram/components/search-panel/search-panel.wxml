@@ -16,8 +16,10 @@
       </picker>
       <view wx:if="{{searchDate}}" class="sf-clear" bindtap="clearSearchDate">清除</view>
     </view>
-    <view wx:if="{{searchDate}}" class="sf-chips">
-      <view wx:for="{{searchRanges}}" wx:key="*this" class="sf-chip {{searchRange === item ? 'on' : ''}}" bindtap="onSearchRange" data-range="{{item}}">前后 {{item}} 天</view>
+    <view wx:if="{{searchDate}}" class="win-box">
+      <view class="win-row"><text class="win-label">最多提前 {{searchBefore}} 天</text><slider min="0" max="30" value="{{searchBefore}}" block-size="20" activeColor="#0ea5c6" bindchanging="onWinSlide" bindchange="onWinSlideSearch" data-field="searchBefore" /></view>
+      <view class="win-row"><text class="win-label">最多推后 {{searchAfter}} 天</text><slider min="0" max="30" value="{{searchAfter}}" block-size="20" activeColor="#0ea5c6" bindchanging="onWinSlide" bindchange="onWinSlideSearch" data-field="searchAfter" /></view>
+      <view class="win-sum">我能出发：{{searchWinText}}（和帖子的时间有重叠就显示）</view>
     </view>
     <view class="form-hint">只显示还缺人的行程，已成团和已出发的不显示</view>
   </view>
@@ -66,10 +68,12 @@
   </view>
 
   <view class="form-group">
-    <view class="form-label">时间灵活度</view>
-    <picker range="{{flexOptions}}" range-key="label" value="{{flexIndex}}" bindchange="onFlexChange">
-      <view class="form-input">{{flexOptions[flexIndex].label}}</view>
-    </picker>
+    <view class="form-label">出发时间可以浮动</view>
+    <view class="win-box">
+      <view class="win-row"><text class="win-label">最多提前 {{matchBefore}} 天</text><slider min="0" max="30" value="{{matchBefore}}" block-size="20" activeColor="#0ea5c6" bindchanging="onWinSlide" bindchange="onWinSlide" data-field="matchBefore" /></view>
+      <view class="win-row"><text class="win-label">最多推后 {{matchAfter}} 天</text><slider min="0" max="30" value="{{matchAfter}}" block-size="20" activeColor="#0ea5c6" bindchanging="onWinSlide" bindchange="onWinSlide" data-field="matchAfter" /></view>
+      <view class="win-sum">我能出发：{{matchWinText}}</view>
+    </view>
   </view>
 
   <!-- 偏好筛选：仅精确匹配模式展开 -->

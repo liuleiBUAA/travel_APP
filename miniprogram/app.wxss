@@ -236,3 +236,10 @@ page {
   margin-left: 8rpx;
 }
 .social-mini { font-size: 22rpx; color: var(--c-text-muted); }
+
+/* 出发时间区间滑块（发布 / 搜搭子 / 匹配共用） */
+.win-box { background: var(--c-input-bg); border: 2rpx solid var(--c-border); border-radius: var(--radius-ctrl); padding: 16rpx 20rpx 4rpx; margin-top: 12rpx; }
+.win-row { display: flex; align-items: center; font-size: 24rpx; color: var(--c-text-sub); }
+.win-row .win-label { flex: 0 0 190rpx; white-space: nowrap; }
+.win-row slider { flex: 1; margin: 0 8rpx; }
+.win-sum { font-size: 24rpx; color: var(--c-primary); margin: 4rpx 0 12rpx; }

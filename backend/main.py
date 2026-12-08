@@ -62,7 +62,7 @@ from services.place_normalize import normalize_cities, normalize_place
 from services.auth_service import (wx_code2session, login_or_register, get_current_user,
                                     register_web, login_web, update_profile, verify_token)
 from services.wx_service import msg_sec_check, get_wxacode_unlimited
-from services.team_service import team_info, update_team, current_count
+from services.team_service import team_info, update_team, current_count, date_info, windows_overlap, MAX_FLEX
 from services.safety_service import hidden_user_ids, is_blocked_between
 from services import notify_service
 from services.llm_service import parse_intent
@@ -213,7 +213,9 @@ class CompanionPublishRequest(CompanionContactRequest):
     route_json: Dict[str, Any]  # 完整的路线JSON（自定义帖 route_type="custom"）
     travel_date: str  # "2026-05-01"
     duration_days: Optional[int] = None  # 行程天数（自定义帖可不填）
-    flexibility_days: int = 3  # 时间灵活度
+    flexibility_days: int = 3  # 时间灵活度（老字段，前后对称）
+    flex_before_days: Optional[int] = None  # 最多提前几天出发（滑块）
+    flex_after_days: Optional[int] = None   # 最多推后几天出发（滑块）
     seeking: Optional[Dict[str, Any]] = None  # {"people_min": 1, "people_max": 2, "gender": "不限"}（自定义帖可不填，默认找1-2人不限）
 
     # 出行偏好（必填）
@@ -239,7 +241,9 @@ class CompanionMatchRequest(BaseModel):
     """匹配搜索请求"""
     route_json: Dict[str, Any]
     travel_date: str
-    time_flexibility_days: int = 7
+    time_flexibility_days: int = 7  # 老字段：前后对称
+    time_before_days: Optional[int] = None  # 搜索区间：最多提前几天
+    time_after_days: Optional[int] = None   # 搜索区间：最多推后几天
 
     # 匹配模式：fuzzy=模糊(只看时间+地点,免费) / precise=精确(叠加偏好筛选)
     match_mode: str = "precise"
@@ -617,6 +621,11 @@ async def upload_image(file: UploadFile = File(...),
     }
 
 
+def _clamp_flex(v, default):
+    v = default if v is None else v
+    return max(0, min(MAX_FLEX, int(v)))
+
+
 @app.post("/api/companions/publish")
 @harness.api_guard  # Harness 守卫：自动计时 + 验证返回格式 + 异常捕获
 async def publish_companion(request: CompanionPublishRequest, current_user: User = Depends(get_current_user_from_token)):
@@ -674,6 +683,8 @@ async def publish_companion(request: CompanionPublishRequest, current_user: User
             travel_date=datetime.strptime(request.travel_date, "%Y-%m-%d").date(),
             duration_days=duration_days,
             flexibility_days=request.flexibility_days,
+            flex_before_days=_clamp_flex(request.flex_before_days, request.flexibility_days),
+            flex_after_days=_clamp_flex(request.flex_after_days, request.flexibility_days),
             seeking=json.dumps(seeking, ensure_ascii=False),
             transport_mode=request.transport_mode,
             accommodation=request.accommodation,
@@ -725,20 +736,23 @@ async def match_companions(request: CompanionMatchRequest,
 
         # 解析目标日期范围
         target_date = datetime.strptime(request.travel_date, "%Y-%m-%d").date()
-        date_start = target_date - timedelta(days=request.time_flexibility_days)
-        date_end = target_date + timedelta(days=request.time_flexibility_days)
+        before = _clamp_flex(request.time_before_days, request.time_flexibility_days)
+        after = _clamp_flex(request.time_after_days, request.time_flexibility_days)
+        date_start = target_date - timedelta(days=before)
+        date_end = target_date + timedelta(days=after)
 
-        # 查询时间范围内的所有发布（剔除自己的发布）
+        # 时间维度：我的出发区间和帖子的出发区间有重叠就算对得上。
+        # SQL 先粗筛（帖子区间最多再外扩 MAX_FLEX 天），再逐条判断重叠
         q = db.query(Companion).filter(
-            Companion.travel_date >= date_start,
-            Companion.travel_date <= date_end
+            Companion.travel_date >= date_start - timedelta(days=MAX_FLEX),
+            Companion.travel_date <= date_end + timedelta(days=MAX_FLEX)
         )
         if current_user is not None:
             q = q.filter(Companion.user_id != str(current_user.id))
             hidden = hidden_user_ids(db, current_user)
             if hidden:
                 q = q.filter(Companion.user_id.notin_(hidden))
-        companions = q.all()
+        companions = [c for c in q.all() if windows_overlap(c, date_start, date_end)]
 
         # 计算匹配度
         is_precise = (request.match_mode == "precise")  # 精确模式才叠加偏好筛选
@@ -883,7 +897,7 @@ async def match_companions(request: CompanionMatchRequest,
             time_score = match_service.calculate_time_score(
                 target_date,
                 companion.travel_date,
-                request.time_flexibility_days
+                max(before, after)
             )
 
             # 计算偏好匹配度（仅用于排序，不做筛选）
@@ -927,6 +941,7 @@ async def match_companions(request: CompanionMatchRequest,
                     "user_female_count": getattr(companion, "user_female_count", 1),
                     "current_people": f"{getattr(companion, 'user_male_count', 0)}男{getattr(companion, 'user_female_count', 1)}女",
                     **team_info(companion),
+                    **date_info(companion),
                     "match_score": round(total_score, 2),
                     "similarity_score": round(similarity, 2),
                     "time_score": round(time_score, 2),
@@ -961,6 +976,7 @@ def _team_sort_key(Companion):
 @app.get("/api/companions/search")
 async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
                             date_center: Optional[str] = None, date_range: int = 7,
+                            date_before: Optional[int] = None, date_after: Optional[int] = None,
                             recruiting_only: bool = True,
                             current_user: Optional[User] = Depends(get_optional_user)):
     """按目的地关键词搜索搭子 - 城市/国家均可命中，已剔除自己的发布。
@@ -995,8 +1011,11 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
                 center = datetime.strptime(date_center, "%Y-%m-%d").date()
             except ValueError:
                 raise HTTPException(400, "日期格式应为 YYYY-MM-DD")
-            span = timedelta(days=max(0, min(date_range, 60)))
-            query = query.filter(Companion.travel_date >= center - span, Companion.travel_date <= center + span)
+            # 搜索区间 [出发日-提前, 出发日+推后] 与帖子出发区间有重叠即可
+            win_start = center - timedelta(days=_clamp_flex(date_before, date_range))
+            win_end = center + timedelta(days=_clamp_flex(date_after, date_range))
+            query = query.filter(Companion.travel_date >= win_start - timedelta(days=MAX_FLEX),
+                                 Companion.travel_date <= win_end + timedelta(days=MAX_FLEX))
         if recruiting_only:
             query = query.filter(_team_sort_key(Companion) == 0)
         # 🙋 剔除自己的发布（已登录时）
@@ -1005,7 +1024,11 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
             hidden = hidden_user_ids(db, current_user)
             if hidden:
                 query = query.filter(Companion.user_id.notin_(hidden))
-        companions = query.order_by(_team_sort_key(Companion), Companion.created_at.desc()).limit(limit).offset(offset).all()
+        query = query.order_by(_team_sort_key(Companion), Companion.created_at.desc())
+        if date_center:
+            companions = [c for c in query.all() if windows_overlap(c, win_start, win_end)][offset:offset + limit]
+        else:
+            companions = query.limit(limit).offset(offset).all()
 
         result = []
         for c in companions:
@@ -1028,6 +1051,7 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
                 "user_female_count": getattr(c, "user_female_count", 1),
                 "current_people": f"{getattr(c, 'user_male_count', 0)}男{getattr(c, 'user_female_count', 1)}女",
                 **team_info(c),
+                **date_info(c),
                 "created_at": c.created_at.strftime("%Y-%m-%d %H:%M")
             })
 
@@ -1091,6 +1115,7 @@ async def list_companions(limit: int = 20, offset: int = 0, sort: str = "latest"
                 "user_female_count": getattr(c, "user_female_count", 1),
                 "current_people": f"{getattr(c, 'user_male_count', 0)}男{getattr(c, 'user_female_count', 1)}女",
                 **team_info(c),
+                **date_info(c),
                 "created_at": c.created_at.strftime("%Y-%m-%d %H:%M")
             })
 
@@ -1143,6 +1168,7 @@ async def get_my_companions(current_user: User = Depends(get_current_user_from_t
                 "user_female_count": getattr(c, "user_female_count", 1),
                 "current_people": f"{getattr(c, 'user_male_count', 0)}男{getattr(c, 'user_female_count', 1)}女",
                 **team_info(c),
+                **date_info(c),
                 "created_at": c.created_at.strftime("%Y-%m-%d %H:%M")
             })
 
@@ -1210,6 +1236,7 @@ async def get_companion_detail(companion_id: int, current_user: Optional[User] =
                 "user_female_count": getattr(companion, "user_female_count", 1),
                 "current_people": f"{getattr(companion, 'user_male_count', 0)}男{getattr(companion, 'user_female_count', 1)}女",
                 **team_info(companion),
+                **date_info(companion),
                 "preferences": json.loads(companion.preferences) if companion.preferences else {},
                 # 浏览量只给发帖人自己看；别人只看到点赞数
                 "view_count": (getattr(companion, "view_count", 0) or 0) if current_user is not None and str(current_user.id) == str(companion.user_id) else None,
@@ -1657,6 +1684,7 @@ async def voice_assistant(request: VoiceAssistantRequest):
                     "seeking": json.loads(c.seeking),
                     "current_people": f"{getattr(c, 'user_male_count', 0)}男{getattr(c, 'user_female_count', 1)}女",
                     **team_info(c),
+                    **date_info(c),
                     "created_at": c.created_at.strftime("%Y-%m-%d %H:%M"),
                 })
             base["action"] = "show_companions"

@@ -55,7 +55,10 @@ class Companion(Base):
     # 时间信息
     travel_date = Column(Date, nullable=False, index=True, comment="出发日期")
     duration_days = Column(Integer, nullable=False, comment="行程天数")
-    flexibility_days = Column(Integer, default=3, comment="时间灵活度（天）")
+    flexibility_days = Column(Integer, default=3, comment="时间灵活度（天，老字段：前后对称）")
+    # 出发时间是个区间：[出发日 - 最多提前, 出发日 + 最多推后]；为空时用 flexibility_days
+    flex_before_days = Column(Integer, nullable=True, comment="最多提前几天出发")
+    flex_after_days = Column(Integer, nullable=True, comment="最多推后几天出发")
 
     # 找搭子需求（JSON存储）
     seeking = Column(Text, nullable=False, comment="找搭子需求：人数范围/性别/年龄")

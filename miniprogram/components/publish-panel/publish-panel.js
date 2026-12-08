@@ -1,4 +1,5 @@
 const api = require('../../utils/api')
+const { windowText } = require('../../utils/datewin')
 const notify = require('../../utils/notify')
 const app = getApp()
 
@@ -51,6 +52,9 @@ Component({
     contactWechat: '',
     contactConsent: false,
     travelDate: '',
+    flexBefore: 3,            // 最多提前几天出发（滑块）
+    flexAfter: 3,             // 最多推后几天出发（滑块）
+    winText: '',
     todayStr: '',
     peopleMin: '1',
     peopleMax: '2',
@@ -93,6 +97,7 @@ Component({
       const now = new Date()
       const defaultDate = new Date(now.getTime() + 30 * 24 * 3600 * 1000)
       this.setData({ todayStr: fmt(now), travelDate: fmt(defaultDate) })
+      this.updateWinText()
 
       const g = app.globalData
       if (g.selectedCities.length > 0) {
@@ -156,6 +161,14 @@ Component({
       }
 
       app.globalData.selectedCities = this.data.selectedCities
+    },
+
+    onFlexSlide(e) {
+      this.setData({ [e.currentTarget.dataset.field]: e.detail.value })
+      this.updateWinText()
+    },
+    updateWinText() {
+      this.setData({ winText: windowText(this.data.travelDate, this.data.flexBefore, this.data.flexAfter) })
     },
 
     // ---- 攻略预览 ----
@@ -514,6 +527,7 @@ Component({
 
     onDateChange(e) {
       this.setData({ travelDate: e.detail.value })
+      this.updateWinText()
     },
 
     onPickerChange(e) {
@@ -654,7 +668,9 @@ Component({
           route_json: route,
           travel_date: d.travelDate,
           duration_days: (d.inputMode === 'custom' || route.route_type === 'cities_only') ? (route.total_days || null) : (route.total_days || 10),
-          flexibility_days: 3,
+          flexibility_days: Math.max(d.flexBefore, d.flexAfter),
+          flex_before_days: d.flexBefore,
+          flex_after_days: d.flexAfter,
           seeking: {
             people_min: parseInt(d.peopleMin),
             people_max: parseInt(d.peopleMax),
@@ -679,7 +695,8 @@ Component({
           const matchParams = {
             route_json: route,
             travel_date: d.travelDate,
-            time_flexibility_days: 3,
+            time_before_days: d.flexBefore,
+            time_after_days: d.flexAfter,
             people_min: parseInt(d.peopleMin),
             people_max: parseInt(d.peopleMax),
             gender: d.genderOptions[d.genderIndex],

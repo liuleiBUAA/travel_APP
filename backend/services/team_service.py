@@ -6,7 +6,7 @@
 - ended      已结束：出发日期已过
 """
 import json
-from datetime import date
+from datetime import date, timedelta
 
 from fastapi import HTTPException
 
@@ -64,3 +64,33 @@ def update_team(c, male: int, female: int, size: int, formed: bool) -> None:
         raise HTTPException(400, '目标人数不能少于已有人数')
     c.user_male_count, c.user_female_count, c.team_size = male, female, size
     c.team_status = 'full' if formed else 'recruiting'
+
+
+# ---------------- 出发时间区间 ----------------
+MAX_FLEX = 30
+
+
+def flex_days(c):
+    """(最多提前, 最多推后)，老帖用对称的 flexibility_days。"""
+    base = c.flexibility_days if c.flexibility_days is not None else 3
+    b = c.flex_before_days if c.flex_before_days is not None else base
+    a = c.flex_after_days if c.flex_after_days is not None else base
+    return b, a
+
+
+def date_window(c):
+    b, a = flex_days(c)
+    return c.travel_date - timedelta(days=b), c.travel_date + timedelta(days=a)
+
+
+def windows_overlap(c, start, end) -> bool:
+    """帖子的出发区间和搜索区间有重叠就算时间对得上。"""
+    s, e = date_window(c)
+    return s <= end and e >= start
+
+
+def date_info(c) -> dict:
+    b, a = flex_days(c)
+    s, e = date_window(c)
+    return {"flex_before_days": b, "flex_after_days": a,
+            "date_window": f"{s.month}月{s.day}日~{e.month}月{e.day}日"}
