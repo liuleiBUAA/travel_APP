@@ -264,7 +264,7 @@
 /* 快捷入口 */
 .quick-row {
   display: flex;
-  gap: 24rpx;
+  gap: 16rpx;
   margin-top: 20rpx;
 }
 

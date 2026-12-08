@@ -1,0 +1,28 @@
+<view class="container">
+  <view wx:if="{{loading}}" class="loading-text">加载中...</view>
+  <block wx:elif="{{r}}">
+    <view class="card cd-head">
+      <view class="cd-name">{{r.name}}<text class="cd-days">{{r.total_days}}天</text></view>
+      <view class="cd-cities">
+        <block wx:for="{{r.cityNames}}" wx:key="index"><text>{{item}}</text><text wx:if="{{index < r.cityNames.length - 1}}" class="cd-arrow">→</text></block>
+      </view>
+      <view class="cd-note">含到达日和离开日；城市之间优先坐火车</view>
+    </view>
+    <view class="card">
+      <view class="card-title">每日行程</view>
+      <view wx:for="{{days}}" wx:key="index" class="cd-day">
+        <view class="cd-day-head">Day {{item.day}}<text wx:if="{{item.stay && item.stay !== '-'}}" class="cd-stay"> · 住{{item.stay}}</text></view>
+        <view class="cd-act">{{item.activity}}</view>
+        <view wx:if="{{item.transport}}" class="cd-tr">{{item.transport}}</view>
+        <view wx:if="{{item.imgs.length}}" class="cd-imgs">
+          <image wx:for="{{item.imgs}}" wx:for-item="u" wx:key="*this" class="cd-img" src="{{u}}" mode="aspectFill" />
+        </view>
+      </view>
+    </view>
+    <view class="cd-space"></view>
+    <view class="cd-bar">
+      <button class="cd-share" open-type="share">分享</button>
+      <view class="btn-primary cd-use" bindtap="useRoute">照这条路线去</view>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,15 @@
+<view class="container">
+  <view class="cl-tip">常规经典路线，每天怎么玩都写好了；照着走，或者带去发布页删减城市</view>
+  <view wx:if="{{loading}}" class="loading-text">加载中...</view>
+  <block wx:for="{{groups}}" wx:for-item="g" wx:key="area">
+    <view class="cl-area">{{g.area}}</view>
+    <view wx:for="{{g.list}}" wx:key="id" class="cl-card" bindtap="open" data-id="{{item.id}}">
+      <image wx:if="{{item.coverUrl}}" class="cl-cover" src="{{item.coverUrl}}" mode="aspectFill" />
+      <view wx:else class="cl-cover cl-cover-empty">🗺️</view>
+      <view class="cl-info">
+        <view class="cl-name">{{item.name}}<text class="cl-days">{{item.total_days}}天</text></view>
+        <view class="cl-cities">{{item.cityText}}</view>
+      </view>
+    </view>
+  </block>
+</view>

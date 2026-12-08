@@ -154,10 +154,10 @@ Component({
       if (fromFav) {
         app.globalData.routeFromFavorite = null
         const cities = Array.isArray(app.globalData.selectedCities) ? app.globalData.selectedCities : []
-        const patch = { selectedCities: cities, inputMode: fromFav.mode === 'custom' ? 'custom' : 'smart' }
+        const patch = { selectedCities: cities, inputMode: fromFav.mode === 'custom' ? 'custom' : 'smart', keepOrder: !!fromFav.keepOrder }
         if (fromFav.mode === 'custom') Object.assign(patch, { customTitle: (fromFav.title || '').slice(0, 30), customText: (fromFav.text || '').slice(0, 300) })
         this.setData(patch)
-        wx.showToast({ title: '已带入收藏的路线，改好日期就能发布', icon: 'none', duration: 2200 })
+        wx.showToast({ title: fromFav.toast || '已带入收藏的路线，改好日期就能发布', icon: 'none', duration: 2200 })
       }
 
       app.globalData.selectedCities = this.data.selectedCities

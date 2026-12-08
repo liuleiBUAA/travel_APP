@@ -2100,6 +2100,25 @@ def notify_subscribe(current_user: User = Depends(get_current_user_from_token), 
         raise HTTPException(400, "通知功能未开启")
     return {"success": True, "credits": notify_service.add_credit(db, current_user.id)}
 
+
+# ==================== 经典路线 ====================
+from services import classic_service
+
+
+@app.get("/api/classic-routes")
+def classic_routes():
+    """经典路线列表（名称、天数、城市、封面图）。"""
+    return {"success": True, "data": classic_service.list_all()}
+
+
+@app.get("/api/classic-routes/{rid}")
+def classic_route_detail(rid: str):
+    """经典路线完整攻略；「照这条路线去」时前端把 cities 带进发布页。"""
+    d = classic_service.get(rid)
+    if d is None:
+        raise HTTPException(404, "没有这条路线")
+    return {"success": True, "data": d}
+
 if __name__ == "__main__":
     import uvicorn
     print("🚀 启动找搭子小程序后端...")

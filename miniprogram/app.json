@@ -21,7 +21,9 @@
     "pages/my-favorites/my-favorites",
     "pages/route-view/route-view",
     "pages/blocklist/blocklist",
-    "pages/hot/hot"
+    "pages/hot/hot",
+    "pages/classic/classic",
+    "pages/classic-detail/classic-detail"
   ],
   "plugins": {
     "WechatSI": {

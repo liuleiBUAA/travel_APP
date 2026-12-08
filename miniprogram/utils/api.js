@@ -122,6 +122,12 @@ module.exports = {
   listCompanions(limit) {
     return request(`/companions/list?limit=${limit || 20}`)
   },
+  getClassicRoutes() {
+    return request('/classic-routes')
+  },
+  getClassicRoute(id) {
+    return request(`/classic-routes/${encodeURIComponent(id)}`)
+  },
   listHotCompanions(limit) {
     return request(`/companions/list?sort=hot&limit=${limit || 30}`)
   },

@@ -1,0 +1,26 @@
+const api = require('../../utils/api')
+
+// 经典路线：现成的常规路线，照着走或在发布页删减城市
+Page({
+  data: { loading: true, groups: [] },
+
+  async onLoad() {
+    try {
+      const res = await api.getClassicRoutes()
+      const order = ['欧洲', '北美', '大洋洲', '东南亚']
+      const by = {}
+      ;((res && res.data) || []).forEach(r => {
+        (by[r.area] = by[r.area] || []).push({ ...r, coverUrl: r.cover ? api.imageUrl(r.cover) : '', cityText: r.cities.map(c => c.replace('🔄 ', '')).join(' → ') })
+      })
+      const groups = order.filter(a => by[a]).map(a => ({ area: a, list: by[a] }))
+      this.setData({ groups, loading: false })
+    } catch (e) {
+      this.setData({ loading: false })
+      wx.showToast({ title: '网络错误', icon: 'none' })
+    }
+  },
+
+  open(e) {
+    wx.navigateTo({ url: `/pages/classic-detail/classic-detail?id=${e.currentTarget.dataset.id}` })
+  }
+})

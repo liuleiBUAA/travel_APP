@@ -74,6 +74,10 @@ Page({
   },
 
   // 我的（tab 页，switchTab）
+  goClassic() {
+    wx.navigateTo({ url: '/pages/classic/classic' })
+  },
+
   goHot() {
     wx.navigateTo({ url: '/pages/hot/hot' })
   },
