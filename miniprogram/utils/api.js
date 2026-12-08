@@ -189,6 +189,12 @@ module.exports = {
   addView(companionId) {
     return request(`/companions/${companionId}/view`, 'POST', {})
   },
+  toggleFavorite(companionId) {
+    return request(`/companions/${companionId}/favorite`, 'POST', {})
+  },
+  getFavorites() {
+    return request('/favorites')
+  },
   toggleLike(companionId) {
     return request(`/companions/${companionId}/like`, 'POST', {})
   },

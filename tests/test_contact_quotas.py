@@ -188,9 +188,11 @@ def test_removed_social_routes_and_private_public_payloads(env):
     assert matched.status_code == 200, matched.text
     assert str(cid) in matched.text
     assert 'wx-secret' not in matched.text and '"team"' not in matched.text
-    # Browsing behavior and domestic place normalization remain live.
-    assert client.post(f'/api/companions/{cid}/view', headers=auth()).json()['view_count'] == 1
-    assert client.post(f'/api/companions/{cid}/view', headers=auth()).json()['view_count'] == 1
+    # Browsing behavior and domestic place normalization remain live; views are visible to the publisher only.
+    assert client.post(f'/api/companions/{cid}/view', headers=auth()).json()['view_count'] is None
+    assert client.post(f'/api/companions/{cid}/view', headers=auth()).json()['view_count'] is None
+    mine = client.get('/api/companions/my', headers=auth(2)).json()['data']
+    assert next(r for r in mine if r['companion_id'] == cid)['view_count'] == 1
 
 
 @pytest.mark.parametrize('surface', ['list', 'search', 'match', 'my', 'detail'])
@@ -216,15 +218,19 @@ def test_public_trip_counts_follow_real_views_and_likes_without_team(env, surfac
         payload = response.json()
         rows = payload['matches'] if surface == 'match' else payload['data']
         row = rows if surface == 'detail' else next(r for r in rows if r['companion_id'] == cid)
-        assert row['view_count'] == views
+        # 浏览量只给发帖人（my）看；公开列表不带该字段，匿名看详情为 None
+        if surface == 'my':
+            assert row['view_count'] == views
+        else:
+            assert row.get('view_count') is None
         assert row['like_count'] == likes
 
     assert_counts(0, 0)
     # Drive the real write routes: anonymous views and duplicate users do not inflate counts.
-    assert client.post(f'/api/companions/{cid}/view').json()['view_count'] == 0
-    for uid, expected in [(1, 1), (1, 1), (3, 2)]:
+    assert client.post(f'/api/companions/{cid}/view').json()['view_count'] is None
+    for uid in [1, 1, 3]:
         response = client.post(f'/api/companions/{cid}/view', headers=auth(uid))
-        assert response.status_code == 200 and response.json()['view_count'] == expected
+        assert response.status_code == 200 and response.json()['view_count'] is None
     for uid, expected in [(1, 1), (3, 2)]:
         response = client.post(f'/api/companions/{cid}/like', headers=auth(uid))
         assert response.status_code == 200

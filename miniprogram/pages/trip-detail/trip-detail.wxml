@@ -50,8 +50,9 @@
     </view>
 
     <view class="social-bar">
-      <view class="social-item">👁 {{viewCount}} 浏览</view>
+      <view wx:if="{{detailIsMine}}" class="social-item">👁 {{viewCount}} 浏览<text class="social-only-me">仅自己可见</text></view>
       <view class="social-item social-like {{liked ? 'liked' : ''}}" bindtap="onToggleLike">{{liked ? '❤️' : '🤍'}} {{likeCount}} 赞</view>
+      <view class="social-item social-fav {{favorited ? 'faved' : ''}}" bindtap="onToggleFavorite">{{favorited ? '⭐ 已收藏' : '☆ 收藏路线'}}</view>
     </view>
     <view class="card action-card">
       <view class="card-title">联系方式</view>

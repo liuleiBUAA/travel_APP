@@ -17,7 +17,8 @@
     "pages/agreement/agreement",
     "pages/ledger-list/ledger-list",
     "pages/ledger-detail/ledger-detail",
-    "pages/expense-add/expense-add"
+    "pages/expense-add/expense-add",
+    "pages/my-favorites/my-favorites"
   ],
   "plugins": {
     "WechatSI": {

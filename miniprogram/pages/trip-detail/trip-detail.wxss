@@ -730,6 +730,14 @@
 .social-like.liked {
   color: #1677ff;
 }
+.social-fav.faved {
+  color: #f59e0b;
+}
+.social-only-me {
+  display: block;
+  font-size: 20rpx;
+  color: var(--c-text-muted);
+}
 
 /* 组队人数卡 */
 .team-card { position: relative; }

@@ -185,6 +185,9 @@ Page({
   goMyTrips() {
     wx.navigateTo({ url: '/pages/my-trips/my-trips' })
   },
+  goFavorites() {
+    wx.navigateTo({ url: '/pages/my-favorites/my-favorites' })
+  },
   goLedgers() {
     wx.navigateTo({ url: '/pages/ledger-list/ledger-list' })
   },

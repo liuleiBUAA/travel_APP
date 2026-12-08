@@ -906,7 +906,6 @@ async def match_companions(request: CompanionMatchRequest,
             if True:  # 改为始终通过（硬性条件已在前面筛选）
                 matches.append({
                     "companion_id": companion.id,
-                    "view_count": getattr(companion, "view_count", 0) or 0,
                     "like_count": getattr(companion, "like_count", 0) or 0,
                     "user_name": _get_display_name(db, companion.user_id, companion.user_name),
                     "route": companion_route,
@@ -990,7 +989,6 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
             display_name = _get_display_name(db, c.user_id, c.user_name)
             result.append({
                 "companion_id": c.id,
-                "view_count": getattr(c, "view_count", 0) or 0,
                 "like_count": getattr(c, "like_count", 0) or 0,
                 "user_name": display_name,
                 "route": json.loads(c.route_json),
@@ -1039,7 +1037,6 @@ async def list_companions(limit: int = 20, offset: int = 0):
             display_name = _get_display_name(db, c.user_id, c.user_name)
             result.append({
                 "companion_id": c.id,
-                "view_count": getattr(c, "view_count", 0) or 0,
                 "like_count": getattr(c, "like_count", 0) or 0,
                 "user_name": display_name,
                 "route": json.loads(c.route_json),
@@ -1172,9 +1169,11 @@ async def get_companion_detail(companion_id: int, current_user: Optional[User] =
                 "current_people": f"{getattr(companion, 'user_male_count', 0)}男{getattr(companion, 'user_female_count', 1)}女",
                 **team_info(companion),
                 "preferences": json.loads(companion.preferences) if companion.preferences else {},
-                "view_count": getattr(companion, "view_count", 0) or 0,
+                # 浏览量只给发帖人自己看；别人只看到点赞数
+                "view_count": (getattr(companion, "view_count", 0) or 0) if current_user is not None and str(current_user.id) == str(companion.user_id) else None,
                 "like_count": getattr(companion, "like_count", 0) or 0,
                 "liked_by_me": _liked_by_me(db, companion.id, current_user),
+                "favorited_by_me": _favorited_by_me(db, companion.id, current_user),
                 "created_at": companion.created_at.strftime("%Y-%m-%d %H:%M")
             }
         }
@@ -1258,6 +1257,58 @@ def _liked_by_me(db, companion_id, viewer):
     ).first() is not None
 
 
+def _favorited_by_me(db, companion_id, viewer):
+    if viewer is None:
+        return False
+    from models import CompanionFavorite
+    return db.query(CompanionFavorite).filter_by(companion_id=companion_id, user_id=viewer.id).first() is not None
+
+
+@app.post("/api/companions/{companion_id}/favorite")
+def toggle_favorite(companion_id: int, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    """收藏 / 取消收藏路线（不参与组队）。收藏时存路线快照。"""
+    from models import Companion, CompanionFavorite
+    fav = db.query(CompanionFavorite).filter_by(companion_id=companion_id, user_id=current_user.id).first()
+    if fav:
+        db.delete(fav)
+        favorited = False
+    else:
+        companion = db.get(Companion, companion_id)
+        if companion is None:
+            raise HTTPException(404, "行程不存在")
+        db.add(CompanionFavorite(user_id=current_user.id, companion_id=companion_id,
+                                 route_json=companion.route_json, duration_days=companion.duration_days,
+                                 author_name=_get_display_name(db, companion.user_id, companion.user_name)))
+        favorited = True
+    try:
+        db.commit()
+    except Exception:  # 并发重复点：唯一约束兜底
+        db.rollback()
+        favorited = _favorited_by_me(db, companion_id, current_user)
+    return {"success": True, "favorited": favorited}
+
+
+@app.get("/api/favorites")
+def my_favorites(current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    """我收藏的路线。原帖还在就带最新状态，删了就用快照。"""
+    from models import Companion, CompanionFavorite
+    favs = db.query(CompanionFavorite).filter_by(user_id=current_user.id) \
+        .order_by(CompanionFavorite.created_at.desc(), CompanionFavorite.id.desc()).all()
+    out = []
+    for f in favs:
+        c = db.get(Companion, f.companion_id)
+        item = {"companion_id": f.companion_id, "exists": c is not None,
+                "route": json.loads(c.route_json if c else f.route_json),
+                "duration_days": c.duration_days if c else f.duration_days,
+                "user_name": _get_display_name(db, c.user_id, c.user_name) if c else f.author_name,
+                "favorited_at": f.created_at.strftime("%Y-%m-%d") if f.created_at else ""}
+        if c:
+            item.update({"travel_date": c.travel_date.strftime("%Y-%m-%d"),
+                         "like_count": c.like_count or 0, **team_info(c)})
+        out.append(item)
+    return {"success": True, "data": out}
+
+
 @app.post("/api/companions/{companion_id}/view")
 async def add_view(companion_id: int, current_user: Optional[User] = Depends(get_optional_user)):
     """浏览 +1（仅登录用户、同人去重；匿名不计数避免刷量）"""
@@ -1278,7 +1329,8 @@ async def add_view(companion_id: int, current_user: Optional[User] = Depends(get
                 db.add(CompanionView(companion_id=companion_id, user_id=current_user.id))
                 companion.view_count = (getattr(companion, "view_count", 0) or 0) + 1
                 db.commit()
-        return {"success": True, "view_count": getattr(companion, "view_count", 0) or 0}
+        is_owner = current_user is not None and str(current_user.id) == str(companion.user_id)
+        return {"success": True, "view_count": (getattr(companion, "view_count", 0) or 0) if is_owner else None}
     except HTTPException:
         db.rollback()
         raise

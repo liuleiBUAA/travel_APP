@@ -249,3 +249,17 @@ class FxRate(Base):
     currency = Column(String(3), primary_key=True)
     rate = Column(Float, nullable=False)
     fetched_at = Column(DateTime, nullable=False)
+
+
+class CompanionFavorite(Base):
+    """收藏路线：不参与组队，只是存下来以后照着走。存一份路线快照，原帖删了也还在"""
+    __tablename__ = "companion_favorites"
+    __table_args__ = (UniqueConstraint("user_id", "companion_id", name="uq_favorite_user_companion"),)
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, nullable=False, index=True)
+    companion_id = Column(Integer, nullable=False, index=True)
+    route_json = Column(Text, nullable=False, comment="收藏时的路线快照")
+    duration_days = Column(Integer, nullable=True)
+    author_name = Column(String(50), nullable=True)
+    created_at = Column(DateTime, server_default=func.now())

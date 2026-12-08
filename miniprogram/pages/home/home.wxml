@@ -46,7 +46,7 @@
             <text wx:if="{{item.is_hot}}" class="hot-tag">🔥热门</text>
           </view>
           <view class="buddy-user">{{item.user_name}}{{item.needText ? ' · ' + item.needText : ''}}</view>
-          <view class="social-mini">👁 {{item.view_count || 0}} · ❤️ {{item.like_count || 0}}</view>
+          <view class="social-mini">❤️ {{item.like_count || 0}}</view>
         </view>
         <view class="buddy-date">
           <view class="buddy-date-num">{{item.dateShort}}</view>

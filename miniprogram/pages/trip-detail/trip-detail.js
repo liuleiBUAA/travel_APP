@@ -17,6 +17,7 @@ Page({
     ownerWechat: '',
     ownerConsent: false,
     liked: false,
+    favorited: false,
     likeCount: 0,
     viewCount: 0,
     teamEditorShow: false
@@ -117,7 +118,7 @@ Page({
         this.setData({
           loading: false, detail, route, isCustom, customImagesDisplay, seeking, preferences,
           detailIsMine: !!token && detail.is_mine === true,
-          liked: !!detail.liked_by_me, likeCount: detail.like_count || 0, viewCount: detail.view_count || 0
+          liked: !!detail.liked_by_me, favorited: !!detail.favorited_by_me, likeCount: detail.like_count || 0, viewCount: detail.view_count || 0
         })
         await this.loadContact()
       } else {
@@ -266,9 +267,22 @@ Page({
     }
   },
 
+  async onToggleFavorite() {
+    if (!wx.getStorageSync('token')) { this.goLogin(); return }
+    try {
+      const r = await api.toggleFavorite(this.data.companionId)
+      if (r && r.success) {
+        this.setData({ favorited: r.favorited })
+        wx.showToast({ title: r.favorited ? '已收藏，在「我的」里找' : '已取消收藏', icon: 'none' })
+      } else wx.showToast({ title: api.errorMessage(r, '操作失败'), icon: 'none' })
+    } catch (err) {
+      wx.showToast({ title: api.errorMessage(err, '网络错误'), icon: 'none' })
+    }
+  },
+
   goLogin() {
     wx.showModal({
-      title: '需要登录', content: '登录后可点赞、按会员额度查看微信', confirmText: '去登录',
+      title: '需要登录', content: '登录后可点赞、收藏路线、按会员额度查看微信', confirmText: '去登录',
       success: res => { if (res.confirm) wx.navigateTo({ url: '/pages/login/login' }) }
     })
   },

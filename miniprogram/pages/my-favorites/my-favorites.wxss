@@ -1,0 +1,8 @@
+.fv-tip { font-size: 24rpx; color: var(--c-text-sub); background: var(--c-soft); border-radius: var(--radius-ctrl); padding: 18rpx 24rpx; margin-bottom: 20rpx; }
+.fv-empty { text-align: center; color: var(--c-text-muted); font-size: 26rpx; padding: 80rpx 0; }
+.fv-cities { font-size: 32rpx; font-weight: 600; color: var(--c-text); line-height: 1.6; }
+.fv-arrow { color: var(--c-text-muted); margin: 0 10rpx; font-weight: 400; }
+.fv-meta { font-size: 24rpx; color: var(--c-text-sub); margin-top: 12rpx; }
+.fv-gone { margin-left: 12rpx; color: var(--c-text-muted); background: #f1f4f6; padding: 2rpx 12rpx; border-radius: 12rpx; }
+.fv-foot { display: flex; justify-content: space-between; margin-top: 16rpx; font-size: 22rpx; color: var(--c-text-muted); }
+.fv-unfav { color: var(--c-primary); }
