@@ -1,0 +1,12 @@
+.cp-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 999; background: rgba(0, 0, 0, 0.45); display: flex; align-items: flex-end; }
+.cp-sheet { width: 100%; background: var(--c-card); border-radius: 32rpx 32rpx 0 0; padding: 32rpx 32rpx 40rpx; box-sizing: border-box; }
+.cp-title { font-size: 32rpx; font-weight: 600; color: var(--c-text); margin-bottom: 20rpx; }
+.cp-search { margin-bottom: 16rpx; }
+.cp-common { display: flex; flex-wrap: wrap; margin-bottom: 8rpx; }
+.cp-chip { padding: 10rpx 24rpx; margin: 0 14rpx 14rpx 0; border-radius: 999rpx; font-size: 26rpx; background: var(--c-soft); color: var(--c-text-sub); }
+.cp-chip.on { background: var(--c-primary); color: #fff; }
+.cp-list { height: 600rpx; }
+.cp-row { display: flex; justify-content: space-between; padding: 24rpx 8rpx; border-bottom: 2rpx solid var(--c-border-soft); font-size: 30rpx; }
+.cp-row.on .cp-name { color: var(--c-primary); font-weight: 600; }
+.cp-code { color: var(--c-text-muted); font-size: 26rpx; }
+.cp-empty { text-align: center; color: var(--c-text-muted); font-size: 26rpx; padding: 40rpx 0; }

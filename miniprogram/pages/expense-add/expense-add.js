@@ -7,8 +7,8 @@ Page({
     title: '',
     amount: '',
     currencies: [],
-    currencyLabels: [],
     curIndex: 0,
+    curPickerShow: false,
     payerIndex: 0,
     picked: {},          // user_id -> true，默认全员平摊
     rate: null,          // 1 支付币种 = rate 结算币种（自动）
@@ -32,8 +32,7 @@ Page({
       const curIndex = Math.max(0, currencies.findIndex(c => c.code === last))
       const payerIndex = Math.max(0, ledger.members.findIndex(m => m.user_id === ledger.my_user_id))
       this.setData({
-        ledger, currencies, picked, curIndex, payerIndex,
-        currencyLabels: currencies.map(c => `${c.name} ${c.code}`)
+        ledger, currencies, picked, curIndex, payerIndex
       })
       this.loadRate()
     } catch (e) {
@@ -84,8 +83,11 @@ Page({
   onTitle(e) { this.setData({ title: e.detail.value }) },
   onAmount(e) { this.setData({ amount: e.detail.value }); this.updatePreview() },
   onManualRate(e) { this.setData({ manualRate: e.detail.value }); this.updatePreview() },
+  openCurPicker() { this.setData({ curPickerShow: true }) },
+  closeCurPicker() { this.setData({ curPickerShow: false }) },
   onCurrency(e) {
-    this.setData({ curIndex: Number(e.detail.value) })
+    const i = this.data.currencies.findIndex(c => c.code === e.detail.code)
+    this.setData({ curIndex: Math.max(0, i), curPickerShow: false })
     this.loadRate()
   },
   onPayer(e) { this.setData({ payerIndex: Number(e.detail.value) }) },

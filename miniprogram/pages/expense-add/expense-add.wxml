@@ -1,3 +1,4 @@
+<currency-picker show="{{curPickerShow}}" currencies="{{currencies}}" current="{{currencies[curIndex].code}}" title="这笔用什么币种付的" bind:select="onCurrency" bind:close="closeCurPicker" />
 <view class="container" wx:if="{{ledger}}">
   <view class="card">
     <view class="form-label">用途</view>
@@ -5,9 +6,7 @@
 
     <view class="form-label ea-gap">金额</view>
     <view class="ea-amount-row">
-      <picker range="{{currencyLabels}}" value="{{curIndex}}" bindchange="onCurrency">
-        <view class="ea-cur">{{currencies[curIndex].code}} ▾</view>
-      </picker>
+      <view class="ea-cur" bindtap="openCurPicker">{{currencies[curIndex].code}} ▾</view>
       <input class="form-input ea-amount" type="digit" value="{{amount}}" placeholder="0.00" bindinput="onAmount" />
     </view>
     <view wx:if="{{currencies[curIndex].code !== baseCur}}" class="ea-rate">

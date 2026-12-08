@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "账本",
-  "usingComponents": {}
+  "usingComponents": {
+    "currency-picker": "/components/currency-picker/currency-picker"
+  }
 }

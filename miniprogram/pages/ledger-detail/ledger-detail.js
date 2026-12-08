@@ -11,8 +11,7 @@ Page({
     ledger: null,
     tab: 'settle',
     currencies: [],
-    currencyLabels: [],
-    curIndex: 0
+    curPickerShow: false
   },
 
   onLoad(options) {
@@ -51,15 +50,16 @@ Page({
     try {
       const res = await api.getCurrencies()
       const list = (res && res.data) || []
-      this.setData({ currencies: list, currencyLabels: list.map(c => `${c.name} ${c.code}`) })
+      this.setData({ currencies: list })
     } catch (e) {}
   },
 
   // 结算币种随时可换：选了什么就按当前汇率换算成什么，记在本机（每个账本各记各的）
+  openCurPicker() { this.setData({ curPickerShow: true }) },
+  closeCurPicker() { this.setData({ curPickerShow: false }) },
   onCurrency(e) {
-    const c = this.data.currencies[Number(e.detail.value)]
-    if (!c) return
-    wx.setStorageSync(`ledger_view_cur_${this.data.id}`, c.code)
+    wx.setStorageSync(`ledger_view_cur_${this.data.id}`, e.detail.code)
+    this.setData({ curPickerShow: false })
     this.load()
   },
 
@@ -80,8 +80,7 @@ Page({
         ledger.members = ledger.members.map(m => ({ ...m, balanceText: fmt(Math.abs(m.balance), disp) }))
         if (ledger.display_rate) ledger.display_rate = Number(ledger.display_rate.toPrecision(5))
         if (ledger.fx_failed) wx.showToast({ title: '汇率暂时获取不到，先按记账币种显示', icon: 'none' })
-        const curIndex = Math.max(0, this.data.currencies.findIndex(c => c.code === disp))
-        this.setData({ ledger, loading: false, curIndex })
+        this.setData({ ledger, loading: false })
         wx.setNavigationBarTitle({ title: ledger.name })
       } else {
         this.setData({ loading: false })

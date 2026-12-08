@@ -165,3 +165,11 @@ def test_no_currency_at_creation_and_switch_display(lg, monkeypatch):
     v = client.get(f'/api/ledgers/{lid}?currency=GBP', headers=auth(1)).json()['data']
     assert v['display_currency'] == 'EUR' and v['fx_failed'] is True
     assert client.get(f'/api/ledgers/{lid}?currency=XXX', headers=auth(1)).status_code == 400
+
+
+def test_currency_search_keywords(lg):
+    client = lg[0]
+    data = client.get('/api/fx/currencies').json()['data']
+    hit = lambda q: sorted(c['code'] for c in data if q in c['name'] or q.lower() in c['code'].lower() or q in c['keywords'])
+    assert hit('克朗') == ['CZK', 'DKK', 'ISK', 'NOK', 'SEK']
+    assert hit('美元') == ['USD'] and hit('泰国') == ['THB'] and hit('usd') == ['USD'] and hit('巴厘岛') == ['IDR']

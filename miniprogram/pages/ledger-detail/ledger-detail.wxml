@@ -1,3 +1,4 @@
+<currency-picker show="{{curPickerShow}}" currencies="{{currencies}}" current="{{ledger.display_currency}}" title="按哪个币种结算" bind:select="onCurrency" bind:close="closeCurPicker" />
 <view class="container">
   <view wx:if="{{needLogin}}" class="card ld-login">
     <view class="ld-login-text">登录后才能查看和加入账本</view>
@@ -6,9 +7,7 @@
   <view wx:elif="{{loading}}" class="loading-text">加载中...</view>
   <block wx:elif="{{ledger}}">
     <view class="ld-hero">
-      <picker range="{{currencyLabels}}" value="{{curIndex}}" bindchange="onCurrency">
-        <view class="ld-hero-label">总支出 · 按 <text class="ld-cur">{{ledger.display_currency_name}} {{ledger.display_currency}} ▾</text> 结算</view>
-      </picker>
+      <view class="ld-hero-label" bindtap="openCurPicker">总支出 · 按 <text class="ld-cur">{{ledger.display_currency_name}} {{ledger.display_currency}} ▾</text> 结算</view>
       <view class="ld-hero-total">{{ledger.totalText}}</view>
       <view class="ld-avatars">
         <view wx:for="{{ledger.members}}" wx:key="user_id" class="ld-avatar">

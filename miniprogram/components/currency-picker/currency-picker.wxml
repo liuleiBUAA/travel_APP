@@ -1,0 +1,16 @@
+<view wx:if="{{show}}" class="cp-mask" bindtap="close">
+  <view class="cp-sheet" catchtap="noop">
+    <view class="cp-title">{{title}}</view>
+    <input class="form-input cp-search" placeholder="搜索：美元 / USD / 泰国 / 克朗" value="{{q}}" bindinput="onInput" focus="{{show}}" />
+    <view wx:if="{{!q}}" class="cp-common">
+      <view wx:for="{{common}}" wx:key="code" class="cp-chip {{item.code === current ? 'on' : ''}}" bindtap="pick" data-code="{{item.code}}">{{item.name}}</view>
+    </view>
+    <scroll-view scroll-y class="cp-list">
+      <view wx:for="{{list}}" wx:key="code" class="cp-row {{item.code === current ? 'on' : ''}}" bindtap="pick" data-code="{{item.code}}">
+        <text class="cp-name">{{item.name}}</text>
+        <text class="cp-code">{{item.code}}</text>
+      </view>
+      <view wx:if="{{list.length === 0}}" class="cp-empty">没找到「{{q}}」，换个说法试试，比如国家名</view>
+    </scroll-view>
+  </view>
+</view>

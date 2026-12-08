@@ -1894,7 +1894,8 @@ def _check_text(text_value: str, user: User):
 
 @app.get("/api/fx/currencies")
 def fx_currencies():
-    return {"success": True, "data": [{"code": c, "name": n} for c, n in ls.CURRENCIES]}
+    return {"success": True, "data": [{"code": c, "name": n, "keywords": ls.CURRENCY_KEYWORDS.get(c, "")}
+                                      for c, n in ls.CURRENCIES]}
 
 
 @app.get("/api/fx/rate")
