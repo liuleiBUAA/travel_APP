@@ -141,7 +141,7 @@ Component({
         ctx.fillText(recruiting ? '一起去吗？' : '路线可参考', 32, qy + 40)
         ctx.fillStyle = '#5b6b73'
         ctx.font = '12px sans-serif'
-        ctx.fillText(qr ? '扫码进小程序查看完整路线' : '微信搜索小程序查看完整路线', 32, qy + 62)
+        ctx.fillText(qr ? '扫码看完整路线' : '微信搜小程序查看', 32, qy + 62)
 
         this._canvas = canvas
         this.setData({ drawing: false })
