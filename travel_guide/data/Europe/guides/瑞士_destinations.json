@@ -15,7 +15,7 @@
     }
   },
   "卢塞恩": {
-    "full_title": "卢塞恩",
+    "full_title": "卢塞恩 - 2天",
     "best_season": "5-10月",
     "tags": {
       "自然风光": 0.8,
@@ -24,44 +24,44 @@
     "itinerary": [
       {
         "day": "Day 1",
-        "activity": "狮子纪念碑、卡佩尔廊桥",
-        "transport": "🚶 步行",
+        "activity": "斯托斯山脊（Stoos，坐世界最陡缆索铁路上山）",
+        "transport": "🚆 火车+缆车",
         "stay": "卢塞恩"
       },
       {
         "day": "Day 2",
-        "activity": "瑞吉山、皮拉图斯山",
-        "transport": "🚗 自驾",
+        "activity": "上午施坦塞峰（Stanserhorn，敞篷双层缆车），下午瑞吉山",
+        "transport": "🚆 火车+缆车",
         "stay": "卢塞恩"
       }
     ]
   },
   "因特拉肯": {
-    "full_title": "因特拉肯",
+    "full_title": "因特拉肯 - 4天",
     "best_season": "5-10月",
     "itinerary": [
       {
         "day": "Day 1",
-        "activity": "格林德尔瓦尔德、少女峰、梦幻山坡",
-        "transport": "🚗 火车",
+        "activity": "上午菲斯特（First 悬崖步道），中午走格林德瓦步道，下午劳特布伦嫩",
+        "transport": "🚆 火车+缆车",
         "stay": "因特拉肯"
       },
       {
         "day": "Day 2",
-        "activity": "劳特布龙嫩、翁根、瀑布",
-        "transport": "🚗 火车",
+        "activity": "施皮茨，再去厄希嫩湖（Oeschinensee）",
+        "transport": "🚆 火车+缆车",
         "stay": "因特拉肯"
       },
       {
         "day": "Day 3",
-        "activity": "施皮茨、图恩湖、布里恩茨湖",
-        "transport": "🚗 自驾",
+        "activity": "上午伊瑟尔特瓦尔德、布里恩茨湖，下午隆格恩湖（Lungern）",
+        "transport": "🚆 火车",
         "stay": "因特拉肯"
       },
       {
         "day": "Day 4",
-        "activity": "穆伦、雪朗峰（Schilthorn）",
-        "transport": "🚡 缆车",
+        "activity": "机动日（防阴雨）：天气好可补少女峰或雪朗峰",
+        "transport": "🚆 火车",
         "stay": "因特拉肯"
       }
     ],
@@ -86,19 +86,19 @@
     }
   },
   "采尔马特": {
-    "full_title": "采尔马特",
+    "full_title": "采尔马特 - 2天",
     "best_season": "全年、6-8月",
     "itinerary": [
       {
         "day": "Day 1",
-        "activity": "马特洪峰、戈尔内格拉特",
-        "transport": "🚗 火车",
+        "activity": "五湖徒步（马特洪峰倒影）",
+        "transport": "🚡 缆车+徒步",
         "stay": "采尔马特"
       },
       {
         "day": "Day 2",
-        "activity": "五湖徒步、利菲尔湖",
-        "transport": "🚗 火车",
+        "activity": "坐戈尔内格拉特（Gornergrat）齿轮火车上山看马特洪峰",
+        "transport": "🚆 齿轮火车",
         "stay": "采尔马特"
       }
     ],

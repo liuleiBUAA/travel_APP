@@ -12,6 +12,20 @@ from src.core.route_validator import validate_route
 # 联网查航班时刻开关
 CHECK_LOW_FREQ_FLIGHTS = False
 # ============================================================
+# 坐飞机的额外耗时：提前到机场+安检约1h，落地取行李出机场进城约1h（机场多在郊区）
+FLIGHT_OVERHEAD = 2.0
+# 火车站在市中心、离景点近：飞机比火车快不到这么多小时，就选火车（尽量少坐飞机）
+TRAIN_BIAS = 1.5
+OVERHEAD_TXT = f"{FLIGHT_OVERHEAD:.0f}h往返机场/安检"
+
+
+def _pick_actual(train_t, flight_actual, drive_t):
+    """按「尽量少坐飞机」选交通方式，返回所选方式的实际耗时。"""
+    biased_flight = flight_actual + (TRAIN_BIAS if train_t < 99 else 0)
+    best = min(train_t, drive_t, biased_flight)
+    if best == biased_flight and flight_actual < 99:
+        return flight_actual
+    return min(train_t, drive_t)
 
 
 def check_evening_flight(from_city_en, to_city_en):
@@ -116,15 +130,12 @@ class TravelEngine:
         return None
 
     def _edge_min_time(self, edge):
-        """取最优交通时间（飞机含1h安检）"""
+        """取最优交通时间（飞机含往返机场/安检，且尽量选火车）"""
         train = edge.get("train_time_hours")
         drive = edge.get("drive_time_hours")
         flight = edge.get("flight_time_hours")
         if flight:
-            times = [flight + 1.0]
-            if train: times.append(train)
-            if drive: times.append(drive)
-            return min(times)
+            return _pick_actual(train or 99.0, flight + FLIGHT_OVERHEAD, drive or 99.0)
         if train and drive:
             pref = getattr(self, 'transport_preference', 'train')
             if pref == 'train' and train <= drive * 1.5:
@@ -146,7 +157,7 @@ class TravelEngine:
         freq = edge.get("flight_frequency_per_day") or 0
 
         if flight_t:
-            flight_t_total = flight_t + 1.0
+            flight_t_total = flight_t + FLIGHT_OVERHEAD + (TRAIN_BIAS if train_t else 0)
             if freq >= 10:
                 flight_score = flight_t_total * 0.3
             elif freq >= 5:
@@ -193,11 +204,11 @@ class TravelEngine:
         train_t = edge.get("train_time_hours")
         drive_t = edge.get("drive_time_hours")
         flight_t = edge.get("flight_time_hours")
-        flight_actual = (flight_t + 1.0) if flight_t else None
+        flight_actual = (flight_t + FLIGHT_OVERHEAD) if flight_t else None
 
         # 判断实际用了什么交通方式
         if flight_actual and abs(min_time - flight_actual) < 0.01:
-            return f"{flight_actual:.2f}h飞机（{flight_t:.2f}h飞行 + 1.0h安检）"
+            return f"{flight_actual:.2f}h飞机（{flight_t:.2f}h飞行 + {OVERHEAD_TXT}）"
         elif train_t and abs(min_time - train_t) < 0.01:
             return f"{min_time:.2f}h火车"
         elif drive_t and abs(min_time - drive_t) < 0.01:
@@ -223,7 +234,7 @@ class TravelEngine:
         train_t = float(t["train"] or 99)
         drive_t = float(t["drive"] or 99)
         flight_t = float(t["flight"] or 99)
-        flight_actual = flight_t + 1.0 if flight_t < 99 else 99.0
+        flight_actual = flight_t + FLIGHT_OVERHEAD if flight_t < 99 else 99.0
 
         # 判断实际用了哪种
         route_label = f"{from_city}→{to_city} " if from_city else ""
@@ -235,7 +246,7 @@ class TravelEngine:
         elif abs(real_min_t - drive_t) < 0.01 or (drive_t < 99 and real_min_t <= drive_t * 1.01):
             return f"🚗 {route_label}自驾约 {t['drive']}h" if t['drive'] else f"🚗 {route_label}自驾 -h"
         elif flight_t < 99:
-            return f"✈️ {route_label}飞机约 {flight_actual:.2f}h（{flight_t:.2f}h飞行 + 1.0h安检）"
+            return f"✈️ {route_label}飞机约 {flight_actual:.2f}h（{flight_t:.2f}h飞行 + {OVERHEAD_TXT}）"
         else:
             return f"🚆 {route_label}-h"
 
@@ -249,7 +260,7 @@ class TravelEngine:
         train_t = float(t["train"] or 99)
         drive_t = float(t["drive"] or 99)
         flight_t = float(t["flight"] or 99)
-        flight_actual = flight_t + 1.0 if flight_t < 99 else 99.0
+        flight_actual = flight_t + FLIGHT_OVERHEAD if flight_t < 99 else 99.0
 
         route_label = f"{from_city}→{to_city} "
         if abs(real_min_t - train_t) < 0.01 or (train_t < 99 and real_min_t <= train_t * 1.01):
@@ -257,7 +268,7 @@ class TravelEngine:
         elif abs(real_min_t - drive_t) < 0.01 or (drive_t < 99 and real_min_t <= drive_t * 1.01):
             return f"🚗 {route_label}自驾 {t['drive']}h" if t['drive'] else f"🚗 {route_label}自驾 -h"
         elif flight_t < 99:
-            return f"✈️ {route_label}飞机 {flight_actual:.2f}h（{flight_t:.2f}h飞行 + 1.0h安检）"
+            return f"✈️ {route_label}飞机 {flight_actual:.2f}h（{flight_t:.2f}h飞行 + {OVERHEAD_TXT}）"
         else:
             return f"🚆 {route_label}-h"
 
@@ -508,7 +519,7 @@ class TravelEngine:
         train_t = float(t["train"] or 99)
         drive_t = float(t["drive"] or 99)
         flight_t = float(t["flight"] or 99)
-        flight_actual = flight_t + 1.0 if flight_t < 99 else 99.0
+        flight_actual = flight_t + FLIGHT_OVERHEAD if flight_t < 99 else 99.0
 
         train_score, flight_score, drive_score = train_t, flight_actual, drive_t
         if flight_score >= 99.0 and train_score < 99.0 and drive_score < 99.0:
@@ -518,7 +529,7 @@ class TravelEngine:
             elif pref == 'drive':
                 train_score *= 1.5
 
-        return min(train_score, drive_score, flight_score)
+        return _pick_actual(train_score, flight_score, drive_score)
 
     def detect_backtrack(self, route):
         if len(route) < 3:
@@ -570,7 +581,7 @@ class TravelEngine:
         train_t = float(t["train"] or 99)
         drive_t = float(t["drive"] or 99)
         flight_t = float(t["flight"] or 99)
-        flight_actual = flight_t + 1.0 if flight_t < 99 else 99.0
+        flight_actual = flight_t + FLIGHT_OVERHEAD if flight_t < 99 else 99.0
 
         train_score, flight_score, drive_score = train_t, flight_actual, drive_t
         if flight_score >= 99.0 and train_score < 99.0 and drive_score < 99.0:
@@ -580,7 +591,7 @@ class TravelEngine:
             elif pref == 'drive':
                 train_score *= 1.5
 
-        return min(train_score, flight_score, drive_score)
+        return _pick_actual(train_score, flight_score, drive_score)
 
     # ==================== plan() 主方法 ====================
 
