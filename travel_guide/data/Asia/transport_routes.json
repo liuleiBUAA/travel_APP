@@ -103,5 +103,151 @@
   "函馆->京都": {
     "drive_time_hours": 7.23,
     "train_time_hours": 7.23
+  },
+  "曼谷->清迈": {
+    "flight_time_hours": 1.2,
+    "is_nonstop": true,
+    "note": "也有卧铺夜火车约12小时"
+  },
+  "曼谷->普吉岛": {
+    "flight_time_hours": 1.4,
+    "is_nonstop": true
+  },
+  "曼谷->甲米": {
+    "flight_time_hours": 1.3,
+    "is_nonstop": true
+  },
+  "曼谷->苏梅岛": {
+    "flight_time_hours": 1.1,
+    "is_nonstop": true,
+    "note": "曼谷航空为主"
+  },
+  "清迈->普吉岛": {
+    "flight_time_hours": 2.0,
+    "is_nonstop": true
+  },
+  "普吉岛->苏梅岛": {
+    "flight_time_hours": 1.0,
+    "is_nonstop": true,
+    "note": "曼谷航空直飞"
+  },
+  "普吉岛->甲米": {
+    "drive_time_hours": 2.0,
+    "note": "包车约2-2.5小时；也可坐船约2小时"
+  },
+  "甲米->苏梅岛": {
+    "drive_time_hours": 5.0,
+    "note": "大巴+轮渡联票约5小时"
+  },
+  "新加坡->吉隆坡": {
+    "flight_time_hours": 1.0,
+    "is_nonstop": true,
+    "drive_time_hours": 5.5,
+    "note": "大巴约5-6小时"
+  },
+  "新加坡->马六甲": {
+    "drive_time_hours": 3.8,
+    "note": "大巴约3.5-4小时"
+  },
+  "吉隆坡->马六甲": {
+    "drive_time_hours": 2.0,
+    "note": "包车或大巴"
+  },
+  "吉隆坡->槟城": {
+    "flight_time_hours": 1.0,
+    "is_nonstop": true,
+    "train_time_hours": 4.0,
+    "note": "ETS电动火车约4小时"
+  },
+  "槟城->兰卡威": {
+    "flight_time_hours": 0.7,
+    "is_nonstop": true,
+    "note": "渡轮约3小时"
+  },
+  "吉隆坡->兰卡威": {
+    "flight_time_hours": 1.0,
+    "is_nonstop": true
+  },
+  "吉隆坡->亚庇": {
+    "flight_time_hours": 2.5,
+    "is_nonstop": true
+  },
+  "新加坡->亚庇": {
+    "flight_time_hours": 2.3,
+    "is_nonstop": true
+  },
+  "亚庇->仙本那": {
+    "flight_time_hours": 1.0,
+    "is_nonstop": true,
+    "note": "飞斗湖，再坐车约1.5小时到仙本那"
+  },
+  "吉隆坡->仙本那": {
+    "flight_time_hours": 2.8,
+    "is_nonstop": true,
+    "note": "飞斗湖，再坐车约1.5小时到仙本那"
+  },
+  "新加坡->巴厘岛": {
+    "flight_time_hours": 2.6,
+    "is_nonstop": true
+  },
+  "吉隆坡->巴厘岛": {
+    "flight_time_hours": 3.0,
+    "is_nonstop": true
+  },
+  "曼谷->巴厘岛": {
+    "flight_time_hours": 4.3,
+    "is_nonstop": true
+  },
+  "巴厘岛->科莫多": {
+    "flight_time_hours": 1.2,
+    "is_nonstop": true,
+    "note": "飞拉布安巴焦"
+  },
+  "新加坡->曼谷": {
+    "flight_time_hours": 2.4,
+    "is_nonstop": true
+  },
+  "新加坡->普吉岛": {
+    "flight_time_hours": 1.5,
+    "is_nonstop": true
+  },
+  "新加坡->兰卡威": {
+    "flight_time_hours": 1.3,
+    "is_nonstop": true
+  },
+  "吉隆坡->曼谷": {
+    "flight_time_hours": 2.1,
+    "is_nonstop": true
+  },
+  "吉隆坡->普吉岛": {
+    "flight_time_hours": 1.3,
+    "is_nonstop": true
+  },
+  "吉隆坡->甲米": {
+    "flight_time_hours": 1.3,
+    "is_nonstop": true
+  },
+  "宿务+薄荷岛->长滩岛": {
+    "flight_time_hours": 1.0,
+    "is_nonstop": true,
+    "note": "宿务飞卡蒂克兰，再坐船15分钟"
+  },
+  "宿务+薄荷岛->巴拉望": {
+    "flight_time_hours": 1.4,
+    "is_nonstop": true,
+    "note": "宿务飞公主港/布桑加，航班较少"
+  },
+  "长滩岛->巴拉望": {
+    "flight_time_hours": 3.5,
+    "is_nonstop": true,
+    "note": "经马尼拉中转"
+  },
+  "新加坡->马尔代夫": {
+    "flight_time_hours": 4.5,
+    "is_nonstop": true
+  },
+  "吉隆坡->马尔代夫": {
+    "flight_time_hours": 4.3,
+    "is_nonstop": true
   }
 }

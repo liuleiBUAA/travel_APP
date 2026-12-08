@@ -1,0 +1,112 @@
+{
+  "长滩岛": {
+    "full_title": "长滩岛 - 4天",
+    "best_season": "11-5月（下半年有台风）",
+    "tags": {
+      "海岛海滨": 0.95,
+      "水上活动": 0.8
+    },
+    "itinerary": [
+      {
+        "day": "Day 1",
+        "activity": "白沙滩D-Mall，傍晚帆船看日落",
+        "transport": "🚶 步行",
+        "stay": "长滩岛"
+      },
+      {
+        "day": "Day 2",
+        "activity": "跳岛游：鳄鱼岛浮潜、水晶岛、普卡海滩",
+        "transport": "⛴ 螃蟹船",
+        "stay": "长滩岛"
+      },
+      {
+        "day": "Day 3",
+        "activity": "星期五海滩、卢霍山观景台，体验潜水/风筝冲浪",
+        "transport": "🛺 电动三轮",
+        "stay": "长滩岛"
+      },
+      {
+        "day": "Day 4",
+        "activity": "白沙滩休闲，按摩SPA",
+        "transport": "🚶 步行",
+        "stay": "长滩岛"
+      }
+    ]
+  },
+  "宿务+薄荷岛": {
+    "full_title": "宿务+薄荷岛 - 4天",
+    "best_season": "12-5月",
+    "tags": {
+      "海岛海滨": 0.85,
+      "自然风光": 0.8,
+      "水上活动": 0.8
+    },
+    "itinerary": [
+      {
+        "day": "Day 1",
+        "activity": "宿务：凌晨出发奥斯洛布看鲸鲨，下午川胡温瀑布",
+        "transport": "🚗 包车（单程约3h）",
+        "stay": "宿务"
+      },
+      {
+        "day": "Day 2",
+        "activity": "宿务→薄荷岛，邦劳岛阿罗纳海滩",
+        "transport": "⛴ 快船2小时",
+        "stay": "薄荷岛"
+      },
+      {
+        "day": "Day 3",
+        "activity": "薄荷岛陆地游：巧克力山、眼镜猴保护区、罗博河竹筏",
+        "transport": "🚗 包车",
+        "stay": "薄荷岛"
+      },
+      {
+        "day": "Day 4",
+        "activity": "巴里卡萨岛浮潜看海龟、处女岛沙洲",
+        "transport": "⛴ 螃蟹船",
+        "stay": "薄荷岛"
+      }
+    ]
+  },
+  "巴拉望": {
+    "full_title": "巴拉望（爱妮岛+科隆） - 5天",
+    "best_season": "11-5月",
+    "tags": {
+      "海岛海滨": 0.95,
+      "自然风光": 0.9,
+      "水上活动": 0.8
+    },
+    "itinerary": [
+      {
+        "day": "Day 1",
+        "activity": "抵达爱妮岛，纳克潘海滩",
+        "transport": "🛺 三轮车",
+        "stay": "爱妮岛"
+      },
+      {
+        "day": "Day 2",
+        "activity": "跳岛A线：大泻湖、小泻湖、秘密泻湖",
+        "transport": "⛴ 螃蟹船",
+        "stay": "爱妮岛"
+      },
+      {
+        "day": "Day 3",
+        "activity": "跳岛C线：隐秘海滩、玛丽兰圣殿",
+        "transport": "⛴ 螃蟹船",
+        "stay": "爱妮岛"
+      },
+      {
+        "day": "Day 4",
+        "activity": "爱妮岛→科隆，晚上马基尼特温泉",
+        "transport": "⛴ 船4-5小时",
+        "stay": "科隆"
+      },
+      {
+        "day": "Day 5",
+        "activity": "凯扬根湖、梭鱼湖、双礁湖，沉船浮潜",
+        "transport": "⛴ 螃蟹船",
+        "stay": "科隆"
+      }
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "吉隆坡": {
+    "full_title": "吉隆坡 - 2天",
+    "best_season": "5-7月、12-2月（避开雨季高峰）",
+    "tags": {
+      "现代都市": 0.8,
+      "人文历史": 0.6
+    },
+    "itinerary": [
+      {
+        "day": "Day 1",
+        "activity": "双子塔、独立广场、苏丹阿都沙末大厦，晚上亚罗街夜市",
+        "transport": "🚇 轻轨",
+        "stay": "吉隆坡"
+      },
+      {
+        "day": "Day 2",
+        "activity": "黑风洞、粉红清真寺（布城）半日游",
+        "transport": "🚗 包车",
+        "stay": "吉隆坡"
+      }
+    ]
+  },
+  "马六甲": {
+    "full_title": "马六甲 - 1天",
+    "best_season": "全年",
+    "tags": {
+      "人文历史": 0.9,
+      "小镇村落": 0.6
+    },
+    "itinerary": [
+      {
+        "day": "Day 1",
+        "activity": "荷兰红屋、圣保罗山、马六甲河游船，晚上鸡场街夜市（周五至周日）",
+        "transport": "🚶 步行",
+        "stay": "马六甲"
+      }
+    ]
+  },
+  "槟城": {
+    "full_title": "槟城 - 2天",
+    "best_season": "12-3月",
+    "tags": {
+      "人文历史": 0.8,
+      "小镇村落": 0.6
+    },
+    "itinerary": [
+      {
+        "day": "Day 1",
+        "activity": "乔治市世界遗产区：壁画街、姓氏桥、张弼士故居，汕头街美食",
+        "transport": "🚶 步行",
+        "stay": "槟城"
+      },
+      {
+        "day": "Day 2",
+        "activity": "升旗山缆车、极乐寺，晚上新关仔角小贩中心",
+        "transport": "🚗 Grab打车",
+        "stay": "槟城"
+      }
+    ]
+  },
+  "兰卡威": {
+    "full_title": "兰卡威 - 3天",
+    "best_season": "11-4月",
+    "tags": {
+      "海岛海滨": 0.9,
+      "自然风光": 0.7
+    },
+    "itinerary": [
+      {
+        "day": "Day 1",
+        "activity": "珍南海滩，海滩酒店休闲看日落",
+        "transport": "🚗 打车",
+        "stay": "兰卡威"
+      },
+      {
+        "day": "Day 2",
+        "activity": "天空之桥缆车、七仙井瀑布",
+        "transport": "🚗 租车",
+        "stay": "兰卡威"
+      },
+      {
+        "day": "Day 3",
+        "activity": "红树林生态游（喂老鹰、蝙蝠洞）或跳岛游（孕妇岛）",
+        "transport": "⛴ 快艇",
+        "stay": "兰卡威"
+      }
+    ]
+  },
+  "亚庇": {
+    "full_title": "亚庇（沙巴） - 3天",
+    "best_season": "3-9月",
+    "tags": {
+      "海岛海滨": 0.8,
+      "自然风光": 0.8
+    },
+    "itinerary": [
+      {
+        "day": "Day 1",
+        "activity": "加雅街、丹绒亚路海滩看世界级日落",
+        "transport": "🚗 Grab打车",
+        "stay": "亚庇"
+      },
+      {
+        "day": "Day 2",
+        "activity": "东姑阿都拉曼公园跳岛：沙比岛、马努干岛浮潜",
+        "transport": "⛴ 快艇",
+        "stay": "亚庇"
+      },
+      {
+        "day": "Day 3",
+        "activity": "长鼻猴+萤火虫河流生态游（下午出发）",
+        "transport": "🚗 包车",
+        "stay": "亚庇"
+      }
+    ]
+  },
+  "仙本那": {
+    "full_title": "仙本那 - 3天",
+    "best_season": "3-10月",
+    "tags": {
+      "海岛海滨": 0.95,
+      "水上活动": 0.95
+    },
+    "itinerary": [
+      {
+        "day": "Day 1",
+        "activity": "抵达仙本那，入住水上屋，镇上海鲜市场",
+        "transport": "🚗 斗湖机场接驳车",
+        "stay": "仙本那"
+      },
+      {
+        "day": "Day 2",
+        "activity": "跳岛：马布岛、卡帕莱、马达京浮潜/潜水",
+        "transport": "⛴ 快艇",
+        "stay": "仙本那"
+      },
+      {
+        "day": "Day 3",
+        "activity": "汀巴汀巴岛、珍珠岛、军舰岛（诗巴丹潜水需提前抽许可）",
+        "transport": "⛴ 快艇",
+        "stay": "仙本那"
+      }
+    ]
+  }
+}

@@ -23,6 +23,9 @@ from src.core.recommend_smart import (
 )
 
 
+SEA_COUNTRIES = {"泰国", "新加坡", "马来西亚", "印尼", "菲律宾", "马尔代夫"}
+
+
 class RouteService:
     """路线生成服务 - 已优化：启动时加载数据到内存，缓存路线结果"""
 
@@ -143,6 +146,11 @@ class RouteService:
         # 如果没指定区域，默认欧洲
         if not region:
             region = "Europe"
+        # 引擎里东南亚和日本同属 Asia，用国家把两个区域分开
+        if region == "Southeast_Asia":
+            region, countries = "Asia", countries or sorted(SEA_COUNTRIES)
+        elif region == "Asia" and not countries:
+            countries = ["日本"]
 
         # 调用完整推荐算法
         result = full_recommend(
@@ -586,6 +594,19 @@ class RouteService:
                     "日本": "日本_destinations.json",
                 }
             },
+            # 东南亚：小程序里单独一个区域，数据文件和交通都放在 data/Asia（引擎只认 Asia）
+            "Southeast_Asia": {
+                "name": "东南亚",
+                "dir": "Asia",
+                "countries": {
+                    "泰国": "泰国_destinations.json",
+                    "新加坡": "新加坡_destinations.json",
+                    "马来西亚": "马来西亚_destinations.json",
+                    "印尼": "印尼_destinations.json",
+                    "菲律宾": "菲律宾_destinations.json",
+                    "马尔代夫": "马尔代夫_destinations.json",
+                }
+            },
             "Oceania": {
                 "name": "大洋洲",
                 "countries": {
@@ -644,6 +665,7 @@ class RouteService:
         region_map = {
             "欧洲": "Europe",
             "亚洲": "Asia",
+            "东南亚": "Southeast_Asia",
             "北美": "North_America",
             "大洋洲": "Oceania",
             "国内": "China"
@@ -662,6 +684,7 @@ class RouteService:
         region_map = {
             "欧洲": "Europe",
             "亚洲": "Asia",
+            "东南亚": "Southeast_Asia",
             "北美": "North_America",
             "大洋洲": "Oceania",
             "国内": "China"
@@ -679,7 +702,8 @@ class RouteService:
 
         # 读取对应的destinations.json文件
         file_name = countries[country]
-        file_path = Path(self.engine.base_dir) / "data" / region_key / "guides" / file_name
+        data_dir = structure[region_key].get("dir", region_key)
+        file_path = Path(self.engine.base_dir) / "data" / data_dir / "guides" / file_name
 
         if not file_path.exists():
             return []
@@ -757,9 +781,16 @@ class RouteService:
                 {"name": "大阪", "country": "日本"},
                 {"name": "北海道", "country": "日本"},
                 {"name": "冲绳", "country": "日本"},
+            ],
+            "东南亚": [
                 {"name": "曼谷", "country": "泰国"},
+                {"name": "普吉岛", "country": "泰国"},
+                {"name": "清迈", "country": "泰国"},
                 {"name": "新加坡", "country": "新加坡"},
-                {"name": "首尔", "country": "韩国"},
+                {"name": "巴厘岛", "country": "印尼"},
+                {"name": "吉隆坡", "country": "马来西亚"},
+                {"name": "长滩岛", "country": "菲律宾"},
+                {"name": "马尔代夫", "country": "马尔代夫"},
             ],
             "北美": [
                 {"name": "纽约", "country": "美国"},
@@ -823,7 +854,7 @@ class RouteService:
                     "type": "city",
                     "name": dest_name,
                     "country": "/".join(info.get("countries") or []),
-                    "region": region_cn.get(info.get("region", ""), ""),
+                    "region": "东南亚" if set(info.get("countries") or []) & SEA_COUNTRIES else region_cn.get(info.get("region", ""), ""),
                     "days": info.get("days", 0),
                 })
             if len(suggestions) >= 20:
