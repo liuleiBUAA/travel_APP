@@ -66,6 +66,10 @@
       <text class="quick-emoji">👤</text>
       <text class="quick-text">我的行程</text>
     </view>
+    <view class="quick-item" bindtap="goLedger">
+      <text class="quick-emoji">🧾</text>
+      <text class="quick-text">AA 记账</text>
+    </view>
   </view>
 
   <!-- 悬浮语音助手入口 -->

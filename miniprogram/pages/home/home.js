@@ -74,6 +74,10 @@ Page({
   },
 
   // 我的（tab 页，switchTab）
+  goLedger() {
+    wx.navigateTo({ url: '/pages/ledger-list/ledger-list' })
+  },
+
   goProfile() {
     wx.switchTab({ url: '/pages/profile/profile' })
   }

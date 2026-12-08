@@ -15,6 +15,11 @@
     </view>
 
     <view class="card menu-card">
+      <view class="menu-item" bindtap="goLedgers">
+        <text class="menu-icon">🧾</text>
+        <text class="menu-text">AA 记账本</text>
+        <text class="menu-arrow">›</text>
+      </view>
       <view class="menu-item" bindtap="goService">
         <text class="menu-icon">📄</text>
         <text class="menu-text">用户服务协议</text>
