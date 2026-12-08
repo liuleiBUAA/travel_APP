@@ -10,8 +10,8 @@ Component({
 
   data: {
     inputMode: 'smart',  // 'smart'=帮我生成路线 | 'custom'=自己写路线
-    regions: ['国内', '欧洲', '亚洲', '东南亚', '北美', '大洋洲'],
-    regionIcons: { '国内': '🇨🇳', '欧洲': '🇪🇺', '亚洲': '🌏', '东南亚': '🌴', '北美': '🇺🇸', '大洋洲': '🦘' },
+    regions: ['国内', '欧洲', '东南亚', '北美', '大洋洲'],
+    regionIcons: { '国内': '🇨🇳', '欧洲': '🇪🇺', '东南亚': '🌴', '北美': '🇺🇸', '大洋洲': '🦘' },
     currentRegion: '欧洲',
     // 国内数据只有地点名、无攻略/无城际交通 → 不走路线引擎，勾选顺序即路线顺序
     isCN: false,
@@ -31,7 +31,21 @@ Component({
     previewRoute: null,
     previewKey: '',
     previewLoading: false,
-    keepOrder: false,         // 按我排的城市顺序走（不让系统自动排顺序）
+    keepOrder: false,         // 保持城市输入顺序（不让系统自动排顺序）
+    // 路线选项：与「做攻略」页一致
+    showRouteOptions: false,
+    forceGateway: true,
+    maxHoursOptions: [
+      { value: 3, label: '3小时' }, { value: 4, label: '4小时（推荐）' },
+      { value: 5, label: '5小时' }, { value: 6, label: '6小时' }
+    ],
+    maxHoursIndex: 1,
+    routeTransportOptions: [
+      { value: 'auto', label: '自动' }, { value: 'train', label: '优先火车' }, { value: 'flight', label: '优先飞机' }
+    ],
+    routeTransportIndex: 0,
+    displayModeOptions: [{ value: 'compact', label: '精简' }, { value: 'detailed', label: '详细' }],
+    displayModeIndex: 0,
     // 表单
     userName: '',
     contactWechat: '',
@@ -65,8 +79,8 @@ Component({
 
   observers: {
     // 城市或顺序一变，旧的攻略预览就作废
-    'selectedCities, keepOrder': function (cities, keep) {
-      if (this.data.previewRoute && this.data.previewKey !== this.routeKey(cities, keep)) {
+    'selectedCities, keepOrder, forceGateway, maxHoursIndex, routeTransportIndex, displayModeIndex': function () {
+      if (this.data.previewRoute && this.data.previewKey !== this.routeKey()) {
         this.setData({ previewRoute: null })
       }
     }
@@ -145,18 +159,35 @@ Component({
     },
 
     // ---- 攻略预览 ----
-    routeKey(cities, keep) {
-      return (keep ? 'keep:' : 'auto:') + (cities || []).join('|')
+    routeParams() {
+      const d = this.data
+      return {
+        mode: 'destination',
+        cities: d.selectedCities,
+        force_order: d.keepOrder,
+        force_gateway_departure: d.forceGateway,
+        same_day_max_hours: d.maxHoursOptions[d.maxHoursIndex].value,
+        transport_preference: d.routeTransportOptions[d.routeTransportIndex].value,
+        options_display_mode: d.displayModeOptions[d.displayModeIndex].value
+      }
     },
 
+    // 城市 + 路线选项的指纹：变了预览就作废，发布时也据此判断能不能直接用预览
+    routeKey() {
+      return JSON.stringify(this.routeParams())
+    },
+
+    toggleRouteOptions() { this.setData({ showRouteOptions: !this.data.showRouteOptions }) },
+    onRouteSwitch(e) { this.setData({ [e.currentTarget.dataset.field]: e.detail.value }) },
+    onRoutePicker(e) { this.setData({ [e.currentTarget.dataset.field]: Number(e.detail.value) }) },
+
     async generatePreview() {
-      const { selectedCities, keepOrder } = this.data
-      if (selectedCities.length < 1) return wx.showToast({ title: '先选城市', icon: 'none' })
+      if (this.data.selectedCities.length < 1) return wx.showToast({ title: '先选城市', icon: 'none' })
       this.setData({ previewLoading: true })
       try {
-        const res = await api.generateRoute({ mode: 'destination', cities: selectedCities, force_order: keepOrder })
+        const res = await api.generateRoute(this.routeParams())
         if (res && res.success && res.route) {
-          this.setData({ previewRoute: res.route, previewKey: this.routeKey(selectedCities, keepOrder) })
+          this.setData({ previewRoute: res.route, previewKey: this.routeKey() })
         } else {
           wx.showToast({ title: api.errorMessage(res, '生成失败'), icon: 'none' })
         }
@@ -177,7 +208,6 @@ Component({
       app.globalData.selectedCities = list
     },
 
-    toggleKeepOrder() { this.setData({ keepOrder: !this.data.keepOrder }) },
 
     // ---- 输入模式切换 ----
     switchInputMode(e) {
@@ -602,14 +632,10 @@ Component({
             route = this.buildCitiesOnlyRoute(d.selectedCities)
           } else {
             // 预览过且城市没变：直接用预览的那份，保证发出去的就是你看到的
-            if (d.previewRoute && d.previewKey === this.routeKey(d.selectedCities, d.keepOrder)) {
+            if (d.previewRoute && d.previewKey === this.routeKey()) {
               route = d.previewRoute
             } else {
-              const routeRes = await api.generateRoute({
-                mode: 'destination',
-                cities: d.selectedCities,
-                force_order: d.keepOrder
-              })
+              const routeRes = await api.generateRoute(this.routeParams())
               route = routeRes.route
             }
           }

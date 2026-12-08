@@ -249,5 +249,47 @@
   "吉隆坡->马尔代夫": {
     "flight_time_hours": 4.3,
     "is_nonstop": true
+  },
+  "首尔->釜山": {
+    "flight_time_hours": 1.0,
+    "is_nonstop": true,
+    "train_time_hours": 2.7,
+    "note": "KTX高铁约2小时40分"
+  },
+  "首尔->济州岛": {
+    "flight_time_hours": 1.2,
+    "is_nonstop": true
+  },
+  "釜山->济州岛": {
+    "flight_time_hours": 1.0,
+    "is_nonstop": true
+  },
+  "首尔->东京": {
+    "flight_time_hours": 2.4,
+    "is_nonstop": true
+  },
+  "首尔->大阪": {
+    "flight_time_hours": 1.8,
+    "is_nonstop": true
+  },
+  "釜山->大阪": {
+    "flight_time_hours": 1.4,
+    "is_nonstop": true
+  },
+  "釜山->东京": {
+    "flight_time_hours": 2.2,
+    "is_nonstop": true
+  },
+  "首尔->冲绳": {
+    "flight_time_hours": 2.3,
+    "is_nonstop": true
+  },
+  "首尔->曼谷": {
+    "flight_time_hours": 5.8,
+    "is_nonstop": true
+  },
+  "首尔->新加坡": {
+    "flight_time_hours": 6.5,
+    "is_nonstop": true
   }
 }

@@ -23,7 +23,8 @@ from src.core.recommend_smart import (
 )
 
 
-SEA_COUNTRIES = {"泰国", "新加坡", "马来西亚", "印尼", "菲律宾", "马尔代夫"}
+# 小程序「东南亚」区域下的国家（用户要求日本、韩国也并进来，不再单列「亚洲」）
+SEA_COUNTRIES = {"日本", "韩国", "泰国", "新加坡", "马来西亚", "印尼", "菲律宾", "马尔代夫"}
 
 
 class RouteService:
@@ -147,11 +148,9 @@ class RouteService:
         # 如果没指定区域，默认欧洲
         if not region:
             region = "Europe"
-        # 引擎里东南亚和日本同属 Asia，用国家把两个区域分开
-        if region == "Southeast_Asia":
+        # 「东南亚」在引擎里就是 Asia（含日韩），按国家过滤
+        if region in ("Southeast_Asia", "Asia"):
             region, countries = "Asia", countries or sorted(SEA_COUNTRIES)
-        elif region == "Asia" and not countries:
-            countries = ["日本"]
 
         # 调用完整推荐算法
         result = full_recommend(
@@ -589,17 +588,13 @@ class RouteService:
                     "阿拉斯加加勒比海夏威夷": "阿拉斯加加勒比海夏威夷_destinations.json",
                 }
             },
-            "Asia": {
-                "name": "亚洲",
-                "countries": {
-                    "日本": "日本_destinations.json",
-                }
-            },
-            # 东南亚：小程序里单独一个区域，数据文件和交通都放在 data/Asia（引擎只认 Asia）
+            # 东南亚（含日韩）：小程序里单独一个区域，数据文件和交通都放在 data/Asia（引擎只认 Asia）
             "Southeast_Asia": {
                 "name": "东南亚",
                 "dir": "Asia",
                 "countries": {
+                    "日本": "日本_destinations.json",
+                    "韩国": "韩国_destinations.json",
                     "泰国": "泰国_destinations.json",
                     "新加坡": "新加坡_destinations.json",
                     "马来西亚": "马来西亚_destinations.json",
@@ -665,7 +660,7 @@ class RouteService:
         structure = self.get_destination_structure()
         region_map = {
             "欧洲": "Europe",
-            "亚洲": "Asia",
+            "亚洲": "Southeast_Asia",
             "东南亚": "Southeast_Asia",
             "北美": "North_America",
             "大洋洲": "Oceania",
@@ -684,7 +679,7 @@ class RouteService:
         """
         region_map = {
             "欧洲": "Europe",
-            "亚洲": "Asia",
+            "亚洲": "Southeast_Asia",
             "东南亚": "Southeast_Asia",
             "北美": "North_America",
             "大洋洲": "Oceania",
@@ -776,14 +771,12 @@ class RouteService:
                 {"name": "维也纳", "country": "奥地利"},
                 {"name": "苏黎世", "country": "瑞士"},
             ],
-            "亚洲": [
+            "东南亚": [
                 {"name": "东京", "country": "日本"},
                 {"name": "京都", "country": "日本"},
                 {"name": "大阪", "country": "日本"},
-                {"name": "北海道", "country": "日本"},
-                {"name": "冲绳", "country": "日本"},
-            ],
-            "东南亚": [
+                {"name": "首尔", "country": "韩国"},
+                {"name": "济州岛", "country": "韩国"},
                 {"name": "曼谷", "country": "泰国"},
                 {"name": "普吉岛", "country": "泰国"},
                 {"name": "清迈", "country": "泰国"},
@@ -835,7 +828,7 @@ class RouteService:
         if not query:
             return []
         q = query.lower()
-        region_cn = {"Europe": "欧洲", "Asia": "亚洲", "North_America": "北美", "Oceania": "大洋洲", "China": "国内"}
+        region_cn = {"Europe": "欧洲", "Asia": "东南亚", "North_America": "北美", "Oceania": "大洋洲", "China": "国内"}
 
         suggestions = []
         # 国家匹配

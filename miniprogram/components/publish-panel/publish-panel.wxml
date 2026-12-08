@@ -173,11 +173,33 @@
   <!-- 攻略预览：选完城市先生成攻略，满意再发布 -->
   <view wx:if="{{inputMode === 'smart' && !isCN && selectedCities.length > 0}}" class="card">
     <view class="card-title">📋 攻略预览</view>
-    <view class="pv-order" bindtap="toggleKeepOrder">
-      <text>{{keepOrder ? '☑' : '☐'}} 按我排的顺序走</text>
-      <text class="pv-order-hint">{{keepOrder ? '点城市前的 ‹ 可往前挪' : '不勾就由系统按顺路排'}}</text>
+    <view class="more-toggle" bindtap="toggleRouteOptions">
+      <text>路线选项（可选）</text>
+      <text class="more-arrow">{{showRouteOptions ? '收起 ▲' : '展开 ▼'}}</text>
     </view>
-    <button class="btn-primary pv-btn" loading="{{previewLoading}}" disabled="{{previewLoading}}" bindtap="generatePreview">{{previewRoute ? '重新生成攻略' : '生成攻略看看'}}</button>
+    <view wx:if="{{showRouteOptions}}" class="pv-options">
+      <label class="option-row"><switch checked="{{forceGateway}}" bindchange="onRouteSwitch" data-field="forceGateway" /><text>大城市出发/离开（推荐）</text></label>
+      <label class="option-row"><switch checked="{{keepOrder}}" bindchange="onRouteSwitch" data-field="keepOrder" /><text>保持城市输入顺序（点城市前的 ‹ 可往前挪）</text></label>
+      <view class="form-label">单日最大行程时间</view>
+      <picker range="{{maxHoursOptions}}" range-key="label" value="{{maxHoursIndex}}" bindchange="onRoutePicker" data-field="maxHoursIndex">
+        <view class="form-input">{{maxHoursOptions[maxHoursIndex].label}}</view>
+      </picker>
+      <view style="display:flex; gap:16rpx; margin-top:16rpx;">
+        <view style="flex:1;">
+          <view class="form-label">交通偏好</view>
+          <picker range="{{routeTransportOptions}}" range-key="label" value="{{routeTransportIndex}}" bindchange="onRoutePicker" data-field="routeTransportIndex">
+            <view class="form-input">{{routeTransportOptions[routeTransportIndex].label}}</view>
+          </picker>
+        </view>
+        <view style="flex:1;">
+          <view class="form-label">显示模式</view>
+          <picker range="{{displayModeOptions}}" range-key="label" value="{{displayModeIndex}}" bindchange="onRoutePicker" data-field="displayModeIndex">
+            <view class="form-input">{{displayModeOptions[displayModeIndex].label}}</view>
+          </picker>
+        </view>
+      </view>
+    </view>
+    <button class="btn-primary pv-btn" loading="{{previewLoading}}" disabled="{{previewLoading}}" bindtap="generatePreview">生成攻略看看</button>
     <block wx:if="{{previewRoute}}">
       <view class="pv-sum">共 {{previewRoute.total_days || previewRoute.itinerary.length}} 天 · {{previewRoute.cities.length}} 个城市 · 下面满意就填信息发布</view>
       <view wx:for="{{previewRoute.itinerary}}" wx:key="index" class="pv-day">

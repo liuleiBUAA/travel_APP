@@ -389,9 +389,10 @@
 
 /* 攻略预览 */
 .tag-move { margin-right: 8rpx; font-weight: 700; padding: 0 6rpx; }
-.pv-order { display: flex; justify-content: space-between; align-items: center; font-size: 26rpx; color: var(--c-text); margin-bottom: 16rpx; }
-.pv-order-hint { font-size: 22rpx; color: var(--c-text-muted); }
-.pv-btn { margin-bottom: 16rpx; }
+.pv-options { margin: 8rpx 0 20rpx; }
+.pv-options .option-row { display: flex; align-items: center; font-size: 26rpx; color: var(--c-text); margin-bottom: 16rpx; }
+.pv-options .option-row text { margin-left: 12rpx; }
+.pv-btn { margin: 16rpx 0; }
 .pv-sum { font-size: 24rpx; color: var(--c-primary); background: var(--c-soft); border-radius: var(--radius-ctrl); padding: 14rpx 18rpx; margin-bottom: 12rpx; }
 .pv-day { padding: 16rpx 0; border-bottom: 2rpx solid var(--c-border-soft); }
 .pv-day:last-child { border-bottom: none; }

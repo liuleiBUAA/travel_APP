@@ -164,6 +164,18 @@
     "马累": {
       "region": "Asia",
       "country": "马尔代夫"
+    },
+    "首尔": {
+      "region": "Asia",
+      "country": "韩国"
+    },
+    "釜山": {
+      "region": "Asia",
+      "country": "韩国"
+    },
+    "济州岛": {
+      "region": "Asia",
+      "country": "韩国"
     }
   }
 }
