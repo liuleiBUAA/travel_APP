@@ -1,0 +1,93 @@
+"""组队人数：队长手动改人数 + 状态推算 + 列表排序 + 老帖回填。"""
+from datetime import date, timedelta
+
+from test_contact_quotas import env, models, main  # noqa: F401  复用同一套临时库夹具
+
+FUTURE = (date.today() + timedelta(days=30)).isoformat()
+
+
+def _publish(client, auth, uid=2, male=1, female=1, people_max=2, travel_date=FUTURE):
+    payload = {'route_json': {'cities': ['巴黎'], 'itinerary': []}, 'travel_date': travel_date,
+               'duration_days': 7, 'user_male_count': male, 'user_female_count': female,
+               'seeking': {'people_min': 1, 'people_max': people_max, 'gender': '不限'},
+               'contact_wechat': 'wx-x', 'contact_consent': True}
+    r = client.post('/api/companions/publish', json=payload, headers=auth(uid))
+    assert r.status_code == 200, r.text
+    return r.json()['companion_id']
+
+
+def _detail(client, cid):
+    return client.get(f'/api/companions/{cid}').json()['data']
+
+
+def test_publish_sets_target_and_shows_missing(env):
+    client, _, auth, _ = env
+    cid = _publish(client, auth, male=1, female=1, people_max=3)
+    d = _detail(client, cid)
+    assert (d['current_count'], d['team_size'], d['missing_count']) == (2, 5, 3)
+    assert d['team_status'] == 'recruiting' and d['team_status_text'] == '组队中'
+
+
+def test_owner_updates_counts_and_auto_formed(env):
+    client, _, auth, _ = env
+    cid = _publish(client, auth)
+    r = client.put(f'/api/companions/{cid}/headcount', headers=auth(2),
+                   json={'male_count': 2, 'female_count': 2, 'team_size': 4})
+    assert r.status_code == 200, r.text
+    assert r.json()['data']['team_status'] == 'formed'
+    assert _detail(client, cid)['missing_count'] == 0
+
+
+def test_manual_formed_and_reopen(env):
+    client, _, auth, _ = env
+    cid = _publish(client, auth)  # 2/4
+    put = lambda formed: client.put(f'/api/companions/{cid}/headcount', headers=auth(2),
+                                    json={'male_count': 1, 'female_count': 1, 'team_size': 4, 'formed': formed})
+    assert put(True).json()['data']['team_status'] == 'formed'
+    d = put(False).json()['data']
+    assert (d['team_status'], d['missing_count']) == ('recruiting', 2)
+
+
+def test_only_owner_and_validation(env):
+    client, _, auth, _ = env
+    cid = _publish(client, auth)
+    body = {'male_count': 1, 'female_count': 1, 'team_size': 3}
+    assert client.put(f'/api/companions/{cid}/headcount', headers=auth(3), json=body).status_code == 403
+    assert client.put(f'/api/companions/{cid}/headcount', json=body).status_code in (401, 403)
+    bad = [{'male_count': 2, 'female_count': 2, 'team_size': 3},   # 目标 < 已有
+           {'male_count': 0, 'female_count': 0, 'team_size': 3},   # 已有 0 人
+           {'male_count': 30, 'female_count': 0, 'team_size': 30}]  # 超上限
+    for b in bad:
+        assert client.put(f'/api/companions/{cid}/headcount', headers=auth(2), json=b).status_code == 400
+
+
+def test_past_trip_is_ended_and_list_sorted(env):
+    client, _, auth, _ = env
+    past = _publish(client, auth, uid=2, travel_date=(date.today() - timedelta(days=1)).isoformat())
+    formed = _publish(client, auth, uid=3)
+    client.put(f'/api/companions/{formed}/headcount', headers=auth(3),
+               json={'male_count': 2, 'female_count': 2, 'team_size': 4})
+    recruiting = _publish(client, auth, uid=4)  # 最晚发但应排第一
+    assert _detail(client, past)['team_status'] == 'ended'
+    ids = [x['companion_id'] for x in client.get('/api/companions/list').json()['data']]
+    assert ids == [recruiting, formed, past]
+    ids = [x['companion_id'] for x in client.get('/api/companions/search?keyword=巴黎').json()['data']]
+    assert ids == [recruiting, formed, past]
+
+
+def test_backfill_old_posts_idempotent(env):
+    _, factory, _, _ = env
+    import database
+    from migrate_team_count import migrate
+    with factory() as db:
+        db.add(models.Companion(user_id='2', user_name='u', route_json='{}', travel_date=date.today(),
+                                duration_days=3, seeking='{"people_max": 3}', user_male_count=0,
+                                user_female_count=1, team_size=None))
+        db.add(models.Companion(user_id='2', user_name='u', route_json='{}', travel_date=date.today(),
+                                duration_days=3, seeking='not json', user_male_count=1,
+                                user_female_count=1, team_size=None))
+        db.commit()
+    migrate(database.engine)
+    migrate(database.engine)
+    with factory() as db:
+        assert sorted(c.team_size for c in db.query(models.Companion)) == [4, 4]

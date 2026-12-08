@@ -62,6 +62,7 @@ from services.place_normalize import normalize_cities, normalize_place
 from services.auth_service import (wx_code2session, login_or_register, get_current_user,
                                     register_web, login_web, update_profile, verify_token)
 from services.wx_service import msg_sec_check
+from services.team_service import team_info, update_team, current_count
 from services.llm_service import parse_intent
 from models import User
 
@@ -679,6 +680,7 @@ async def publish_companion(request: CompanionPublishRequest, current_user: User
             good_at_photo=request.good_at_photo,
             user_male_count=request.user_male_count,
             user_female_count=request.user_female_count,
+            team_size=request.user_male_count + request.user_female_count + int(seeking.get("people_max") or 2),
             contact_wechat=wechat,
             contact_consent=True,
             preferences=json.dumps(request.preferences or {}, ensure_ascii=False)
@@ -920,6 +922,7 @@ async def match_companions(request: CompanionMatchRequest,
                     "user_male_count": getattr(companion, "user_male_count", 0),
                     "user_female_count": getattr(companion, "user_female_count", 1),
                     "current_people": f"{getattr(companion, 'user_male_count', 0)}男{getattr(companion, 'user_female_count', 1)}女",
+                    **team_info(companion),
                     "match_score": round(total_score, 2),
                     "similarity_score": round(similarity, 2),
                     "time_score": round(time_score, 2),
@@ -937,6 +940,18 @@ async def match_companions(request: CompanionMatchRequest,
 
     except Exception as e:
         raise HTTPException(500, f"匹配失败: {str(e)}")
+
+
+def _team_sort_key(Companion):
+    """列表排序：组队中(0) → 已成团(1) → 已结束/已出发(2)，与 team_service.team_info 规则一致。"""
+    from sqlalchemy import case, func as sa_func
+    cur = sa_func.coalesce(Companion.user_male_count, 0) + sa_func.coalesce(Companion.user_female_count, 0)
+    return case(
+        (Companion.travel_date < date.today(), 2),
+        (Companion.team_status == "full", 1),
+        ((Companion.team_size.isnot(None)) & (cur >= Companion.team_size), 1),
+        else_=0,
+    )
 
 
 @app.get("/api/companions/search")
@@ -967,7 +982,7 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
         # 🙋 剔除自己的发布（已登录时）
         if current_user is not None:
             query = query.filter(Companion.user_id != str(current_user.id))
-        companions = query.order_by(Companion.created_at.desc()).limit(limit).offset(offset).all()
+        companions = query.order_by(_team_sort_key(Companion), Companion.created_at.desc()).limit(limit).offset(offset).all()
 
         result = []
         for c in companions:
@@ -990,6 +1005,7 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
                 "user_male_count": getattr(c, "user_male_count", 0),
                 "user_female_count": getattr(c, "user_female_count", 1),
                 "current_people": f"{getattr(c, 'user_male_count', 0)}男{getattr(c, 'user_female_count', 1)}女",
+                **team_info(c),
                 "created_at": c.created_at.strftime("%Y-%m-%d %H:%M")
             })
 
@@ -1012,7 +1028,7 @@ async def list_companions(limit: int = 20, offset: int = 0):
         from models import Companion
 
         companions = db.query(Companion)\
-            .order_by(Companion.created_at.desc())\
+            .order_by(_team_sort_key(Companion), Companion.created_at.desc())\
             .limit(limit)\
             .offset(offset)\
             .all()
@@ -1038,6 +1054,7 @@ async def list_companions(limit: int = 20, offset: int = 0):
                 "user_male_count": getattr(c, "user_male_count", 0),
                 "user_female_count": getattr(c, "user_female_count", 1),
                 "current_people": f"{getattr(c, 'user_male_count', 0)}男{getattr(c, 'user_female_count', 1)}女",
+                **team_info(c),
                 "created_at": c.created_at.strftime("%Y-%m-%d %H:%M")
             })
 
@@ -1089,6 +1106,7 @@ async def get_my_companions(current_user: User = Depends(get_current_user_from_t
                 "user_male_count": getattr(c, "user_male_count", 0),
                 "user_female_count": getattr(c, "user_female_count", 1),
                 "current_people": f"{getattr(c, 'user_male_count', 0)}男{getattr(c, 'user_female_count', 1)}女",
+                **team_info(c),
                 "created_at": c.created_at.strftime("%Y-%m-%d %H:%M")
             })
 
@@ -1152,6 +1170,7 @@ async def get_companion_detail(companion_id: int, current_user: Optional[User] =
                 "user_male_count": getattr(companion, "user_male_count", 0),
                 "user_female_count": getattr(companion, "user_female_count", 1),
                 "current_people": f"{getattr(companion, 'user_male_count', 0)}男{getattr(companion, 'user_female_count', 1)}女",
+                **team_info(companion),
                 "preferences": json.loads(companion.preferences) if companion.preferences else {},
                 "view_count": getattr(companion, "view_count", 0) or 0,
                 "like_count": getattr(companion, "like_count", 0) or 0,
@@ -1517,6 +1536,7 @@ async def voice_assistant(request: VoiceAssistantRequest):
                     "duration_days": c.duration_days,
                     "seeking": json.loads(c.seeking),
                     "current_people": f"{getattr(c, 'user_male_count', 0)}男{getattr(c, 'user_female_count', 1)}女",
+                    **team_info(c),
                     "created_at": c.created_at.strftime("%Y-%m-%d %H:%M"),
                 })
             base["action"] = "show_companions"
@@ -1673,6 +1693,37 @@ def update_companion_contact(
         raise HTTPException(500, "保存联系方式失败，请稍后重试") from None
     return {"success": True}
 
+
+
+class TeamUpdateRequest(BaseModel):
+    male_count: int
+    female_count: int
+    team_size: int
+    formed: bool = False  # 人没齐但队长决定成团
+
+
+@app.put("/api/companions/{companion_id}/headcount")
+def update_companion_team(
+    companion_id: int,
+    request: TeamUpdateRequest,
+    current_user: User = Depends(get_current_user_from_token),
+    db=Depends(get_db),
+):
+    """队长修改已有人数（男/女）、目标总人数、是否手动成团。不做申请/审批。"""
+    from models import Companion
+
+    companion = db.get(Companion, companion_id)
+    if companion is None:
+        raise HTTPException(404, "行程不存在")
+    if companion.user_id != str(current_user.id):
+        raise HTTPException(403, "只能修改自己发布的行程")
+    update_team(companion, request.male_count, request.female_count, request.team_size, request.formed)
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise HTTPException(500, "保存失败，请稍后重试") from None
+    return {"success": True, "data": team_info(companion)}
 
 if __name__ == "__main__":
     import uvicorn

@@ -28,6 +28,8 @@ def init_db():
     Base.metadata.create_all(bind=engine)
     from migrate_contact_quotas import migrate
     migrate(engine)
+    from migrate_team_count import migrate as migrate_team_count
+    migrate_team_count(engine)
     print(f"✅ 数据库初始化完成: {DATABASE_PATH}")
 
 

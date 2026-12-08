@@ -1,3 +1,4 @@
+<team-editor show="{{editIndex >= 0}}" companion-id="{{editTrip.companion_id}}" trip="{{editTrip}}" bind:close="closeTeamEditor" bind:saved="onTeamSaved" />
 <view class="container">
   <view wx:if="{{myTripsLoading}}" class="loading-text">加载中...</view>
   <view wx:elif="{{myTripsEmpty}}" class="hint-text">暂无发布的行程</view>
@@ -14,6 +15,10 @@
       <text class="trip-days">{{item.duration_days || 0}}天</text>
       <text class="trip-sep">·</text>
       <text class="trip-people">{{item.current_people || '未知'}}</text>
+    </view>
+    <view class="trip-team">
+      <text class="team-tag team-{{item.team_status}}">已有 {{item.current_count}}/{{item.team_size}} 人 · {{item.team_status_text}}{{item.team_status === 'recruiting' ? ' · 缺' + item.missing_count + '人' : ''}}</text>
+      <view wx:if="{{item.team_status !== 'ended'}}" class="trip-team-edit" catchtap="openTeamEditor" data-index="{{index}}">改人数</view>
     </view>
     <view class="trip-tags">
       <text class="trip-tag">{{item.transport_mode || '不限'}}</text>

@@ -42,6 +42,7 @@
           <view class="buddy-tags">
             <text class="buddy-tag">{{item.duration_days}}天</text>
             <text class="buddy-tag">{{item.current_people}}</text>
+            <text class="team-tag team-{{item.team_status}}">{{item.team_status_text}}{{item.team_status === 'recruiting' ? ' · 缺' + item.missing_count + '人' : ''}}</text>
           </view>
           <view class="buddy-user">{{item.user_name}}{{item.needText ? ' · ' + item.needText : ''}}</view>
         </view>

@@ -1,0 +1,38 @@
+<view wx:if="{{show}}" class="te-mask" bindtap="close">
+  <view class="te-sheet" catchtap="noop">
+    <view class="te-title">修改队伍人数</view>
+    <view class="te-row">
+      <text class="te-label">已有男生</text>
+      <view class="te-stepper">
+        <view class="te-btn" bindtap="step" data-key="male" data-delta="-1">−</view>
+        <text class="te-num">{{male}}</text>
+        <view class="te-btn" bindtap="step" data-key="male" data-delta="1">+</view>
+      </view>
+    </view>
+    <view class="te-row">
+      <text class="te-label">已有女生</text>
+      <view class="te-stepper">
+        <view class="te-btn" bindtap="step" data-key="female" data-delta="-1">−</view>
+        <text class="te-num">{{female}}</text>
+        <view class="te-btn" bindtap="step" data-key="female" data-delta="1">+</view>
+      </view>
+    </view>
+    <view class="te-row">
+      <text class="te-label">目标总人数</text>
+      <view class="te-stepper">
+        <view class="te-btn" bindtap="step" data-key="size" data-delta="-1">−</view>
+        <text class="te-num">{{size}}</text>
+        <view class="te-btn" bindtap="step" data-key="size" data-delta="1">+</view>
+      </view>
+    </view>
+    <view class="te-summary">
+      已有 {{male + female}} 人 ·
+      <text wx:if="{{formed || male + female >= size}}" class="te-ok">已成团</text>
+      <text wx:else class="te-warn">还缺 {{size - male - female}} 人</text>
+    </view>
+    <view wx:if="{{male + female < size}}" class="te-formed {{formed ? 'on' : ''}}" bindtap="toggleFormed">
+      <text>{{formed ? '☑' : '☐'}} 人没齐也不招了，直接标记「已成团」</text>
+    </view>
+    <button class="btn-primary te-save" loading="{{saving}}" disabled="{{saving}}" bindtap="save">保存</button>
+  </view>
+</view>

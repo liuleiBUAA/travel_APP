@@ -142,6 +142,10 @@ module.exports = {
   updateCompanionContact(companionId, contactWechat) {
     return request(`/companions/${companionId}/contact`, 'PUT', { contact_wechat: contactWechat, contact_consent: true })
   },
+  // 组队人数：队长手动改（男/女已有人数、目标总人数、是否手动成团）
+  updateHeadcount(companionId, data) {
+    return request(`/companions/${companionId}/headcount`, 'PUT', data)
+  },
   getMembership() {
     return request('/membership')
   },

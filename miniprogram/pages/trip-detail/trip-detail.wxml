@@ -1,3 +1,4 @@
+<team-editor show="{{teamEditorShow}}" companion-id="{{companionId}}" trip="{{detail}}" bind:close="closeTeamEditor" bind:saved="onTeamSaved" />
 <view class="container">
   <view wx:if="{{loading}}" class="loading"><text>加载中...</text></view>
   <view wx:else class="detail-content">
@@ -34,6 +35,18 @@
         <view class="stat-item"><view class="stat-num">{{route.city_count || route.cities.length}}</view><view class="stat-label">城市</view></view>
         <view wx:if="{{!isCustom}}" class="stat-item"><view class="stat-num">{{detail.duration_days}}</view><view class="stat-label">天数</view></view>
       </view>
+    </view>
+
+    <view class="card team-card">
+      <view class="team-line">
+        <view class="team-count">已有 <text class="team-num">{{detail.current_count}}</text>/{{detail.team_size}} 人</view>
+        <text class="team-tag team-{{detail.team_status}}">{{detail.team_status_text}}{{detail.team_status === 'recruiting' ? ' · 还缺' + detail.missing_count + '人' : ''}}</text>
+      </view>
+      <view class="team-dots">
+        <view wx:for="{{detail.team_size}}" wx:key="index" class="team-dot {{index < detail.current_count ? 'filled' : ''}}"></view>
+      </view>
+      <view class="team-sub">{{detail.current_people}}<text wx:if="{{!detailIsMine && detail.team_status === 'recruiting'}}"> · 想加入？先留言聊聊，再换微信，队长会把你加进人数</text></view>
+      <view wx:if="{{detailIsMine && detail.team_status !== 'ended'}}" class="team-edit" bindtap="openTeamEditor">改人数 ›</view>
     </view>
 
     <view class="social-bar">

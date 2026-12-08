@@ -5,6 +5,23 @@ Page({
     myTrips: [],
     myTripsLoading: false,
     myTripsEmpty: false,
+    editIndex: -1,
+    editTrip: {},
+  },
+
+  openTeamEditor(e) {
+    const i = Number(e.currentTarget.dataset.index)
+    this.setData({ editIndex: i, editTrip: this.data.myTrips[i] || {} })
+  },
+
+  closeTeamEditor() {
+    this.setData({ editIndex: -1, editTrip: {} })
+  },
+
+  onTeamSaved(e) {
+    const i = this.data.editIndex
+    if (i >= 0) this.setData({ [`myTrips[${i}]`]: { ...this.data.myTrips[i], ...e.detail } })
+    this.closeTeamEditor()
   },
 
   onShow() {

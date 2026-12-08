@@ -11,7 +11,10 @@
   <view wx:if="{{searchLoading}}" class="loading-text">搜索中...</view>
   <view wx:if="{{searchResults.length > 0}}" class="search-result-hint">找到 {{searchResults.length}} 条相关路线</view>
   <view wx:for="{{searchResults}}" wx:key="companion_id" class="match-card" bindtap="goToDetail" data-id="{{item.companion_id}}">
-    <view class="match-user">{{item.user_name || '匿名'}}</view>
+    <view class="match-header">
+      <view class="match-user">{{item.user_name || '匿名'}}</view>
+      <text class="team-tag team-{{item.team_status}}">{{item.team_status_text}}{{item.team_status === 'recruiting' ? ' · 缺' + item.missing_count + '人' : ''}}</text>
+    </view>
     <view class="match-date">{{item.travel_date || '待定'}} · {{item.duration_days || 0}}天</view>
     <view class="match-cities">
       <view wx:for="{{item.route.cities}}" wx:for-item="city" wx:key="*this" class="city-badge">{{city}}</view>
@@ -143,6 +146,7 @@
       <view class="match-user">{{item.user_name || '匿名'}}</view>
       <view class="match-score">{{item.match_score_pct || 0}}%</view>
     </view>
+    <view class="match-team-row"><text class="team-tag team-{{item.team_status}}">{{item.team_status_text}}{{item.team_status === 'recruiting' ? ' · 缺' + item.missing_count + '人' : ''}}</text></view>
 
     <view class="match-date">{{item.travel_date || '待定'}} · {{item.duration_days || 0}}天</view>
 
@@ -179,7 +183,10 @@
   <view class="card-title">最近发布</view>
   <view wx:if="{{companions.length === 0}}" class="hint-text">暂无发布</view>
   <view wx:for="{{companions}}" wx:key="id" class="companion-card" bindtap="goToDetail" data-id="{{item.companion_id}}">
-    <view class="match-user">{{item.user_name || '匿名'}}</view>
+    <view class="match-header">
+      <view class="match-user">{{item.user_name || '匿名'}}</view>
+      <text class="team-tag team-{{item.team_status}}">{{item.team_status_text}}{{item.team_status === 'recruiting' ? ' · 缺' + item.missing_count + '人' : ''}}</text>
+    </view>
     <view class="match-date">{{item.travel_date || '待定'}} · {{item.duration_days || 0}}天</view>
     <view class="match-cities">
       <view wx:for="{{item.route.cities}}" wx:for-item="city" wx:key="*this" class="city-badge">{{city}}</view>

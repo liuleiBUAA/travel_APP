@@ -87,3 +87,17 @@
   text-align: center;
   padding: 80rpx 0;
 }
+
+.trip-team {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 12rpx 0;
+}
+.trip-team-edit {
+  font-size: 26rpx;
+  color: var(--c-primary);
+  border: 2rpx solid var(--c-primary);
+  border-radius: 999rpx;
+  padding: 4rpx 22rpx;
+}

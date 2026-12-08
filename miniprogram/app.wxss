@@ -208,3 +208,17 @@ page {
   padding: 30rpx;
   font-size: 28rpx;
 }
+
+/* 组队状态小标签 team-tag：组队中·缺N人（暖橙提醒）/ 已成团（青蓝）/ 已结束（灰） */
+.team-tag {
+  display: inline-block;
+  font-size: 22rpx;
+  line-height: 36rpx;
+  padding: 0 14rpx;
+  border-radius: 18rpx;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.team-recruiting { color: var(--c-warn); background: var(--c-warn-bg); }
+.team-formed { color: var(--c-primary); background: var(--c-soft); }
+.team-ended { color: var(--c-text-muted); background: #f1f4f6; }

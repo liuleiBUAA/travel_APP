@@ -730,3 +730,19 @@
 .social-like.liked {
   color: #1677ff;
 }
+
+/* 组队人数卡 */
+.team-card { position: relative; }
+.team-line { display: flex; justify-content: space-between; align-items: center; }
+.team-count { font-size: 30rpx; color: var(--c-text); }
+.team-num { font-size: 44rpx; font-weight: 700; color: var(--c-primary); }
+.team-dots { display: flex; flex-wrap: wrap; margin: 20rpx 0 12rpx; }
+.team-dot {
+  width: 36rpx; height: 36rpx; border-radius: 50%; margin: 0 12rpx 12rpx 0;
+  border: 3rpx dashed var(--c-text-faint); box-sizing: border-box;
+}
+.team-dot.filled { border: none; background: var(--grad-primary); }
+.team-sub { font-size: 24rpx; color: var(--c-text-sub); line-height: 1.6; }
+.team-edit {
+  margin-top: 16rpx; font-size: 28rpx; color: var(--c-primary); font-weight: 600; text-align: right;
+}

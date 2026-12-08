@@ -196,3 +196,7 @@
   margin-bottom: 20rpx;
 }
 .social-summary { color: var(--c-text-muted); font-size: 23rpx; margin-top: 14rpx; }
+
+.match-team-row {
+  margin-bottom: 10rpx;
+}

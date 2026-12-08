@@ -18,7 +18,8 @@ Page({
     ownerConsent: false,
     liked: false,
     likeCount: 0,
-    viewCount: 0
+    viewCount: 0,
+    teamEditorShow: false
   },
 
   onLoad(options) {
@@ -69,6 +70,12 @@ Page({
     if (this._contactUnloaded) return false
     this.syncContactIdentity()
     return request.token === this._contactToken && request.id === this._contactId && request.generation === this._contactGeneration
+  },
+
+  openTeamEditor() { this.setData({ teamEditorShow: true }) },
+  closeTeamEditor() { this.setData({ teamEditorShow: false }) },
+  onTeamSaved(e) {
+    this.setData({ detail: { ...this.data.detail, ...e.detail }, teamEditorShow: false })
   },
 
   onShareAppMessage() {
