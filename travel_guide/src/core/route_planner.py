@@ -14,18 +14,18 @@ CHECK_LOW_FREQ_FLIGHTS = False
 # ============================================================
 # 坐飞机的额外耗时：提前到机场+安检约1h，落地取行李出机场进城约1h（机场多在郊区）
 FLIGHT_OVERHEAD = 2.0
-# 火车站在市中心、离景点近：飞机比火车快不到这么多小时，就选火车（尽量少坐飞机）
-TRAIN_BIAS = 1.5
+# 火车站在市中心、离景点近：火车 5 小时以内一律坐火车；超过 5 小时才和飞机比（飞机算上往返机场）
+TRAIN_FIRST_HOURS = 5.0
+TRAIN_BIAS = 1.5  # 仅用于线路打分排序
 OVERHEAD_TXT = f"{FLIGHT_OVERHEAD:.0f}h往返机场/安检"
 
 
 def _pick_actual(train_t, flight_actual, drive_t):
-    """按「尽量少坐飞机」选交通方式，返回所选方式的实际耗时。"""
-    biased_flight = flight_actual + (TRAIN_BIAS if train_t < 99 else 0)
-    best = min(train_t, drive_t, biased_flight)
-    if best == biased_flight and flight_actual < 99:
-        return flight_actual
-    return min(train_t, drive_t)
+    """按「尽量少坐飞机」选交通方式，返回所选方式的实际耗时：
+    有火车且 ≤5 小时 → 火车；否则在火车/自驾/飞机（含往返机场 2h）里取最快。"""
+    if train_t <= TRAIN_FIRST_HOURS:
+        return train_t
+    return min(train_t, drive_t, flight_actual)
 
 
 def check_evening_flight(from_city_en, to_city_en):

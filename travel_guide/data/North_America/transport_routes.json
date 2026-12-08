@@ -3402,10 +3402,10 @@
   "凤凰城->拉斯维加斯": {
     "distance_km": 412.2,
     "drive_time_hours": 4.83,
-    "train_time_hours": 5.0,
     "flight_time_hours": 1.17,
     "flight_frequency_per_day": 17,
-    "has_nonstop": true
+    "has_nonstop": true,
+    "note": "两地没有客运火车，自驾约4.8小时或飞约1小时"
   },
   "凤凰城->新奥尔良": {
     "distance_km": 2113.4,
