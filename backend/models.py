@@ -263,3 +263,28 @@ class CompanionFavorite(Base):
     duration_days = Column(Integer, nullable=True)
     author_name = Column(String(50), nullable=True)
     created_at = Column(DateTime, server_default=func.now())
+
+
+class Report(Base):
+    """举报：先落库，运营在数据库里处理（status 改 handled）"""
+    __tablename__ = "reports"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    reporter_id = Column(Integer, nullable=False, index=True)
+    target_type = Column(String(20), nullable=False, comment="companion=行程帖 / user=用户")
+    target_id = Column(Integer, nullable=False, index=True)
+    reason = Column(String(20), nullable=False)
+    detail = Column(String(200), nullable=True)
+    status = Column(String(20), nullable=False, default="pending", index=True)
+    created_at = Column(DateTime, server_default=func.now())
+
+
+class UserBlock(Base):
+    """拉黑：双向生效——双方互相看不到帖子，也不能查看对方微信"""
+    __tablename__ = "user_blocks"
+    __table_args__ = (UniqueConstraint("blocker_id", "blocked_id", name="uq_user_block"),)
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    blocker_id = Column(Integer, nullable=False, index=True)
+    blocked_id = Column(Integer, nullable=False, index=True)
+    created_at = Column(DateTime, server_default=func.now())

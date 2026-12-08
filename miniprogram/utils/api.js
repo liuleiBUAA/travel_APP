@@ -174,6 +174,19 @@ module.exports = {
   deleteExpense(ledgerId, expenseId) {
     return request(`/ledgers/${ledgerId}/expenses/${expenseId}`, 'DELETE')
   },
+  // 举报 / 拉黑
+  createReport(data) {
+    return request('/reports', 'POST', data)
+  },
+  blockUser(userId) {
+    return request(`/blocks/${userId}`, 'POST', {})
+  },
+  unblockUser(userId) {
+    return request(`/blocks/${userId}`, 'DELETE')
+  },
+  getBlocks() {
+    return request('/blocks')
+  },
   getMembership() {
     return request('/membership')
   },

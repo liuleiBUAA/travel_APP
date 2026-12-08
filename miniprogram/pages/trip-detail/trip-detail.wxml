@@ -105,6 +105,11 @@
       <view class="info-row"><text class="label">性别：</text><text class="value">{{seeking.gender || '不限'}}</text></view>
       <view wx:if="{{seeking.age_range}}" class="info-row"><text class="label">年龄：</text><text class="value">{{seeking.age_range}}</text></view>
     </view>
+    <view wx:if="{{!detailIsMine}}" class="safety-row">
+      <text class="safety-link" bindtap="onReport">举报</text>
+      <text class="safety-sep">|</text>
+      <text class="safety-link" bindtap="onBlock">拉黑发布者</text>
+    </view>
     <view wx:if="{{route.itinerary && route.itinerary.length > 0}}" class="card itinerary-card">
       <view class="card-title">每日行程</view>
       <view class="itinerary-list">

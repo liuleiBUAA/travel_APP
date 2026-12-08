@@ -1,0 +1,6 @@
+.bl-empty { text-align: center; color: var(--c-text-muted); font-size: 26rpx; padding: 80rpx 0; }
+.bl-row { display: flex; align-items: center; padding: 24rpx 30rpx; }
+.bl-avatar { width: 72rpx; height: 72rpx; border-radius: 50%; margin-right: 20rpx; }
+.bl-name { flex: 1; font-size: 30rpx; color: var(--c-text); }
+.bl-btn { font-size: 26rpx; color: var(--c-primary); border: 2rpx solid var(--c-primary); border-radius: 999rpx; padding: 6rpx 22rpx; }
+.bl-tip { font-size: 22rpx; color: var(--c-text-muted); text-align: center; margin-top: 20rpx; }

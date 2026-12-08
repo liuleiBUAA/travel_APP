@@ -1,0 +1,10 @@
+<view class="container">
+  <view wx:if="{{loading}}" class="loading-text">加载中...</view>
+  <view wx:elif="{{list.length === 0}}" class="bl-empty">黑名单是空的</view>
+  <view wx:for="{{list}}" wx:key="user_id" class="card bl-row">
+    <image class="bl-avatar" src="{{item.avatar_url || '/images/default_avatar.png'}}" mode="aspectFill" />
+    <text class="bl-name">{{item.nickname}}</text>
+    <text class="bl-btn" bindtap="unblock" data-uid="{{item.user_id}}">解除拉黑</text>
+  </view>
+  <view class="bl-tip">被拉黑的人看不到你的行程，也无法查看你的微信；你也看不到 TA 的。</view>
+</view>

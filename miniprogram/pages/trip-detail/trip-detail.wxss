@@ -754,3 +754,8 @@
 .team-edit {
   margin-top: 16rpx; font-size: 28rpx; color: var(--c-primary); font-weight: 600; text-align: right;
 }
+
+/* 举报 / 拉黑：低调的文字链接 */
+.safety-row { text-align: center; margin: 4rpx 0 24rpx; font-size: 24rpx; }
+.safety-link { color: var(--c-text-muted); }
+.safety-sep { color: var(--c-text-faint); margin: 0 20rpx; }

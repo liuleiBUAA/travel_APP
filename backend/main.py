@@ -63,6 +63,7 @@ from services.auth_service import (wx_code2session, login_or_register, get_curre
                                     register_web, login_web, update_profile, verify_token)
 from services.wx_service import msg_sec_check
 from services.team_service import team_info, update_team, current_count
+from services.safety_service import hidden_user_ids, is_blocked_between
 from services.llm_service import parse_intent
 from models import User
 
@@ -733,6 +734,9 @@ async def match_companions(request: CompanionMatchRequest,
         )
         if current_user is not None:
             q = q.filter(Companion.user_id != str(current_user.id))
+            hidden = hidden_user_ids(db, current_user)
+            if hidden:
+                q = q.filter(Companion.user_id.notin_(hidden))
         companions = q.all()
 
         # 计算匹配度
@@ -997,6 +1001,9 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
         # 🙋 剔除自己的发布（已登录时）
         if current_user is not None:
             query = query.filter(Companion.user_id != str(current_user.id))
+            hidden = hidden_user_ids(db, current_user)
+            if hidden:
+                query = query.filter(Companion.user_id.notin_(hidden))
         companions = query.order_by(_team_sort_key(Companion), Companion.created_at.desc()).limit(limit).offset(offset).all()
 
         result = []
@@ -1036,14 +1043,19 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
 
 
 @app.get("/api/companions/list")
-async def list_companions(limit: int = 20, offset: int = 0):
-    """获取所有发布列表"""
+async def list_companions(limit: int = 20, offset: int = 0,
+                          current_user: Optional[User] = Depends(get_optional_user)):
+    """获取所有发布列表（登录时剔除拉黑关系里的人）"""
     db = next(get_db())
 
     try:
         from models import Companion
 
-        companions = db.query(Companion)\
+        hidden = hidden_user_ids(db, current_user)
+        query = db.query(Companion)
+        if hidden:
+            query = query.filter(Companion.user_id.notin_(hidden))
+        companions = query\
             .order_by(_team_sort_key(Companion), Companion.created_at.desc())\
             .limit(limit)\
             .offset(offset)\
@@ -1146,6 +1158,9 @@ async def get_companion_detail(companion_id: int, current_user: Optional[User] =
         companion = db.query(Companion).filter(Companion.id == companion_id).first()
         if not companion:
             raise HTTPException(404, "行程不存在")
+        if current_user is not None and str(current_user.id) != str(companion.user_id) \
+                and is_blocked_between(db, current_user.id, companion.user_id):
+            raise HTTPException(403, "你们之间存在拉黑关系，无法查看")
 
         # 从 User 表获取最新昵称
         display_name = _get_display_name(db, companion.user_id, companion.user_name)
@@ -1234,8 +1249,15 @@ async def delete_companion(companion_id: int, current_user: User = Depends(get_c
 
 # ==================== 用户主页 ====================
 
+def _blocked_by_me(db, viewer, user_id):
+    if viewer is None:
+        return False
+    from models import UserBlock
+    return db.query(UserBlock).filter_by(blocker_id=viewer.id, blocked_id=user_id).first() is not None
+
+
 @app.get("/api/users/{user_id}/profile")
-async def get_user_profile(user_id: int):
+async def get_user_profile(user_id: int, current_user: Optional[User] = Depends(get_optional_user)):
     """用户公开主页：昵称/头像/性别/旅行名片/发布数（无需登录）"""
     db = next(get_db())
     try:
@@ -1258,6 +1280,7 @@ async def get_user_profile(user_id: int):
                 "gender": user.gender,
                 "joined_at": user.created_at.strftime("%Y-%m") if user.created_at else None,
                 "companion_count": companion_count,
+                "blocked_by_me": _blocked_by_me(db, current_user, user.id),
                 **_profile_card_dict(user)
             }
         }
@@ -1736,10 +1759,18 @@ def get_membership(current_user: User = Depends(get_current_user_from_token)):
         db.close()
 
 
+def _deny_if_blocked(db, companion_id, viewer):
+    from models import Companion
+    c = db.get(Companion, companion_id)
+    if c is not None and str(c.user_id) != str(viewer.id) and is_blocked_between(db, viewer.id, c.user_id):
+        raise HTTPException(403, "你们之间存在拉黑关系，无法查看微信")
+
+
 @app.get("/api/companions/{companion_id}/contact")
 def get_contact(companion_id: int, current_user: User = Depends(get_current_user_from_token)):
     db = next(get_db())
     try:
+        _deny_if_blocked(db, companion_id, current_user)
         return contact_status(db, companion_id, current_user.id)
     finally:
         db.close()
@@ -1749,6 +1780,7 @@ def get_contact(companion_id: int, current_user: User = Depends(get_current_user
 def unlock_contact(companion_id: int, current_user: User = Depends(get_current_user_from_token)):
     db = next(get_db())
     try:
+        _deny_if_blocked(db, companion_id, current_user)
         return contact_status(db, companion_id, current_user.id, unlock=True)
     finally:
         db.close()
@@ -1922,6 +1954,53 @@ def delete_ledger_expense(ledger_id: int, expense_id: int,
     ledger = ls.require_member(db, ledger_id, current_user.id)
     ls.delete_expense(db, ledger, expense_id, current_user.id)
     return {"success": True}
+
+
+# ==================== 举报 / 拉黑 ====================
+from services import safety_service
+
+
+class ReportRequest(BaseModel):
+    target_type: str  # companion / user
+    target_id: int
+    reason: str
+    detail: Optional[str] = None
+
+
+@app.get("/api/reports/reasons")
+def report_reasons():
+    return {"success": True, "data": safety_service.REPORT_REASONS}
+
+
+@app.post("/api/reports")
+def create_report(request: ReportRequest, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    safety_service.add_report(db, current_user.id, request.target_type, request.target_id, request.reason, request.detail)
+    return {"success": True, "message": "已收到举报，我们会尽快处理"}
+
+
+@app.post("/api/blocks/{user_id}")
+def block_user(user_id: int, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    if db.get(User, user_id) is None:
+        raise HTTPException(404, "用户不存在")
+    safety_service.block(db, current_user.id, user_id)
+    return {"success": True, "blocked": True}
+
+
+@app.delete("/api/blocks/{user_id}")
+def unblock_user(user_id: int, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    safety_service.unblock(db, current_user.id, user_id)
+    return {"success": True, "blocked": False}
+
+
+@app.get("/api/blocks")
+def my_blocks(current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    from models import UserBlock
+    rows = db.query(UserBlock).filter_by(blocker_id=current_user.id).order_by(UserBlock.id.desc()).all()
+    users = {u.id: u for u in db.query(User).filter(User.id.in_([r.blocked_id for r in rows]))} if rows else {}
+    return {"success": True, "data": [{"user_id": r.blocked_id,
+                                       "nickname": users[r.blocked_id].nickname if r.blocked_id in users else f"旅行者{r.blocked_id}",
+                                       "avatar_url": users[r.blocked_id].avatar_url if r.blocked_id in users else None}
+                                      for r in rows]}
 
 if __name__ == "__main__":
     import uvicorn

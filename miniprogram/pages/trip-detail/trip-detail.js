@@ -1,4 +1,5 @@
 const api = require('../../utils/api')
+const safety = require('../../utils/safety')
 
 Page({
   data: {
@@ -265,6 +266,13 @@ Page({
     } catch (err) {
       wx.showToast({ title: api.errorMessage(err, '网络错误'), icon: 'none' })
     }
+  },
+
+  onReport() { safety.report('companion', this.data.companionId) },
+
+  async onBlock() {
+    const d = this.data.detail || {}
+    if (await safety.block(d.user_id, d.user_name)) setTimeout(() => wx.navigateBack(), 800)
   },
 
   async onToggleFavorite() {

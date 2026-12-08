@@ -62,3 +62,7 @@
   border-radius: 999rpx;
   padding: 8rpx 20rpx;
 }
+
+.safety-row { text-align: center; margin: 10rpx 0 30rpx; font-size: 24rpx; }
+.safety-link { color: var(--c-text-muted); }
+.safety-sep { color: var(--c-text-faint); margin: 0 20rpx; }

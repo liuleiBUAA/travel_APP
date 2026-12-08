@@ -32,5 +32,11 @@
         TA 还没有填写旅行名片
       </view>
     </view>
+    <view wx:if="{{!isMe}}" class="safety-row">
+      <text class="safety-link" bindtap="onReport">举报</text>
+      <text class="safety-sep">|</text>
+      <text wx:if="{{profile.blocked_by_me}}" class="safety-link" bindtap="onUnblock">解除拉黑</text>
+      <text wx:else class="safety-link" bindtap="onBlock">拉黑</text>
+    </view>
   </block>
 </view>
