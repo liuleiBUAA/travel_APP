@@ -262,7 +262,7 @@ def ledger_view(db, ledger: Ledger, viewer_id: int, display: str = None) -> dict
             "participant_ids": sorted(shares.get(e.id, [])),
             "participant_names": [name(u) for u in sorted(shares.get(e.id, []))],
             "can_delete": viewer_id in (e.creator_id, ledger.owner_id),
-            "created_at": e.created_at.strftime("%m-%d %H:%M") if e.created_at else "",
+            "created_at": (e.created_at + timedelta(hours=8)).strftime("%m-%d %H:%M") if e.created_at else "",  # 库里是 UTC，展示北京时间
         } for e in exps],
         "total": conv(sum(e.base_amount_minor for e in exps)),
         "settlement": [{"from": t["from"], "from_name": name(t["from"]), "to": t["to"],
