@@ -19,19 +19,17 @@ cd /opt
 git clone https://github.com/liuleiBUAA/travel_APP.git travel_APP_repo 2>/dev/null \
   || (cd travel_APP_repo && git fetch origin)
 cd /opt/travel_APP_repo
-git checkout feature/profile-and-comments
-git pull origin feature/profile-and-comments
+git checkout main
+git pull origin main
 
 # 覆盖后端代码（cp 不会动服务器独有的 harness 模块）
 cp -r backend/* /opt/travel_companion_miniapp/backend/
 
-# 同步景点图片（行程配图功能，2026-06-11 起）
-mkdir -p /opt/travel_companion_miniapp/travel_guide/data/images
-cp -r travel_guide/data/images/* /opt/travel_companion_miniapp/travel_guide/data/images/
-
-# 同步玩法/城市攻略（详情页内容，2026-06-11 起）
-mkdir -p /opt/travel_companion_miniapp/travel_guide/data/playbooks
-cp -r travel_guide/data/playbooks/* /opt/travel_companion_miniapp/travel_guide/data/playbooks/
+# 同步整个路线引擎 travel_guide（2026-12-08 起必须整目录同步）：
+# 城市攻略 guides、交通 transport_routes、配置 config（经典路线/机场）、引擎代码 src、配图 images、玩法 playbooks 都改过，
+# 只拷 images/playbooks 会导致东南亚、经典路线、少坐飞机等改动不生效
+mkdir -p /opt/travel_companion_miniapp/travel_guide
+cp -r travel_guide/* /opt/travel_companion_miniapp/travel_guide/
 
 # 跑迁移（都幂等，重复跑无害）
 cd /opt/travel_companion_miniapp/backend
