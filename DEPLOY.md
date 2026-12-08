@@ -44,6 +44,18 @@ python3 migrate_team_count.py
 curl -s -m 10 https://open.er-api.com/v6/latest/USD | head -c 200
 ```
 
+### 订阅消息（有人查看微信 / 收藏路线时通知发帖人，可选）
+在微信公众平台「功能 → 订阅消息」选一个一次性订阅模板（需含一个「内容」类字段 thing* 和一个「时间」字段 time*），然后在服务器 .env 加：
+```
+WX_SUBSCRIBE_TEMPLATE_ID=模板ID
+WX_SUBSCRIBE_KEYS=thing1,time2   # 换成模板里这两个字段实际的 key
+```
+不配置则通知功能自动关闭，其他功能不受影响。
+
+### 分享海报
+- 小程序码接口 getwxacodeunlimit 只对**已发布**版本生效；体验版扫码可能打不开，属正常
+- 保存海报到相册需在公众平台「设置 → 服务内容声明 → 用户隐私保护指引」里勾选「相册（仅写入）」
+
 ## 2. 更新环境变量（本次必做：Secret 已重置）
 
 ```bash

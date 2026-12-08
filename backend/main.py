@@ -64,6 +64,7 @@ from services.auth_service import (wx_code2session, login_or_register, get_curre
 from services.wx_service import msg_sec_check, get_wxacode_unlimited
 from services.team_service import team_info, update_team, current_count
 from services.safety_service import hidden_user_ids, is_blocked_between
+from services import notify_service
 from services.llm_service import parse_intent
 from models import User
 
@@ -1322,6 +1323,7 @@ def toggle_favorite(companion_id: int, current_user: User = Depends(get_current_
         companion = db.get(Companion, companion_id)
         if companion is None:
             raise HTTPException(404, "行程不存在")
+        _notify_publisher(db, companion, f"{current_user.nickname or '有人'}收藏了你的路线", current_user.id)
         db.add(CompanionFavorite(user_id=current_user.id, companion_id=companion_id,
                                  route_json=companion.route_json, duration_days=companion.duration_days,
                                  author_name=_get_display_name(db, companion.user_id, companion.user_name)))
@@ -1759,6 +1761,16 @@ def get_membership(current_user: User = Depends(get_current_user_from_token)):
         db.close()
 
 
+def _notify_publisher(db, companion, text, actor_id):
+    """推订阅消息给发帖人（自己操作自己的帖不推）；失败不影响主流程。"""
+    if str(companion.user_id) == str(actor_id):
+        return
+    try:
+        notify_service.notify(db, companion.user_id, text, companion.id)
+    except Exception as e:
+        print(f"⚠️ 通知失败(忽略): {e}")
+
+
 def _deny_if_blocked(db, companion_id, viewer):
     from models import Companion
     c = db.get(Companion, companion_id)
@@ -1781,7 +1793,14 @@ def unlock_contact(companion_id: int, current_user: User = Depends(get_current_u
     db = next(get_db())
     try:
         _deny_if_blocked(db, companion_id, current_user)
-        return contact_status(db, companion_id, current_user.id, unlock=True)
+        from models import Companion, ContactUnlock
+        c = db.get(Companion, companion_id)
+        first_time = c is not None and str(c.user_id) != str(current_user.id) and db.query(ContactUnlock).filter_by(
+            viewer_id=str(current_user.id), publisher_id=str(c.user_id)).first() is None
+        result = contact_status(db, companion_id, current_user.id, unlock=True)
+        if first_time and result.get('unlocked'):
+            _notify_publisher(db, c, f"{current_user.nickname or '有人'}查看了你的微信", current_user.id)
+        return result
     finally:
         db.close()
 
@@ -2024,6 +2043,22 @@ def companion_qrcode(companion_id: int, db=Depends(get_db)):
         _qrcode_dir.mkdir(parents=True, exist_ok=True)
         path.write_bytes(png)
     return FileResponse(str(path), media_type="image/png")
+
+
+# ==================== 订阅消息 ====================
+
+@app.get("/api/notify/config")
+def notify_config():
+    tmpl = notify_service.template_id()
+    return {"success": True, "enabled": bool(tmpl), "template_id": tmpl}
+
+
+@app.post("/api/notify/subscribe")
+def notify_subscribe(current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    """前端 wx.requestSubscribeMessage 用户点了「允许」后调用，记一条可发额度。"""
+    if not notify_service.template_id():
+        raise HTTPException(400, "通知功能未开启")
+    return {"success": True, "credits": notify_service.add_credit(db, current_user.id)}
 
 if __name__ == "__main__":
     import uvicorn

@@ -288,3 +288,12 @@ class UserBlock(Base):
     blocker_id = Column(Integer, nullable=False, index=True)
     blocked_id = Column(Integer, nullable=False, index=True)
     created_at = Column(DateTime, server_default=func.now())
+
+
+class NotifyCredit(Base):
+    """微信一次性订阅消息：用户每点一次「允许」只能收一条，这里记还剩几条可发"""
+    __tablename__ = "notify_credits"
+
+    user_id = Column(Integer, primary_key=True)
+    credits = Column(Integer, nullable=False, default=0)
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())

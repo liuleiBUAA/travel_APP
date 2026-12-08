@@ -1,4 +1,5 @@
 const api = require('../../utils/api')
+const notify = require('../../utils/notify')
 const app = getApp()
 
 Component({
@@ -622,17 +623,21 @@ Component({
               success: (res) => {
                 if (res.confirm) {
                   wx.navigateTo({ url: '/pages/match/match' })
+                } else {
+                  notify.askAfterPublish()
                 }
               }
             })
           } else {
             wx.showToast({ title: '发布成功，暂无匹配的搭子', icon: 'none', duration: 2000 })
+            setTimeout(() => notify.askAfterPublish(), 1500)
           }
         } catch (matchErr) {
           if (!isCurrent()) return
           console.error('自动匹配失败:', matchErr)
           // 即使匹配失败，也保持发布成功的状态
           wx.showToast({ title: '发布成功', icon: 'success' })
+          setTimeout(() => notify.askAfterPublish(), 1500)
         }
 
       } catch (err) {

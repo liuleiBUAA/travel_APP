@@ -2,6 +2,7 @@
 <view class="container">
   <view wx:if="{{myTripsLoading}}" class="loading-text">加载中...</view>
   <view wx:elif="{{myTripsEmpty}}" class="hint-text">暂无发布的行程</view>
+  <view wx:if="{{notifyEnabled && myTrips.length > 0}}" class="notify-bar" bindtap="onSubscribe">🔔 有人查看我微信 / 收藏我路线时通知我</view>
 
   <view wx:for="{{myTrips}}" wx:key="companion_id" class="card trip-card" bindtap="onTripDetail" data-trip="{{item}}">
     <view wx:if="{{item.route.custom_title}}" class="trip-title">{{item.route.custom_title}}</view>

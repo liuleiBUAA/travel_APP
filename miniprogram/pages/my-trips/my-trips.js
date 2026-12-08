@@ -1,10 +1,12 @@
 const api = require('../../utils/api')
+const notify = require('../../utils/notify')
 
 Page({
   data: {
     myTrips: [],
     myTripsLoading: false,
     myTripsEmpty: false,
+    notifyEnabled: false,
     editIndex: -1,
     editTrip: {},
   },
@@ -26,7 +28,10 @@ Page({
 
   onShow() {
     this.loadMyTrips()
+    notify.config().then(c => this.setData({ notifyEnabled: !!c.enabled }))
   },
+
+  onSubscribe() { notify.subscribeByTap() },
 
   async loadMyTrips() {
     const token = wx.getStorageSync('token')

@@ -101,3 +101,8 @@
   border-radius: 999rpx;
   padding: 4rpx 22rpx;
 }
+
+.notify-bar {
+  background: var(--c-soft); color: var(--c-primary); font-size: 26rpx; font-weight: 500;
+  border-radius: var(--radius-ctrl); padding: 20rpx 24rpx; margin-bottom: 20rpx; text-align: center;
+}

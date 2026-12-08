@@ -190,6 +190,13 @@ module.exports = {
   getBlocks() {
     return request('/blocks')
   },
+  // 订阅消息
+  getNotifyConfig() {
+    return request('/notify/config')
+  },
+  notifySubscribe() {
+    return request('/notify/subscribe', 'POST', {})
+  },
   getMembership() {
     return request('/membership')
   },
