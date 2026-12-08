@@ -159,8 +159,9 @@ module.exports = {
   getFxRate(src, dst) {
     return request(`/fx/rate?src=${src}&dst=${dst}`)
   },
-  createLedger(name, baseCurrency) {
-    return request('/ledgers', 'POST', { name, base_currency: baseCurrency })
+  // 建账本不用选币种：第一笔账的币种自动作为记账基准，结算时可随时换币种看
+  createLedger(name) {
+    return request('/ledgers', 'POST', { name })
   },
   getMyLedgers() {
     return request('/ledgers')
@@ -168,8 +169,8 @@ module.exports = {
   joinLedger(inviteCode) {
     return request('/ledgers/join', 'POST', { invite_code: inviteCode })
   },
-  getLedger(id) {
-    return request(`/ledgers/${id}`)
+  getLedger(id, currency) {
+    return request(`/ledgers/${id}${currency ? '?currency=' + currency : ''}`)
   },
   addExpense(ledgerId, data) {
     return request(`/ledgers/${ledgerId}/expenses`, 'POST', data)

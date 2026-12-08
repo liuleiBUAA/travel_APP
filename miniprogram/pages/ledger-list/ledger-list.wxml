@@ -11,10 +11,6 @@
     <view class="card-title">新建账本</view>
     <view class="form-label">账本名称</view>
     <input class="form-input" value="{{name}}" maxlength="50" placeholder="如：冰岛环岛自驾" bindinput="onName" />
-    <view class="form-label ll-gap">结算币种（最后按这个币种算谁给谁钱）</view>
-    <picker range="{{currencyLabels}}" value="{{baseIndex}}" bindchange="onBase">
-      <view class="form-input ll-picker">{{currencyLabels[baseIndex] || '人民币 CNY'}} ▾</view>
-    </picker>
     <view class="ll-actions">
       <view class="ll-cancel" bindtap="toggleCreate">取消</view>
       <button class="btn-primary ll-create" loading="{{creating}}" disabled="{{creating}}" bindtap="create">创建</button>

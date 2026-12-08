@@ -1870,7 +1870,7 @@ from services import ledger_service as ls
 
 class LedgerCreateRequest(BaseModel):
     name: str
-    base_currency: str = "CNY"
+    base_currency: Optional[str] = None  # 不用选：第一笔账的币种自动作为记账基准
 
 
 class LedgerJoinRequest(BaseModel):
@@ -1911,7 +1911,7 @@ def create_ledger(request: LedgerCreateRequest, current_user: User = Depends(get
     if not name or len(name) > 50:
         raise HTTPException(400, "请填写账本名称（50字以内）")
     _check_text(name, current_user)
-    ledger = Ledger(name=name, base_currency=ls.check_currency(request.base_currency),
+    ledger = Ledger(name=name, base_currency=ls.check_currency(request.base_currency) if request.base_currency else None,
                     owner_id=current_user.id, invite_code=ls.new_invite_code())
     db.add(ledger)
     db.flush()
@@ -1928,9 +1928,10 @@ def my_ledgers(current_user: User = Depends(get_current_user_from_token), db=Dep
     for lg in db.query(Ledger).filter(Ledger.id.in_(ids)).order_by(Ledger.created_at.desc(), Ledger.id.desc()) if ids else []:
         bal = ls.balances(db, lg.id)
         total = sum(e.base_amount_minor for e in db.query(LedgerExpense).filter_by(ledger_id=lg.id))
-        out.append({"id": lg.id, "name": lg.name, "base_currency": lg.base_currency,
-                    "member_count": len(bal), "total": ls.from_minor(total, lg.base_currency),
-                    "my_balance": ls.from_minor(bal.get(current_user.id, 0), lg.base_currency)})
+        cur = lg.base_currency or "CNY"
+        out.append({"id": lg.id, "name": lg.name, "base_currency": cur,
+                    "member_count": len(bal), "total": ls.from_minor(total, cur),
+                    "my_balance": ls.from_minor(bal.get(current_user.id, 0), cur)})
     return {"success": True, "data": out}
 
 
@@ -1952,9 +1953,11 @@ def join_ledger(request: LedgerJoinRequest, current_user: User = Depends(get_cur
 
 
 @app.get("/api/ledgers/{ledger_id}")
-def ledger_detail(ledger_id: int, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+def ledger_detail(ledger_id: int, currency: Optional[str] = None,
+                  current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    """currency：按哪个币种看结算（不传 = 记账基准币种）。"""
     ledger = ls.require_member(db, ledger_id, current_user.id)
-    return {"success": True, "data": ls.ledger_view(db, ledger, current_user.id)}
+    return {"success": True, "data": ls.ledger_view(db, ledger, current_user.id, currency)}
 
 
 @app.post("/api/ledgers/{ledger_id}/expenses")

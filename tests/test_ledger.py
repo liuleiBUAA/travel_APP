@@ -131,3 +131,37 @@ def test_settle_is_at_most_n_minus_1():
     bal = {1: 500, 2: -100, 3: -150, 4: -250, 5: 0}
     out = ls.settle(bal)
     assert len(out) <= 3 and sum(t['amount_minor'] for t in out) == 500
+
+
+def test_no_currency_at_creation_and_switch_display(lg, monkeypatch):
+    """建账本不选币种；第一笔账的币种当基准；结算时随时换币种看。"""
+    client, auth, create, join, spend, view, _ = lg
+    r = client.post('/api/ledgers', json={'name': '欧洲'}, headers=auth(1))
+    assert r.status_code == 200, r.text
+    lid, code = r.json()['ledger_id'], r.json()['invite_code']
+    join(code, 2)
+    assert view(lid)['expenses'] == []
+    assert spend(lid, 1, 100, 1, [1, 2], currency='EUR').status_code == 200   # 第一笔是欧元 → 基准 EUR
+    assert spend(lid, 2, 40, 2, [1, 2], currency='EUR').status_code == 200
+    v = view(lid)
+    assert (v['base_currency'], v['display_currency']) == ('EUR', 'EUR')
+    assert [(t['from'], t['to'], t['amount']) for t in v['settlement']] == [(2, 1, 30.0)]   # 欧元记欧元结，没有汇率误差
+    v = client.get(f'/api/ledgers/{lid}?currency=CNY', headers=auth(1)).json()['data']
+    assert v['display_currency'] == 'CNY' and v['display_rate'] == pytest.approx(8.0)
+    assert [(t['from'], t['to'], t['amount']) for t in v['settlement']] == [(2, 1, 240.0)]
+    assert v['total'] == 1120.0
+    v = client.get(f'/api/ledgers/{lid}?currency=JPY', headers=auth(1)).json()['data']
+    assert v['settlement'][0]['amount'] == 4800                                          # 日元不带小数
+    # 汇率拿不到：退回基准币种，不报错
+    def boom():
+        raise OSError('down')
+    monkeypatch.setattr(ls, '_fetch_usd_rates', boom)
+    from datetime import datetime, timedelta
+    with __import__('database').SessionLocal() as db:
+        for row in db.query(models.FxRate):
+            row.fetched_at = datetime.utcnow() - timedelta(days=2)
+        db.query(models.FxRate).filter(models.FxRate.currency == 'GBP').delete()
+        db.commit()
+    v = client.get(f'/api/ledgers/{lid}?currency=GBP', headers=auth(1)).json()['data']
+    assert v['display_currency'] == 'EUR' and v['fx_failed'] is True
+    assert client.get(f'/api/ledgers/{lid}?currency=XXX', headers=auth(1)).status_code == 400

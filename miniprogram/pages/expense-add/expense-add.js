@@ -16,6 +16,7 @@ Page({
     rateFailed: false,
     manualRate: '',
     preview: '',
+    baseCur: '',
     saving: false
   },
 
@@ -27,7 +28,7 @@ Page({
       const currencies = (cur && cur.data) || []
       const picked = {}
       ledger.members.forEach(m => { picked[m.user_id] = true })
-      const last = wx.getStorageSync(`ledger_cur_${this.data.id}`) || ledger.base_currency
+      const last = wx.getStorageSync(`ledger_cur_${this.data.id}`) || (ledger.base_locked ? ledger.base_currency : 'CNY')
       const curIndex = Math.max(0, currencies.findIndex(c => c.code === last))
       const payerIndex = Math.max(0, ledger.members.findIndex(m => m.user_id === ledger.my_user_id))
       this.setData({
@@ -46,8 +47,10 @@ Page({
   },
 
   async loadRate() {
-    const base = this.data.ledger.base_currency
     const code = this.curCode()
+    // 账本还没记过账：这笔的币种就是记账基准，不用换算
+    const base = this.data.ledger.base_locked ? this.data.ledger.base_currency : code
+    this.setData({ baseCur: base })
     if (code === base) {
       this.setData({ rate: 1, rateTime: '', rateFailed: false })
       return this.updatePreview()
@@ -71,7 +74,7 @@ Page({
   updatePreview() {
     const amt = parseFloat(this.data.amount) || 0
     const n = Object.keys(this.data.picked).filter(k => this.data.picked[k]).length
-    const base = this.data.ledger.base_currency
+    const base = this.data.baseCur
     const total = amt * this.effectiveRate()
     if (!amt || !n || !total) return this.setData({ preview: '' })
     const conv = this.curCode() === base ? '' : `≈ ${base} ${total.toFixed(2)}，`

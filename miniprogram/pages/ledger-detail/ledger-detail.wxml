@@ -6,7 +6,9 @@
   <view wx:elif="{{loading}}" class="loading-text">加载中...</view>
   <block wx:elif="{{ledger}}">
     <view class="ld-hero">
-      <view class="ld-hero-label">总支出（{{ledger.base_currency_name}}）</view>
+      <picker range="{{currencyLabels}}" value="{{curIndex}}" bindchange="onCurrency">
+        <view class="ld-hero-label">总支出 · 按 <text class="ld-cur">{{ledger.display_currency_name}} {{ledger.display_currency}} ▾</text> 结算</view>
+      </picker>
       <view class="ld-hero-total">{{ledger.totalText}}</view>
       <view class="ld-avatars">
         <view wx:for="{{ledger.members}}" wx:key="user_id" class="ld-avatar">
@@ -26,12 +28,13 @@
     <block wx:if="{{tab === 'settle'}}">
       <view class="card">
         <view class="card-title">谁给谁转多少</view>
+        <view wx:if="{{ledger.display_rate}}" class="ld-rate-note">按当前汇率 1 {{ledger.base_currency}} ≈ {{ledger.display_rate}} {{ledger.display_currency}} 换算（{{ledger.display_rate_at}} 更新）</view>
         <view wx:if="{{ledger.settlement.length === 0}}" class="ld-empty">{{ledger.expenses.length ? '大家已两清 🎉' : '还没记账'}}</view>
         <view wx:for="{{ledger.settlement}}" wx:key="index" class="ld-transfer">
           <text class="ld-who">{{item.from_name}}</text>
           <text class="ld-arrow">→ 转给 →</text>
           <text class="ld-who">{{item.to_name}}</text>
-          <text class="ld-amt">{{ledger.base_currency}} {{item.amountText}}</text>
+          <text class="ld-amt">{{ledger.display_currency}} {{item.amountText}}</text>
         </view>
       </view>
       <view class="card">
@@ -56,7 +59,7 @@
           {{item.payer_name}} 付 · {{item.participant_names.length}} 人平摊（{{item.participantsText}}）
         </view>
         <view class="ld-exp-row ld-exp-foot">
-          <text wx:if="{{item.currency !== ledger.base_currency}}">≈ {{ledger.base_currency}} {{item.baseText}}（汇率 {{item.rateText}}）</text>
+          <text wx:if="{{item.currency !== ledger.display_currency}}">≈ {{ledger.display_currency}} {{item.dispText}} · {{item.created_at}}</text>
           <text wx:else>{{item.created_at}}</text>
           <text wx:if="{{item.can_delete}}" class="ld-del" bindtap="delExpense" data-id="{{item.id}}">删除</text>
         </view>

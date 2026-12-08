@@ -146,7 +146,11 @@ def add_expense(db, ledger: Ledger, creator_id: int, title: str, amount, currenc
     if not participant_ids or not set(participant_ids) <= members:
         raise HTTPException(400, "请选择平摊的人（必须是账本成员）")
     amount_minor = to_minor(amount, currency)
-    if manual_rate is not None:
+    if ledger.base_currency is None:  # 第一笔账：它的币种就作为记账基准
+        ledger.base_currency = currency
+    if currency == ledger.base_currency:
+        rate = 1.0
+    elif manual_rate is not None:
         try:
             rate = float(manual_rate)
         except (TypeError, ValueError):
@@ -211,11 +215,21 @@ def settle(bal: dict) -> list:
     return out
 
 
-def ledger_view(db, ledger: Ledger, viewer_id: int) -> dict:
+def ledger_view(db, ledger: Ledger, viewer_id: int, display: str = None) -> dict:
+    """display：结算时想看的币种（随时可换）。记账基准 → display 按当前汇率换算；
+    每笔账在记账时已锁定到基准币种，换展示币种不改变谁欠谁的比例。"""
     ids = member_ids(db, ledger.id)
     users = {u.id: u for u in db.query(User).filter(User.id.in_(ids))} if ids else {}
     name = lambda uid: (users[uid].nickname if uid in users and users[uid].nickname else f"旅行者{uid}")
-    base = ledger.base_currency
+    display = check_currency(display) if display else None
+    base = ledger.base_currency or display or "CNY"
+    disp, factor, rate_at, fx_failed = display or base, 1.0, None, False
+    if disp != base:
+        try:
+            factor, rate_at = get_rate(db, base, disp)
+        except HTTPException:  # 拿不到汇率就退回按基准币种展示
+            disp, factor, fx_failed = base, 1.0, True
+    conv = lambda minor: round(from_minor(minor, base) * factor, decimals(disp))
     exps = db.query(LedgerExpense).filter_by(ledger_id=ledger.id) \
         .order_by(LedgerExpense.created_at.desc(), LedgerExpense.id.desc()).all()
     shares = {}
@@ -228,23 +242,30 @@ def ledger_view(db, ledger: Ledger, viewer_id: int) -> dict:
         "name": ledger.name,
         "base_currency": base,
         "base_currency_name": CURRENCY_NAMES.get(base, base),
+        "base_locked": ledger.base_currency is not None,  # False=还没记过账，第一笔的币种会成为基准
+        "display_currency": disp,
+        "display_currency_name": CURRENCY_NAMES.get(disp, disp),
+        "display_rate": factor if disp != base else None,
+        "display_rate_at": (rate_at + timedelta(hours=8)).strftime("%m-%d %H:%M") if rate_at else None,
+        "fx_failed": fx_failed,
         "invite_code": ledger.invite_code,
         "is_owner": ledger.owner_id == viewer_id,
         "my_user_id": viewer_id,
         "members": [{"user_id": uid, "nickname": name(uid),
                      "avatar_url": users[uid].avatar_url if uid in users else None,
-                     "balance": from_minor(bal.get(uid, 0), base)} for uid in ids],
+                     "balance": conv(bal.get(uid, 0))} for uid in ids],
         "expenses": [{
             "id": e.id, "title": e.title, "payer_id": e.payer_id, "payer_name": name(e.payer_id),
             "currency": e.currency, "amount": from_minor(e.amount_minor, e.currency),
             "rate": e.rate, "base_amount": from_minor(e.base_amount_minor, base),
+            "display_amount": conv(e.base_amount_minor),
             "participant_ids": sorted(shares.get(e.id, [])),
             "participant_names": [name(u) for u in sorted(shares.get(e.id, []))],
             "can_delete": viewer_id in (e.creator_id, ledger.owner_id),
             "created_at": e.created_at.strftime("%m-%d %H:%M") if e.created_at else "",
         } for e in exps],
-        "total": from_minor(sum(e.base_amount_minor for e in exps), base),
+        "total": conv(sum(e.base_amount_minor for e in exps)),
         "settlement": [{"from": t["from"], "from_name": name(t["from"]), "to": t["to"],
-                        "to_name": name(t["to"]), "amount": from_minor(t["amount_minor"], base)}
+                        "to_name": name(t["to"]), "amount": conv(t["amount_minor"])}
                        for t in settle(bal)],
     }

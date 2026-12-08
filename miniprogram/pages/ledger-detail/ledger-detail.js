@@ -9,7 +9,10 @@ Page({
     needLogin: false,
     loading: true,
     ledger: null,
-    tab: 'settle'
+    tab: 'settle',
+    currencies: [],
+    currencyLabels: [],
+    curIndex: 0
   },
 
   onLoad(options) {
@@ -43,21 +46,42 @@ Page({
     this.load()
   },
 
+  async loadCurrencies() {
+    if (this.data.currencies.length) return
+    try {
+      const res = await api.getCurrencies()
+      const list = (res && res.data) || []
+      this.setData({ currencies: list, currencyLabels: list.map(c => `${c.name} ${c.code}`) })
+    } catch (e) {}
+  },
+
+  // 结算币种随时可换：选了什么就按当前汇率换算成什么，记在本机（每个账本各记各的）
+  onCurrency(e) {
+    const c = this.data.currencies[Number(e.detail.value)]
+    if (!c) return
+    wx.setStorageSync(`ledger_view_cur_${this.data.id}`, c.code)
+    this.load()
+  },
+
   async load() {
     if (!this.data.id) return
+    this.loadCurrencies()
     try {
-      const res = await api.getLedger(this.data.id)
+      const res = await api.getLedger(this.data.id, wx.getStorageSync(`ledger_view_cur_${this.data.id}`) || '')
       if (res && res.success) {
         const ledger = res.data
-        const base = ledger.base_currency
-        ledger.totalText = fmt(ledger.total, base)
+        const disp = ledger.display_currency
+        ledger.totalText = fmt(ledger.total, disp)
         ledger.expenses = ledger.expenses.map(x => ({
-          ...x, participantsText: x.participant_names.join('、'), rateText: Number(x.rate.toPrecision(5)),
-          amountText: fmt(x.amount, x.currency), baseText: fmt(x.base_amount, base)
+          ...x, participantsText: x.participant_names.join('、'),
+          amountText: fmt(x.amount, x.currency), dispText: fmt(x.display_amount, disp)
         }))
-        ledger.settlement = ledger.settlement.map(t => ({ ...t, amountText: fmt(t.amount, base) }))
-        ledger.members = ledger.members.map(m => ({ ...m, balanceText: fmt(Math.abs(m.balance), base) }))
-        this.setData({ ledger, loading: false })
+        ledger.settlement = ledger.settlement.map(t => ({ ...t, amountText: fmt(t.amount, disp) }))
+        ledger.members = ledger.members.map(m => ({ ...m, balanceText: fmt(Math.abs(m.balance), disp) }))
+        if (ledger.display_rate) ledger.display_rate = Number(ledger.display_rate.toPrecision(5))
+        if (ledger.fx_failed) wx.showToast({ title: '汇率暂时获取不到，先按记账币种显示', icon: 'none' })
+        const curIndex = Math.max(0, this.data.currencies.findIndex(c => c.code === disp))
+        this.setData({ ledger, loading: false, curIndex })
         wx.setNavigationBarTitle({ title: ledger.name })
       } else {
         this.setData({ loading: false })

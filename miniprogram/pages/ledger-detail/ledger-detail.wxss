@@ -46,3 +46,6 @@
   position: fixed; left: 40rpx; right: 40rpx; bottom: 40rpx; text-align: center; width: auto;
   box-shadow: 0 10rpx 30rpx rgba(14, 165, 198, 0.35);
 }
+
+.ld-cur { font-weight: 600; text-decoration: underline; }
+.ld-rate-note { font-size: 22rpx; color: var(--c-text-muted); margin: -12rpx 0 12rpx; }

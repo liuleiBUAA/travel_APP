@@ -195,12 +195,12 @@ class UserMembership(Base):
 
 
 class Ledger(Base):
-    """AA 记账本：分享邀请码拉人，所有金额按 base_currency 结算"""
+    """AA 记账本：分享邀请码拉人。base_currency 是内部记账基准（第一笔账的币种），结算时可任选币种展示"""
     __tablename__ = "ledgers"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     name = Column(String(50), nullable=False, comment="账本名称")
-    base_currency = Column(String(3), nullable=False, default="CNY", comment="结算币种")
+    base_currency = Column(String(3), nullable=True, comment="记账基准币种：建账本时不用选，第一笔账记成什么币种就是什么")
     owner_id = Column(Integer, nullable=False, index=True, comment="创建人用户ID")
     invite_code = Column(String(32), nullable=False, unique=True, index=True, comment="分享邀请码")
     created_at = Column(DateTime, server_default=func.now())
