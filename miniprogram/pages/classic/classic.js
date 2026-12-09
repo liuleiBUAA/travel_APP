@@ -2,7 +2,7 @@ const api = require('../../utils/api')
 
 // 经典路线：现成的常规路线，照着走或在发布页删减城市
 Page({
-  data: { loading: true, groups: [] },
+  data: { loading: true, groups: [], active: 0 },
 
   async onLoad() {
     try {
@@ -18,6 +18,12 @@ Page({
       this.setData({ loading: false })
       wx.showToast({ title: '网络错误', icon: 'none' })
     }
+  },
+
+  // 顶部按地区切换，一次只看一个地区，不用往下滑很久
+  switchArea(e) {
+    this.setData({ active: Number(e.currentTarget.dataset.i) })
+    wx.pageScrollTo({ scrollTop: 0, duration: 0 })
   },
 
   open(e) {

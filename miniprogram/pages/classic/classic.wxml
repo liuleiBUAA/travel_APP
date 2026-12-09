@@ -1,8 +1,11 @@
 <view class="container">
   <view class="cl-tip">常规经典路线，每天怎么玩都写好了；照着走，或者带去发布页删减城市</view>
   <view wx:if="{{loading}}" class="loading-text">加载中...</view>
-  <block wx:for="{{groups}}" wx:for-item="g" wx:key="area">
-    <view class="cl-area">{{g.area}}</view>
+  <view wx:if="{{groups.length}}" class="cl-tabs">
+    <view wx:for="{{groups}}" wx:for-item="g" wx:key="area" class="cl-tab {{index === active ? 'cl-tab-on' : ''}}" bindtap="switchArea" data-i="{{index}}">{{g.area}}<text class="cl-tab-n">{{g.list.length}}</text></view>
+  </view>
+  <block wx:for="{{groups}}" wx:for-item="g" wx:for-index="gi" wx:key="area">
+    <block wx:if="{{gi === active}}">
     <view wx:for="{{g.list}}" wx:key="id" class="cl-card" bindtap="open" data-id="{{item.id}}">
       <image wx:if="{{item.coverUrl}}" class="cl-cover" src="{{item.coverUrl}}" mode="aspectFill" />
       <view wx:else class="cl-cover cl-cover-empty">🗺️</view>
@@ -12,5 +15,6 @@
         <view wx:if="{{item.best_months}}" class="cl-months">最佳月份：{{item.best_months}}</view>
       </view>
     </view>
+    </block>
   </block>
 </view>

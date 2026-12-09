@@ -8,3 +8,7 @@
 .cl-days { margin-left: 12rpx; font-size: 22rpx; color: #fff; background: var(--grad-primary); border-radius: 999rpx; padding: 2rpx 14rpx; font-weight: 500; }
 .cl-cities { font-size: 24rpx; color: var(--c-text-sub); margin-top: 10rpx; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .cl-months { font-size: 22rpx; color: var(--c-primary); margin-top: 8rpx; }
+.cl-tabs { position: sticky; top: 0; z-index: 10; display: flex; gap: 10rpx; overflow-x: auto; padding: 18rpx 0; background: var(--c-bg, #f5f7fa); }
+.cl-tab { flex: 0 0 auto; white-space: nowrap; font-size: 25rpx; color: var(--c-text-sub); background: var(--c-card); border-radius: 999rpx; padding: 10rpx 16rpx; box-shadow: var(--shadow-card); }
+.cl-tab-on { color: #fff; background: var(--grad-primary); font-weight: 600; }
+.cl-tab-n { margin-left: 6rpx; font-size: 20rpx; opacity: .8; }
