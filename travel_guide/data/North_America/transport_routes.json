@@ -4119,5 +4119,20 @@
   "檀香山→可爱岛": {
     "flight_time_hours": 0.5,
     "is_nonstop": true
+  },
+  "华盛顿州“海山冰川”大环线->阿拉斯加·夏季冰川": {
+    "distance_km": 2300,
+    "flight_time_hours": 3.5,
+    "note": "西雅图—安克雷奇直飞约3.5小时"
+  },
+  "阿拉斯加·夏季冰川->华盛顿州“海山冰川”大环线": {
+    "distance_km": 2300,
+    "flight_time_hours": 3.5,
+    "note": "西雅图—安克雷奇直飞约3.5小时"
+  },
+  "安克雷奇->西雅图": {
+    "distance_km": 2300,
+    "flight_time_hours": 3.5,
+    "note": "西雅图—安克雷奇直飞约3.5小时"
   }
 }

@@ -206,5 +206,84 @@
       "海岛海滨": 1.0,
       "小镇村落": 0.8
     }
+  },
+  "阿拉斯加·夏季冰川": {
+    "full_title": "🇺🇸 阿拉斯加·夏季冰川",
+    "best_season": "6-8月",
+    "itinerary": [
+      {
+        "day": "Day 1",
+        "activity": "安克雷奇市区",
+        "transport": "🚶 步行",
+        "stay": "安克雷奇"
+      },
+      {
+        "day": "Day 2",
+        "activity": "冰川徒步",
+        "transport": "🚗 自驾",
+        "stay": "安克雷奇"
+      },
+      {
+        "day": "Day 3",
+        "activity": "安克雷奇→迪纳利，Wonder Lake",
+        "transport": "🚗 自驾4h",
+        "stay": "Denali Park"
+      },
+      {
+        "day": "Day 4",
+        "activity": "野生动物观光，返回安克雷奇",
+        "transport": "🚗 自驾",
+        "stay": "安克雷奇"
+      },
+      {
+        "day": "Day 5",
+        "activity": "安克雷奇→基奈峡湾，Exit Glacier",
+        "transport": "🚗 自驾2.5h",
+        "stay": "Seward"
+      },
+      {
+        "day": "Day 6",
+        "activity": "游轮巡游，返回安克雷奇",
+        "transport": "🚗 自驾",
+        "stay": "安克雷奇"
+      }
+    ],
+    "loop_type": "loop",
+    "hub_city": "安克雷奇",
+    "end_city": "安克雷奇",
+    "tags": {
+      "自然风光": 1.0,
+      "海岛海滨": 0.7
+    }
+  },
+  "阿拉斯加·冬季极光": {
+    "full_title": "🇺🇸 阿拉斯加·冬季极光",
+    "best_season": "9-3月（极光）",
+    "itinerary": [
+      {
+        "day": "Day 1",
+        "activity": "市区、晚上追极光",
+        "transport": "-",
+        "stay": "费尔班克斯"
+      },
+      {
+        "day": "Day 2",
+        "activity": "白天自由活动、晚上追极光",
+        "transport": "-",
+        "stay": "费尔班克斯"
+      },
+      {
+        "day": "Day 3",
+        "activity": "珍娜温泉、晚上追极光",
+        "transport": "🚗 自驾",
+        "stay": "费尔班克斯"
+      }
+    ],
+    "loop_type": "loop",
+    "hub_city": "费尔班克斯",
+    "end_city": "费尔班克斯",
+    "tags": {
+      "自然风光": 1.0
+    }
   }
 }

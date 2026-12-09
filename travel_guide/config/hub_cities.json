@@ -188,6 +188,14 @@
     "基督城": {
       "region": "Oceania",
       "country": "新西兰"
+    },
+    "那不勒斯": {
+      "region": "Europe",
+      "country": "意大利"
+    },
+    "安克雷奇": {
+      "region": "North_America",
+      "country": "美国"
     }
   }
 }

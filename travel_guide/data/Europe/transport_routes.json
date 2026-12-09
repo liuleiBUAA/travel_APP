@@ -171,10 +171,11 @@
   "佛罗伦萨->威尼斯": {
     "distance_km": 204.1,
     "drive_time_hours": 3.12,
-    "train_time_hours": 4.25,
+    "train_time_hours": 2.1,
     "flight_time_hours": null,
     "flight_frequency_per_day": null,
-    "is_nonstop": false
+    "is_nonstop": false,
+    "note": "Frecciarossa 高铁约2小时05分"
   },
   "米兰->慕尼黑": {
     "distance_km": 349.1,
@@ -7266,5 +7267,31 @@
   "CK小镇->奥地利湖区": {
     "drive_time_hours": 3.0,
     "note": "拼车小巴（CK Shuttle 等）或自驾约3小时到巴德伊舍/哈尔施塔特"
+  },
+  "开罗->阿斯旺": {
+    "flight_time_hours": 1.4,
+    "note": "开罗飞阿斯旺约1小时25分"
+  },
+  "阿斯旺->卢克索": {
+    "drive_time_hours": 3.5,
+    "train_time_hours": 3.5,
+    "note": "火车/包车约3.5小时；也可坐尼罗河游轮3晚慢慢漂到卢克索"
+  },
+  "卢克索->赫尔格达": {
+    "drive_time_hours": 4.0,
+    "note": "包车或大巴约4小时"
+  },
+  "赫尔格达->迪拜": {
+    "flight_time_hours": 4.0,
+    "note": "多经开罗转机，直飞约3.5~4小时"
+  },
+  "斯德哥尔摩->挪威·南部峡湾经典": {
+    "flight_time_hours": 1.0,
+    "train_time_hours": 5.5,
+    "note": "斯德哥尔摩飞奥斯陆约1小时；火车约5.5小时"
+  },
+  "克里特岛->罗德岛": {
+    "flight_time_hours": 1.0,
+    "note": "伊拉克利翁飞罗德岛约1小时（班次少，也可经雅典转）"
   }
 }

@@ -7,7 +7,7 @@ Page({
   async onLoad() {
     try {
       const res = await api.getClassicRoutes()
-      const order = ['欧洲', '北美', '大洋洲', '东南亚']
+      const order = ['欧洲', '北美', '大洋洲', '东南亚', '中东·非洲']
       const by = {}
       ;((res && res.data) || []).forEach(r => {
         (by[r.area] = by[r.area] || []).push({ ...r, coverUrl: r.cover ? api.imageUrl(r.cover) : '', cityText: r.cities.map(c => c.replace('🔄 ', '')).join(' → ') })
