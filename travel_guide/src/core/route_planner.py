@@ -974,7 +974,7 @@ class TravelEngine:
 
         # 离开日
         last_stay = itinerary[-1]['stay'] if itinerary else actual_last_city
-        if last_stay == departure_hub:
+        if departure_hub in (last_stay, self.mapping.get(last_stay)):  # 最后住的地方本身就属于离开城市（如拉布安巴焦=科莫多）
             departure_activity = f'【离开日】从{last_stay}飞离'
         else:
             departure_activity = f'【离开日】从{last_stay}前往{departure_hub}，飞离'
