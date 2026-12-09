@@ -180,6 +180,14 @@
     "盐湖城": {
       "region": "North_America",
       "country": "美国"
+    },
+    "奥克兰": {
+      "region": "Oceania",
+      "country": "新西兰"
+    },
+    "基督城": {
+      "region": "Oceania",
+      "country": "新西兰"
     }
   }
 }

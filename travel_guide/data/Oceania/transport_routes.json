@@ -877,5 +877,10 @@
     "flight_time_hours": 1.3,
     "is_nonstop": true,
     "note": "飞霍巴特约1小时15分；也可坐 Spirit of Tasmania 夜渡轮到德文港（约10小时）"
+  },
+  "北岛->南岛": {
+    "flight_time_hours": 0.9,
+    "is_nonstop": true,
+    "note": "惠灵顿飞基督城约50分钟；也可坐渡轮到皮克顿约3.5小时"
   }
 }
