@@ -247,5 +247,88 @@
         "stay": "罗瓦涅米"
       }
     ]
+  },
+  "挪威·特罗姆瑟冬季极光": {
+    "full_title": "挪威·特罗姆瑟冬季极光",
+    "best_season": "1-3月（极光）",
+    "loop_type": "loop",
+    "hub_city": "特罗姆瑟",
+    "itinerary": [
+      {
+        "day": "Day 1",
+        "activity": "特罗姆瑟市区：北极大教堂、极地博物馆，傍晚坐缆车上Storsteinen看城市夜景，晚上第一次追极光",
+        "transport": "🚶 步行/缆车",
+        "stay": "特罗姆瑟"
+      },
+      {
+        "day": "Day 2",
+        "activity": "狗拉雪橇 + 萨米人驯鹿营地（喂驯鹿、帐篷里吃驯鹿肉汤），晚上跟团追极光",
+        "transport": "🚌 接送",
+        "stay": "特罗姆瑟"
+      },
+      {
+        "day": "Day 3",
+        "activity": "Kvaløya岛峡湾一日游（11-1月可改成出海看鲸鱼），晚上追极光",
+        "transport": "🚗 自驾/🚢 游船",
+        "stay": "特罗姆瑟"
+      },
+      {
+        "day": "Day 4",
+        "activity": "塞尼亚岛（Senja）一日游：Tungeneset、Bergsbotn雪山峡湾观景台",
+        "transport": "🚗 自驾",
+        "stay": "特罗姆瑟"
+      },
+      {
+        "day": "Day 5",
+        "activity": "上午北极水族馆（Polaria）、港口逛逛，下午飞罗弗敦（斯沃尔韦尔）",
+        "transport": "🚶 步行/✈️ 飞机",
+        "stay": "特罗姆瑟"
+      }
+    ],
+    "tags": {
+      "自然风光": 1.0
+    }
+  },
+  "挪威·罗弗敦群岛冬季": {
+    "full_title": "挪威·罗弗敦群岛冬季",
+    "best_season": "1-3月（极光）",
+    "loop_type": "loop",
+    "hub_city": "罗弗敦",
+    "itinerary": [
+      {
+        "day": "Day 1",
+        "activity": "斯沃尔韦尔港口、亨宁斯韦尔渔村和海上足球场，入住渔村小屋（Rorbuer）",
+        "transport": "🚗 自驾",
+        "stay": "罗弗敦"
+      },
+      {
+        "day": "Day 2",
+        "activity": "南部：雷纳Reine、Hamnøy桥头、Sakrisøy黄房子拍雪山渔村，冬天不爬Reinebringen（结冰危险）",
+        "transport": "🚗 自驾",
+        "stay": "罗弗敦"
+      },
+      {
+        "day": "Day 3",
+        "activity": "Uttakleiv、Haukland海滩、Ramberg白沙滩，晚上在海边等极光",
+        "transport": "🚗 自驾",
+        "stay": "罗弗敦"
+      },
+      {
+        "day": "Day 4",
+        "activity": "维京博物馆（Lofotr）、Å村鳕鱼干架子，晚上追极光",
+        "transport": "🚗 自驾",
+        "stay": "罗弗敦"
+      },
+      {
+        "day": "Day 5",
+        "activity": "查漏补缺，离开",
+        "transport": "🚗 自驾",
+        "stay": "罗弗敦"
+      }
+    ],
+    "tags": {
+      "自然风光": 1.0,
+      "海岛海滨": 0.7
+    }
   }
 }

@@ -196,6 +196,14 @@
     "安克雷奇": {
       "region": "North_America",
       "country": "美国"
+    },
+    "皇后镇": {
+      "region": "Oceania",
+      "country": "新西兰"
+    },
+    "特罗姆瑟": {
+      "region": "Europe",
+      "country": "挪威"
     }
   }
 }

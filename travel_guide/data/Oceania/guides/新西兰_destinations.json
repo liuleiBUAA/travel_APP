@@ -158,5 +158,66 @@
     "tags": {
       "户外探险": 0.9
     }
+  },
+  "新西兰南岛中线": {
+    "full_title": "新西兰南岛中线（皇后镇进基督城出）",
+    "best_season": "12-3月",
+    "loop_type": "linear",
+    "hub_city": "皇后镇",
+    "end_city": "基督城",
+    "itinerary": [
+      {
+        "day": "Day 1",
+        "activity": "皇后镇：天际缆车+滑板车、瓦卡蒂普湖边、Fergburger",
+        "transport": "🚶 步行",
+        "stay": "皇后镇"
+      },
+      {
+        "day": "Day 2",
+        "activity": "皇后镇：跳伞/蹦极/喷射快艇，下午箭镇",
+        "transport": "🚗 自驾",
+        "stay": "皇后镇"
+      },
+      {
+        "day": "Day 3",
+        "activity": "皇后镇→米尔福德峡湾→蒂阿瑙：游船、观光飞行",
+        "transport": "🚗 自驾4h+🚢",
+        "stay": "蒂阿瑙"
+      },
+      {
+        "day": "Day 4",
+        "activity": "蒂阿瑙→皇后镇：格林诺奇、瓦卡蒂普湖",
+        "transport": "🚗 自驾2.5h",
+        "stay": "皇后镇"
+      },
+      {
+        "day": "Day 5",
+        "activity": "皇后镇→瓦纳卡：孤独的树、迷宫世界，体力好可爬Roys Peak",
+        "transport": "🚗 自驾1h",
+        "stay": "瓦纳卡"
+      },
+      {
+        "day": "Day 6",
+        "activity": "瓦纳卡→库克山：普卡基湖、胡克峡谷步道",
+        "transport": "🚗 自驾2.5h",
+        "stay": "库克山/特威泽尔"
+      },
+      {
+        "day": "Day 7",
+        "activity": "库克山→蒂卡波：塔斯曼冰川湖，好牧羊人教堂，晚上观星",
+        "transport": "🚗 自驾1.2h",
+        "stay": "蒂卡波"
+      },
+      {
+        "day": "Day 8",
+        "activity": "蒂卡波→基督城：Astro Café，基督城市区、雅芳河撑船",
+        "transport": "🚗 自驾3h",
+        "stay": "基督城"
+      }
+    ],
+    "tags": {
+      "自然风光": 0.95,
+      "户外探险": 0.9
+    }
   }
 }
