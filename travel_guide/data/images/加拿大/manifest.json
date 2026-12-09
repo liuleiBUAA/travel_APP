@@ -1206,5 +1206,31 @@
     "artist": "",
     "source": "Wikimedia Commons",
     "extras": []
+  },
+  {
+    "city": "班夫国家公园",
+    "attraction": "翡翠湖",
+    "status": "ok",
+    "local": "补图/班夫国家公园_翡翠湖_1.jpg",
+    "license": "Pexels",
+    "artist": "Roshan sharma",
+    "commons_file": "pexels:32998752",
+    "source": "pexels:Emerald Lake Yoho National Park",
+    "extras": [
+      {
+        "local": "补图/班夫国家公园_翡翠湖_2.jpg",
+        "license": "Pexels",
+        "artist": "Jack Borno",
+        "commons_file": "pexels:36611906",
+        "source": "pexels:Emerald Lake Yoho National Park"
+      },
+      {
+        "local": "补图/班夫国家公园_翡翠湖_3.jpg",
+        "license": "Pexels",
+        "artist": "Ali Kazal",
+        "commons_file": "pexels:38442752",
+        "source": "pexels:Emerald Lake Yoho National Park"
+      }
+    ]
   }
 ]

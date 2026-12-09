@@ -57,7 +57,8 @@
       "name": "大浦柱状节理带",
       "order": 5,
       "tagline": "中文海边的六角形石柱海岸",
-      "has_detail": false
+      "has_detail": false,
+      "image_alias": "柱状节理带"
     },
     {
       "name": "天帝渊瀑布",

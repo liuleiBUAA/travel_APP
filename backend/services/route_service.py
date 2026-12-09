@@ -24,6 +24,9 @@ from src.core.recommend_smart import (
 
 
 # 小程序「东南亚」区域下的国家（用户要求日本、韩国也并进来，不再单列「亚洲」）
+IMAGE_CITY_ALIAS = {k: v for k, v in json.loads(
+    (Path(__file__).resolve().parents[2] / "travel_guide/config/image_city_alias.json").read_text(encoding="utf-8")).items()
+    if isinstance(v, list)}
 SEA_COUNTRIES = {"日本", "韩国", "泰国", "新加坡", "马来西亚", "印尼", "菲律宾", "马尔代夫"}
 
 
@@ -57,10 +60,16 @@ class RouteService:
         if cities:
             city_set = set(cities)
             city_set.update(self.city_mapping.get(c) for c in cities if self.city_mapping.get(c))
+            # 新拆出来的目的地（如「新西兰南岛中线」）沿用原目的地的图
+            for c in list(city_set):
+                city_set.update(IMAGE_CITY_ALIAS.get(c, []))
+        folders = index.folders_of(city_set) if city_set else None
         seen = set()  # 整个行程内同一张图只出现一次（跨天去重）
         guided_cities = set()  # 同一城市的攻略入口只在第一天出现
         for day in itinerary:
             images = index.match(day.get("activity", ""), seen=seen, cities=city_set)
+            if not images and folders:  # 本目的地没图时，在同一个国家的图库里找同名景点
+                images = index.match(day.get("activity", ""), seen=seen, folders=folders)
             if images:
                 day["images"] = images
             playbooks = pb_index.match(day.get("activity", ""))

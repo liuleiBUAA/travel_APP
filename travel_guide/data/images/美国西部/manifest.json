@@ -3071,5 +3071,31 @@
         "source": "pexels:Diablo Lake North Cascades"
       }
     ]
+  },
+  {
+    "city": "洛杉矶",
+    "attraction": "环球影城",
+    "status": "ok",
+    "local": "洛杉矶/洛杉矶环球影城_1.jpg",
+    "license": "Pexels",
+    "artist": "masbet christianto",
+    "commons_file": "pexels:5246036",
+    "source": "pexels:Universal Studios Hollywood",
+    "extras": [
+      {
+        "local": "洛杉矶/洛杉矶环球影城_2.jpg",
+        "license": "Pexels",
+        "artist": "Dave Harwood",
+        "commons_file": "pexels:1369466",
+        "source": "pexels:Universal Studios Hollywood"
+      },
+      {
+        "local": "洛杉矶/洛杉矶环球影城_3.jpg",
+        "license": "Pexels",
+        "artist": "Giona Mason",
+        "commons_file": "pexels:19045759",
+        "source": "pexels:Universal Studios Hollywood"
+      }
+    ]
   }
 ]

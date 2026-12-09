@@ -36,6 +36,7 @@ class ImageIndex:
                         # 所属目的地（manifest 的 city，与 *_destinations.json 的 key 一致），
                         # 用于按路线城市过滤，避免"老桥"（海德堡）挂到佛罗伦萨行程上
                         "_city": m.get("city", ""),
+                        "_folder": country,
                     }))
         self._entries.sort(key=lambda e: -len(e[0]))
         print(f"✅ [ImageIndex] 已加载 {len(self._entries)} 张景点图片")
@@ -48,7 +49,7 @@ class ImageIndex:
         for attraction, pic in self._entries:
             if attraction == name and pic["_src"] not in seen:
                 seen.add(pic["_src"])
-                result.append({k: v for k, v in pic.items() if k not in ("_src", "_city")})
+                result.append({k: v for k, v in pic.items() if k not in ("_src", "_city", "_folder")})
                 if len(result) >= limit:
                     break
         return result
@@ -58,12 +59,18 @@ class ImageIndex:
         pics = self.images_for(name, limit=1)
         return pics[0] if pics else None
 
-    def match(self, activity: str, limit: int = 3, seen: set = None, cities: set = None) -> List[Dict]:
+    def folders_of(self, cities: set) -> set:
+        """这些目的地的图存在哪几个国家目录里（按国家兜底取图用）。"""
+        return {pic["_folder"] for _, pic in self._entries if pic["_city"] in cities}
+
+    def match(self, activity: str, limit: int = 3, seen: set = None, cities: set = None,
+              folders: set = None) -> List[Dict]:
         """返回 activity 文本中出现的景点的图片，最多 limit 张。
 
         seen: 调用方传入并跨多次调用复用时，可实现跨天去重（同一张图整个行程只出现一次）。
         cities: 路线包含的目的地集合；传入时只挂这些目的地的图，
                 避免重名景点跨目的地误挂（海德堡"老桥"挂到佛罗伦萨）。
+        folders: 只在这些国家目录里找（按目的地找不到时的兜底，仍不跨国）。
         """
         if not activity:
             return []
@@ -74,10 +81,12 @@ class ImageIndex:
         for attraction, pic in self._entries:
             if cities is not None and pic["_city"] not in cities:
                 continue
+            if folders is not None and pic["_folder"] not in folders:
+                continue
             if attraction in activity and pic["_src"] not in seen and pic["name"] not in used_names:
                 seen.add(pic["_src"])
                 used_names.add(pic["name"])
-                result.append({k: v for k, v in pic.items() if k != "_src" and k != "_city"})
+                result.append({k: v for k, v in pic.items() if k not in ("_src", "_city", "_folder")})
                 if len(result) >= limit:
                     break
         return result

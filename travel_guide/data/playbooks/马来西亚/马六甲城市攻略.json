@@ -51,7 +51,8 @@
       "name": "马六甲河游船",
       "order": 4,
       "tagline": "坐船看两岸壁画和老房子，傍晚凉快",
-      "has_detail": false
+      "has_detail": false,
+      "image_alias": "马六甲河"
     },
     {
       "name": "鸡场街夜市",

@@ -898,5 +898,50 @@
     "artist": "",
     "source": "Wikimedia Commons",
     "extras": []
+  },
+  {
+    "city": "因特拉肯",
+    "attraction": "菲斯特",
+    "status": "ok",
+    "local": "补图/因特拉肯_菲斯特_1.jpg",
+    "license": "Pexels",
+    "artist": "allPhoto Bangkok",
+    "commons_file": "pexels:13612694",
+    "source": "pexels:Grindelwald First cliff walk",
+    "extras": [
+      {
+        "local": "补图/因特拉肯_菲斯特_2.jpg",
+        "license": "Pexels",
+        "artist": "allPhoto Bangkok",
+        "commons_file": "pexels:13612696",
+        "source": "pexels:Grindelwald First cliff walk"
+      }
+    ]
+  },
+  {
+    "city": "卢塞恩",
+    "attraction": "斯托斯山脊",
+    "status": "ok",
+    "local": "补图/卢塞恩_斯托斯山脊_1.jpg",
+    "license": "Pexels",
+    "artist": "Tushar Mahajan",
+    "commons_file": "pexels:39416022",
+    "source": "pexels:Stoos ridge Switzerland",
+    "extras": [
+      {
+        "local": "补图/卢塞恩_斯托斯山脊_2.jpg",
+        "license": "Pexels",
+        "artist": "Ilia Bronskiy",
+        "commons_file": "pexels:28829672",
+        "source": "pexels:Stoos ridge Switzerland"
+      },
+      {
+        "local": "补图/卢塞恩_斯托斯山脊_3.jpg",
+        "license": "Pexels",
+        "artist": "Jean-Paul Wettstein",
+        "commons_file": "pexels:32396289",
+        "source": "pexels:Stoos ridge Switzerland"
+      }
+    ]
   }
 ]
