@@ -5,14 +5,20 @@
     "itinerary": [
       {
         "day": "Day 1",
-        "activity": "美泉宫、霍夫堡",
-        "transport": "🚶 步行",
+        "activity": "美泉宫、霍夫堡（茜茜公主博物馆）",
+        "transport": "🚇 地铁",
         "stay": "维也纳"
       },
       {
         "day": "Day 2",
-        "activity": "斯蒂芬大教堂、纳许市场",
+        "activity": "斯蒂芬大教堂、国家图书馆（国家图书馆大厅）、国立歌剧院，晚上金色大厅音乐会",
         "transport": "🚶 步行",
+        "stay": "维也纳"
+      },
+      {
+        "day": "Day 3",
+        "activity": "卡尔教堂、艺术史博物馆、美景宫（克里姆特《吻》）、纳许市场",
+        "transport": "🚋 电车",
         "stay": "维也纳"
       }
     ],

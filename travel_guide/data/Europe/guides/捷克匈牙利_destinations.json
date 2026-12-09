@@ -26,13 +26,7 @@
     "itinerary": [
       {
         "day": "Day 1",
-        "activity": "国会大厦、链子桥",
-        "transport": "🚶 步行",
-        "stay": "布达佩斯"
-      },
-      {
-        "day": "Day 2",
-        "activity": "温泉浴场、城堡山",
+        "activity": "城堡山（渔人堡、马加什教堂）、链子桥、国会大厦，晚上多瑙河夜游船",
         "transport": "🚶 步行",
         "stay": "布达佩斯"
       }
