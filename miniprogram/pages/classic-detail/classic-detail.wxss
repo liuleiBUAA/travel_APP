@@ -16,3 +16,4 @@
 .cd-share { flex: 0 0 180rpx; width: auto; margin: 0 20rpx 0 0; font-size: 28rpx; color: var(--c-primary); background: var(--c-soft); border: none; border-radius: var(--radius-ctrl); padding: 20rpx 0; line-height: 1.4; }
 .cd-share::after { border: none; }
 .cd-use { flex: 1; width: auto; }
+.cd-months { font-size: 26rpx; color: var(--c-primary); margin-top: 12rpx; font-weight: 500; }

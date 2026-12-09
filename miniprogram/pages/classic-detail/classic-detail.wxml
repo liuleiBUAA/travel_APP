@@ -6,6 +6,7 @@
       <view class="cd-cities">
         <block wx:for="{{r.cityNames}}" wx:key="index"><text>{{item}}</text><text wx:if="{{index < r.cityNames.length - 1}}" class="cd-arrow">→</text></block>
       </view>
+      <view wx:if="{{r.best_months}}" class="cd-months">最佳月份：{{r.best_months}}</view>
       <view class="cd-note">另加到达、离开各 1 天（共 {{r.total_days}} 天）；城市之间优先坐火车</view>
     </view>
     <view class="card">

@@ -144,7 +144,7 @@
   },
   "洛杉矶->拉斯维加斯": {
     "distance_km": 367.6,
-    "drive_time_hours": null,
+    "drive_time_hours": 4.0,
     "train_time_hours": null,
     "flight_time_hours": 1.12,
     "flight_frequency_per_day": 10,

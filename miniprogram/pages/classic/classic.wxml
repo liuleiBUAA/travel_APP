@@ -9,6 +9,7 @@
       <view class="cl-info">
         <view class="cl-name">{{item.name}}<text class="cl-days">玩{{item.play_days}}天</text></view>
         <view class="cl-cities">{{item.cityText}}</view>
+        <view wx:if="{{item.best_months}}" class="cl-months">最佳月份：{{item.best_months}}</view>
       </view>
     </view>
   </block>

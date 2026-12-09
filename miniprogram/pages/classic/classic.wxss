@@ -7,3 +7,4 @@
 .cl-name { font-size: 30rpx; font-weight: 600; color: var(--c-text); }
 .cl-days { margin-left: 12rpx; font-size: 22rpx; color: #fff; background: var(--grad-primary); border-radius: 999rpx; padding: 2rpx 14rpx; font-weight: 500; }
 .cl-cities { font-size: 24rpx; color: var(--c-text-sub); margin-top: 10rpx; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cl-months { font-size: 22rpx; color: var(--c-primary); margin-top: 8rpx; }

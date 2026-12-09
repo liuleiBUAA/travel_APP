@@ -42,5 +42,5 @@ def list_all():
     out = []
     for r in _routes():
         d = get(r["id"])
-        out.append({k: d[k] for k in ("id", "name", "area", "cities", "total_days", "play_days", "cover")})
+        out.append({k: d[k] for k in ("id", "name", "area", "cities", "best_months", "total_days", "play_days", "cover")})
     return out
