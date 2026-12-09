@@ -96,10 +96,11 @@
   "纽约->波士顿": {
     "distance_km": 306.1,
     "drive_time_hours": null,
-    "train_time_hours": null,
+    "train_time_hours": 3.8,
     "flight_time_hours": 1.17,
     "flight_frequency_per_day": 24,
-    "has_nonstop": true
+    "has_nonstop": true,
+    "note": "Amtrak 火车约3小时50分（Acela 更快）"
   },
   "纽约->华盛顿": {
     "distance_km": 327.6,
