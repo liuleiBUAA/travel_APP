@@ -102,6 +102,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# 静态图片（景点图/交通图/用户上传图）文件名不变内容就不变：让手机缓存 30 天，第二次打开不用再下载。
+# 注意：以后换图请换文件名，同名覆盖的话已缓存的手机最多 30 天后才看到新图。
+STATIC_CACHE_SECONDS = 30 * 24 * 3600
+
+
+@app.middleware("http")
+async def cache_static_images(request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/api/static/") and response.status_code in (200, 304):
+        response.headers["Cache-Control"] = f"public, max-age={STATIC_CACHE_SECONDS}"
+    return response
+
+
 # 初始化数据库
 init_db()
 

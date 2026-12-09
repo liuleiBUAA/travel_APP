@@ -32,6 +32,20 @@ function request(url, method, data) {
   })
 }
 
+// 很少变的数据（经典路线）存在手机本地，有效期内再打开直接用，不走网络
+const CACHE_TTL = 24 * 3600 * 1000
+function cachedRequest(url) {
+  const key = 'cache:' + url
+  const hit = wx.getStorageSync(key)
+  if (hit && Date.now() - hit.t < CACHE_TTL) return Promise.resolve(hit.data)
+  return request(url).then(data => {
+    if (data && data.success) {
+      try { wx.setStorageSync(key, { t: Date.now(), data }) } catch (e) { /* 本地存储满了就不缓存 */ }
+    }
+    return data
+  })
+}
+
 // 后端返回的图片路径是 /api/static/... 的相对路径，拼上域名
 const ORIGIN = BASE_URL.replace(/\/api$/, '')
 function imageUrl(path) {
@@ -123,10 +137,10 @@ module.exports = {
     return request(`/companions/list?limit=${limit || 20}`)
   },
   getClassicRoutes() {
-    return request('/classic-routes')
+    return cachedRequest('/classic-routes')
   },
   getClassicRoute(id) {
-    return request(`/classic-routes/${encodeURIComponent(id)}`)
+    return cachedRequest(`/classic-routes/${encodeURIComponent(id)}`)
   },
   listHotCompanions(limit) {
     return request(`/companions/list?sort=hot&limit=${limit || 30}`)

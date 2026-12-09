@@ -22,4 +22,7 @@ def test_classic_routes_all_generate(env):
     assert {'羚羊谷', '黄石国家公园', '大提顿国家公园'} <= linked          # 美西国家公园都能点开
     pb = client.get('/api/attractions/playbook?name=羚羊谷').json()['playbook']
     assert pb.get('hero')                                                 # 图库名不同也能靠 image_alias 取到图
+    img = client.get(pb['hero'])
+    assert img.status_code == 200 and 'max-age=2592000' in img.headers.get('cache-control', '')   # 图片让手机缓存 30 天
+    assert 'max-age' not in client.get('/api/classic-routes').headers.get('cache-control', '')     # 接口数据不加
     assert client.get('/api/classic-routes/nope').status_code == 404
