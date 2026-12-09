@@ -205,6 +205,10 @@
         <view class="pv-day-head">Day {{item.day}}<text wx:if="{{item.stay && item.stay !== '-'}}" class="pv-stay"> · 住{{item.stay}}</text></view>
         <view class="pv-act">{{item.activity}}</view>
         <view wx:if="{{item.transport}}" class="pv-tr">{{item.transport}}</view>
+        <view wx:if="{{item.city_guide || (item.playbooks && item.playbooks.length)}}" class="day-playbooks">
+          <view wx:if="{{item.city_guide}}" class="playbook-link city-guide-link" catchtap="openPlaybook" data-name="{{item.city_guide.name}}">🏙 {{item.city_guide.name}}城市攻略 ›</view>
+          <view wx:for="{{item.playbooks}}" wx:for-item="pb" wx:key="name" class="playbook-link" catchtap="openPlaybook" data-name="{{pb.name}}">📖 {{pb.name}}玩法 ›</view>
+        </view>
       </view>
     </block>
     <view wx:else class="pv-hint">选好城市后点上面按钮，先看看每天怎么玩、城市之间怎么走；不满意就加减城市或调顺序再生成</view>

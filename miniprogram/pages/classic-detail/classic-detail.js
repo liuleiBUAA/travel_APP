@@ -21,6 +21,10 @@ Page({
     }
   },
 
+  openPlaybook(e) {
+    wx.navigateTo({ url: `/pages/attraction/attraction?name=${encodeURIComponent(e.currentTarget.dataset.name)}` })
+  },
+
   // 照这条路线去：城市按原顺序带进发布页，在那里删减城市 → 生成攻略看看 → 发布
   useRoute() {
     app.globalData.selectedCities = this.data.r.cities.slice()

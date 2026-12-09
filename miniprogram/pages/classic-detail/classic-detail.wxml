@@ -14,6 +14,10 @@
         <view class="cd-day-head">Day {{item.day}}<text wx:if="{{item.stay && item.stay !== '-'}}" class="cd-stay"> · 住{{item.stay}}</text></view>
         <view class="cd-act">{{item.activity}}</view>
         <view wx:if="{{item.transport}}" class="cd-tr">{{item.transport}}</view>
+        <view wx:if="{{item.city_guide || (item.playbooks && item.playbooks.length)}}" class="day-playbooks">
+          <view wx:if="{{item.city_guide}}" class="playbook-link city-guide-link" catchtap="openPlaybook" data-name="{{item.city_guide.name}}">🏙 {{item.city_guide.name}}城市攻略 ›</view>
+          <view wx:for="{{item.playbooks}}" wx:for-item="pb" wx:key="name" class="playbook-link" catchtap="openPlaybook" data-name="{{pb.name}}">📖 {{pb.name}}玩法 ›</view>
+        </view>
         <view wx:if="{{item.imgs.length}}" class="cd-imgs">
           <image wx:for="{{item.imgs}}" wx:for-item="u" wx:key="*this" class="cd-img" src="{{u}}" mode="aspectFill" />
         </view>

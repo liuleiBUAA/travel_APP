@@ -271,6 +271,10 @@ Page({
     }
   },
 
+  openPlaybook(e) {
+    wx.navigateTo({ url: `/pages/attraction/attraction?name=${encodeURIComponent(e.currentTarget.dataset.name)}` })
+  },
+
   onReport() { safety.report('companion', this.data.companionId) },
 
   async onBlock() {

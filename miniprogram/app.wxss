@@ -243,3 +243,8 @@ page {
 .win-row .win-label { flex: 0 0 190rpx; white-space: nowrap; }
 .win-row slider { flex: 1; margin: 0 8rpx; }
 .win-sum { font-size: 24rpx; color: var(--c-primary); margin: 4rpx 0 12rpx; }
+
+/* 行程里的「城市攻略 / 景点玩法」入口（做攻略、经典路线、收藏、发布预览、行程详情共用） */
+.day-playbooks { display: flex; flex-wrap: wrap; gap: 12rpx; margin: 10rpx 0; }
+.playbook-link { font-size: 24rpx; color: var(--c-primary); background: rgba(14, 165, 198, 0.08); border-radius: 999rpx; padding: 6rpx 20rpx; }
+.city-guide-link { background: rgba(14, 165, 198, 0.16); font-weight: 500; }

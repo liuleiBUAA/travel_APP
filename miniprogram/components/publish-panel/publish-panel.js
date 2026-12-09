@@ -171,6 +171,10 @@ Component({
       this.setData({ winText: windowText(this.data.travelDate, this.data.flexBefore, this.data.flexAfter) })
     },
 
+    openPlaybook(e) {
+      wx.navigateTo({ url: `/pages/attraction/attraction?name=${encodeURIComponent(e.currentTarget.dataset.name)}` })
+    },
+
     // ---- 攻略预览 ----
     routeParams() {
       const d = this.data

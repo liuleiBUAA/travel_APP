@@ -122,6 +122,10 @@
               <view wx:if="{{item.activity || item.activities}}" class="day-row"><text class="day-label">活动</text><text class="day-value">{{item.activity || item.activities}}</text></view>
               <view wx:if="{{item.transport}}" class="day-row"><text class="day-label">交通</text><text class="day-value">{{item.transport}}</text></view>
               <view wx:if="{{item.accommodation}}" class="day-row"><text class="day-label">住宿</text><text class="day-value">{{item.accommodation}}</text></view>
+              <view wx:if="{{item.city_guide || (item.playbooks && item.playbooks.length)}}" class="day-playbooks">
+                <view wx:if="{{item.city_guide}}" class="playbook-link city-guide-link" catchtap="openPlaybook" data-name="{{item.city_guide.name}}">🏙 {{item.city_guide.name}}城市攻略 ›</view>
+                <view wx:for="{{item.playbooks}}" wx:for-item="pb" wx:key="name" class="playbook-link" catchtap="openPlaybook" data-name="{{pb.name}}">📖 {{pb.name}}玩法 ›</view>
+              </view>
             </view>
           </view>
         </block>

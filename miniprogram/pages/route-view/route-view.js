@@ -31,6 +31,10 @@ Page({
     wx.previewImage({ urls: this.data.images, current: this.data.images[Number(e.currentTarget.dataset.index)] })
   },
 
+  openPlaybook(e) {
+    wx.navigateTo({ url: `/pages/attraction/attraction?name=${encodeURIComponent(e.currentTarget.dataset.name)}` })
+  },
+
   goOriginal() {
     wx.navigateTo({ url: `/pages/trip-detail/trip-detail?id=${this.data.fav.companion_id}` })
   },
