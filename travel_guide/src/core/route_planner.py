@@ -126,7 +126,11 @@ class TravelEngine:
     def _lookup_edge(self, c1, c2):
         for k in [f"{c1}->{c2}", f"{c2}->{c1}", f"{c1}→{c2}", f"{c2}→{c1}"]:
             if k in self.trans_db:
-                return self.trans_db[k]
+                e = self.trans_db[k]
+                # 渡轮按火车同样的规则比较（5 小时内优先），展示时标成渡轮
+                if e.get("ferry_time_hours") and not e.get("train_time_hours"):
+                    return {**e, "train_time_hours": e["ferry_time_hours"], "_ferry": True}
+                return e
         return None
 
     def _edge_min_time(self, edge):
@@ -210,7 +214,7 @@ class TravelEngine:
         if flight_actual and abs(min_time - flight_actual) < 0.01:
             return f"{flight_actual:.2f}h飞机（{flight_t:.2f}h飞行 + {OVERHEAD_TXT}）"
         elif train_t and abs(min_time - train_t) < 0.01:
-            return f"{min_time:.2f}h火车"
+            return f"{min_time:.2f}h{'渡轮' if edge.get('_ferry') else '火车'}"
         elif drive_t and abs(min_time - drive_t) < 0.01:
             return f"{min_time:.2f}h自驾"
         else:
@@ -244,6 +248,8 @@ class TravelEngine:
         elif flight_t < 99 and abs(real_min_t - flight_actual) < 0.01:
             return f"✈️ {route_label}飞机约 {flight_actual:.2f}h（{flight_t:.2f}h飞行 + {OVERHEAD_TXT}）"
         elif abs(real_min_t - train_t) < 0.01 or (train_t < 99 and real_min_t <= train_t * 1.01):
+            if t.get('ferry'):
+                return f"⛴ {route_label}渡轮约 {t['train']}h"
             return f"🚆 {route_label}火车约 {t['train']}h" if t['train'] else f"🚆 {route_label}火车 -h"
         elif abs(real_min_t - drive_t) < 0.01 or (drive_t < 99 and real_min_t <= drive_t * 1.01):
             return f"🚗 {route_label}自驾约 {t['drive']}h" if t['drive'] else f"🚗 {route_label}自驾 -h"
@@ -269,6 +275,8 @@ class TravelEngine:
         if flight_t < 99 and abs(real_min_t - flight_actual) < 0.01:
             return f"✈️ {route_label}飞机 {flight_actual:.2f}h（{flight_t:.2f}h飞行 + {OVERHEAD_TXT}）"
         if abs(real_min_t - train_t) < 0.01 or (train_t < 99 and real_min_t <= train_t * 1.01):
+            if t.get('ferry'):
+                return f"⛴ {route_label}渡轮 {t['train']}h"
             return f"🚆 {route_label}火车 {t['train']}h" if t['train'] else f"🚆 {route_label}火车 -h"
         elif abs(real_min_t - drive_t) < 0.01 or (drive_t < 99 and real_min_t <= drive_t * 1.01):
             return f"🚗 {route_label}自驾 {t['drive']}h" if t['drive'] else f"🚗 {route_label}自驾 -h"
@@ -293,6 +301,7 @@ class TravelEngine:
             direct_result = {"train": edge.get("train_time_hours"),
                              "drive": edge.get("drive_time_hours"),
                              "flight": edge.get("flight_time_hours"),
+                             "ferry": edge.get("_ferry", False),
                              "note": edge.get("note", "")}
             if direct_min_t <= self.same_day_max_hours:
                 return direct_result
@@ -381,6 +390,7 @@ class TravelEngine:
                     best_result = {"train": e1.get("train_time_hours"),
                                    "drive": e1.get("drive_time_hours"),
                                    "flight": e1.get("flight_time_hours"),
+                                   "ferry": e1.get("_ferry", False),
                                    "note": f"到{hub}"}
         return best_result
 

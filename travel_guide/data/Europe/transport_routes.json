@@ -101,8 +101,9 @@
     "train_time_hours": null,
     "flight_time_hours": 0.75,
     "flight_frequency_per_day": 6,
-    "ferry_time_hours": 3.5,
-    "is_nonstop": true
+    "ferry_time_hours": 2.5,
+    "is_nonstop": true,
+    "note": "比雷埃夫斯/拉菲纳港快船约2.5小时；也可飞45分钟"
   },
   "巴塞罗那->帕尔马": {
     "distance_km": 206.4,
@@ -596,10 +597,11 @@
   "慕尼黑->柏林": {
     "distance_km": 503.8,
     "drive_time_hours": null,
-    "train_time_hours": null,
+    "train_time_hours": 4.0,
     "flight_time_hours": 1.17,
     "flight_frequency_per_day": 15,
-    "is_nonstop": true
+    "is_nonstop": true,
+    "note": "ICE 高铁约4小时"
   },
   "慕尼黑->罗马": {
     "distance_km": 697.6,
@@ -7293,5 +7295,39 @@
   "克里特岛->罗德岛": {
     "flight_time_hours": 1.0,
     "note": "伊拉克利翁飞罗德岛约1小时（班次少，也可经雅典转）"
+  },
+  "萨格勒布->十六湖": {
+    "drive_time_hours": 2.0,
+    "note": "自驾/大巴约2小时"
+  },
+  "十六湖->扎达尔": {
+    "drive_time_hours": 2.0,
+    "note": "自驾/大巴约2小时"
+  },
+  "斯普利特->杜布罗夫尼克": {
+    "drive_time_hours": 4.0,
+    "ferry_time_hours": 4.5,
+    "note": "自驾/大巴约4小时（途经波黑一小段，带护照）；夏季也有快船约4.5小时"
+  },
+  "卡帕多奇亚->安塔利亚": {
+    "drive_time_hours": 6.0,
+    "note": "自驾约6小时；也可开塞利飞伊斯坦布尔转安塔利亚"
+  },
+  "安塔利亚->费特希耶": {
+    "drive_time_hours": 3.5,
+    "note": "沿海公路自驾约3.5小时"
+  },
+  "米克诺斯->圣托里尼": {
+    "ferry_time_hours": 2.5,
+    "note": "快船约2~2.5小时"
+  },
+  "圣托里尼->克里特岛": {
+    "ferry_time_hours": 2.0,
+    "note": "快船到伊拉克利翁约2小时"
+  },
+  "牛津->英国湖区": {
+    "train_time_hours": 3.5,
+    "drive_time_hours": 4.0,
+    "note": "经伯明翰转车到 Oxenholme/温德米尔约3.5小时"
   }
 }
