@@ -1329,5 +1329,50 @@
     "artist": "",
     "source": "Wikimedia Commons",
     "extras": []
+  },
+  {
+    "city": "基督城",
+    "attraction": "基督城",
+    "status": "ok",
+    "local": "补图/基督城_1.jpg",
+    "license": "Pexels",
+    "artist": "Donovan Kelly",
+    "commons_file": "pexels:18163773",
+    "source": "pexels:Christchurch New Zealand Avon river",
+    "extras": [
+      {
+        "local": "补图/基督城_2.jpg",
+        "license": "Pexels",
+        "artist": "Petra Reid",
+        "commons_file": "pexels:27105121",
+        "source": "pexels:Christchurch New Zealand Avon river"
+      }
+    ]
+  },
+  {
+    "city": "蒂卡波",
+    "attraction": "蒂卡波",
+    "status": "ok",
+    "local": "补图/蒂卡波_1.jpg",
+    "license": "Pexels",
+    "artist": "Pixabay",
+    "commons_file": "pexels:417315",
+    "source": "pexels:Lake Tekapo Church of Good Shepherd",
+    "extras": [
+      {
+        "local": "补图/蒂卡波_2.jpg",
+        "license": "Pexels",
+        "artist": "VISAL VIJAYAN",
+        "commons_file": "pexels:35391847",
+        "source": "pexels:Lake Tekapo Church of Good Shepherd"
+      },
+      {
+        "local": "补图/蒂卡波_3.jpg",
+        "license": "Pexels",
+        "artist": "飞 谢",
+        "commons_file": "pexels:10115962",
+        "source": "pexels:Lake Tekapo Church of Good Shepherd"
+      }
+    ]
   }
 ]

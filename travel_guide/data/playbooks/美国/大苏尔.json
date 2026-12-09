@@ -1,0 +1,149 @@
+{
+  "name": "大苏尔",
+  "type": "attraction",
+  "aliases": [
+    "大苏尔",
+    "Big Sur",
+    "Bixby Bridge",
+    "大瑟尔"
+  ],
+  "city": "大苏尔",
+  "country": "美国",
+  "summary": "Big Sur 不是城镇，而是一片区域的统称，游客可简单理解为蒙特雷到 San Luis Obispo 小镇之间的区域，以蜿蜒的海景公路著称，是一号公路中最令人难忘的路段。",
+  "facts": [
+    {
+      "k": "区域范围",
+      "v": "蒙特雷到 San Luis Obispo 小镇之间",
+      "sub": "严格地讲并不准确，仅供游客简单理解"
+    },
+    {
+      "k": "驾车用时",
+      "v": "不停车驾驶约需4.5小时",
+      "sub": "走走停停，可安排一天游玩"
+    },
+    {
+      "k": "危险路段限速",
+      "v": "25英里",
+      "sub": ""
+    },
+    {
+      "k": "Bixby Bridge",
+      "v": "1932年竣工，79米高，213米长",
+      "sub": "玩10-15分钟，非常适合拍照"
+    },
+    {
+      "k": "Pfeiffer Beach 门票",
+      "v": "15美金/车",
+      "sub": "玩约30分钟"
+    },
+    {
+      "k": "McWay Falls",
+      "v": "25米高的小瀑布，门票10美金/车",
+      "sub": "在 Julia Pfeiffer Burns State Park 内，玩约15分钟"
+    },
+    {
+      "k": "象海豹",
+      "v": "如今已是17000头象海豹的家",
+      "sub": "1990年11月25号在 Piedras Blancas lighthouse 灯塔附近发现20多只；1月底/4月底/10月底数量最多"
+    },
+    {
+      "k": "Hearst Castle 建造年代",
+      "v": "1919-1947年",
+      "sub": "主宅115间房，127英亩花园，2个游泳池，另有私人动物园、私人影院和网球场"
+    },
+    {
+      "k": "Hearst Castle 门票",
+      "v": "成人35美金起，儿童18美金起",
+      "sub": "无需预订；8:00开始售票，第一个团队9:00出发；感恩节/圣诞/新年休息"
+    },
+    {
+      "k": "Hearst Castle 参观时长",
+      "v": "城堡参观70分钟，团队巴士/准备时间1小时，总共需2小时",
+      "sub": ""
+    },
+    {
+      "k": "Morro Bay 海獭",
+      "v": "有50多只野生海獭",
+      "sub": "玩15-30分钟，免费停车"
+    }
+  ],
+  "route": [
+    "蒙特雷",
+    "卡梅尔小镇",
+    "Big Sur（一号公路）",
+    "San Luis Obispo / Pismo 海滩"
+  ],
+  "route_note": "Big Sur 以自驾为主，沿一号公路游览。不停车驾驶约需4.5小时，走走停停可安排一天。从北向南行驶，建议住南边的 San Luis Obispo 小镇或 Pismo 海滩（选择多）；从南向北行驶，建议住北边的蒙特雷（选择多）或者卡梅尔小镇（环境好，略贵）。如果驾龄短或当天雾大，可以改走101公路（无风景，但速度快）。Bixby Bridge：在桥西北侧停车，下车观景，地址 Bixby Bridge Vista Point, 39020 Coast Rd，附近有警察出没，乱停车会被罚单。Pfeiffer Beach：请定位 Pfeiffer Beach 或在 GPS 上定位 Sycamore Canyon Road；在1号公路驾车时，要留意黄色牌子，上面写有 Narrow Road 等，从这里拐入 Sycamore Canyon Road，这是一条2英里长的窄路，尽头有收费站收15美金停车费；如果停车场满了，会要求开回1号公路，不能原地等待，也不能走进去。McWay Falls：地址 McWay Waterfall Trailhead，通过停车场内的隧道走到观景点。Elephant Seal Vista Point：免费停车，地址 Elephant Seal Vista Point, San Simeon。Hearst Castle：地址 Hearst Castle Visitor Center, 700 Hearst Castle Rd, San Simeon，游客停车后换乘团队巴士上山。Morro Bay T Pier：免费停车，地址 1185 Embarcadero, Morro Bay。Paso Robles 并不在一号公路沿线，需绕路前往，Sensorio 地址 4380 CA-46, Paso Robles, CA 93446，温泉地址 800 Clubhouse Dr, Paso Robles, CA。",
+  "price": "",
+  "activities": [
+    {
+      "name": "Bixby Bridge 大桥",
+      "price": "",
+      "detail": "1932年竣工，79米高，213米长，非常适合拍照。玩10-15分钟，在桥西北侧停车，下车观景即可，附近有警察出没，乱停车一定会喜迎罚单。"
+    },
+    {
+      "name": "Pfeiffer Beach 紫沙滩",
+      "price": "15美金/车",
+      "detail": "部分区域呈现淡紫色的沙滩，天气好时能拍到唯美夕阳，允许带狗。玩30分钟，散步、看夕阳。沙滩只有一小部分是紫色，是雨水将附近山上的某种矿物质冲下来的结果。12月中到1月中到访，光线会正好穿过沙滩前的 Keyhole Arch，建议提前2小时进入沙滩，车位非常抢手。"
+    },
+    {
+      "name": "McWay Falls 入海瀑布",
+      "price": "10美金/车",
+      "detail": "25米高的小瀑布，瀑布的水直接流入大海。瀑布只能远看，禁止进入沙滩（前土地主人将这里捐赠给政府时，附加了不允许游客接近的要求，以保护环境）。玩15分钟，通过停车场内的隧道，走到观景点遥望小瀑布，有些同学觉得不值。"
+    },
+    {
+      "name": "Elephant Seal Vista Point 象海豹海滩",
+      "price": "免费停车",
+      "detail": "玩15分钟，停车就可以观赏，全年都有象海豹，1月底/4月底/10月底数量最多。"
+    },
+    {
+      "name": "Hearst Castle 赫斯特城堡",
+      "price": "成人35美金起，儿童18美金起",
+      "detail": "美西最著名的城堡，建于1919-1947年，曾是报业大亨 William Randolph Hearst 的家，1958年后由 California State Park 管理。城堡建在山上，游客停车后换乘团队巴士上山；城堡内只能跟团参观，有多种团队可选，多数同学会选70分钟的 The Grand Rooms Tour，参观 main house 的主要房间、室外花园和泳池。参观过程中没有卫生间，请在游客中心解决。"
+    },
+    {
+      "name": "Morro Bay T Pier 看海獭",
+      "price": "免费停车",
+      "detail": "玩15-30分钟。全年都可以看到海獭，10月-1月有很高概率看到海獭宝宝；一天中大部分时间都能看到，但上午10点前水面平静，更容易看到海獭仰躺在水面上。旁边的 Morro Rock 也是海獭常出没的地方。"
+    },
+    {
+      "name": "Sensorio 灯光装置展（Paso Robles）",
+      "price": "约65美金",
+      "detail": "由 Field of Light，DIMENSIONS 等几个展区构成，光纤灯群不会变色/闪烁，但会随风摇摆，像会发光的植物。开放日期多为周四到周日，建议预订；禁止带食物入场，现场有卖热狗/三明治。"
+    },
+    {
+      "name": "River Oaks Hot Springs Spa 温泉（Paso Robles）",
+      "price": "Artesian Mineral Spas 28美金/人/60分钟；Sip & Soak 套餐65美金",
+      "detail": "天然温泉水，景色和卫生条件都不错。营业时间9am - 9pm，必须电话预订 805.238.4600，有更衣室/淋浴设施，毛巾3美金。"
+    }
+  ],
+  "tips": [
+    "危险路段限速25英里",
+    "6月到8月的上午很可能有雾，午后才会驱散",
+    "中途有加油站，但油价偏贵",
+    "日间驾驶，也可以把车灯打开，更安全",
+    "驾龄短或当天雾大，可改走101公路（无风景，但速度快）",
+    "Pfeiffer Beach 停车场满了会被要求开回1号公路，不能原地等待",
+    "Pfeiffer Beach 返回一号公路向南驾车10分钟内有两家海景餐厅：Nepenthe（汉堡/三明治等，不能预订，11:30am - 10pm）和 Sierra Mar（午餐 prix fixe $75，目前必须预订，12am - 2pm，5.30pm - 9pm）",
+    "McWay Falls 摄影需要长焦 + 天气好才有较好效果",
+    "Hearst Castle 参观过程中没有卫生间，请在游客中心解决",
+    "Morro Bay 的海獭和水獭不是一种动物，海獭更胖，更萌，更喜欢仰躺在水上",
+    "Paso Robles 小镇住宿可选 La Quinta Inn and Suites-Paso Robles 或 Adelaide Inn"
+  ],
+  "sections": [
+    {
+      "title": "象海豹冷知识",
+      "content": "象海豹的名称源于它们的长鼻子。成年雄性象海豹约重5吨，雌性约800公斤，雄性会开后宫，数量是40-50名。象海豹是食肉动物，可潜水两小时不呼吸，天敌是逆戟鲸。"
+    },
+    {
+      "title": "赫斯特城堡背后的故事",
+      "content": "大亨 Hearst 很有钱，拥有至少2个矿山，约28家日报，6-10个广播电台，1个电影公司等，但是维护城堡费用过高，后代就将它捐赠给政府了，但城堡周边的数万英亩土地还是他们家族的，作为牧场运营。大亨有老婆和5个儿子，但这个城堡是他和情人用的，情人是好莱坞小明星 Marion，Hearst 第一次遇到她时，他53岁，她19岁。他老婆只在这里住过一次就不来了，但拒绝离婚。两人的关系维持了30多年，直到大亨88岁去世；大萧条时期大亨遇到严重财务危机，Marion 卖珠宝/股票/债券，凑了100万帮大亨争取到了几周的重组时间；大亨去世后，Marion 没有继承房产/庄园，并主动放弃了大部分遗产。"
+    },
+    {
+      "title": "Morro Bay 海獭备注",
+      "content": "这里的海獭是野生的，有50多只。它们以海胆/螃蟹/蛤蜊/章鱼等为食，平均寿命15-20年。远处的『山』是 Morro Rock。"
+    }
+  ],
+  "duration": "不停车驾驶约4.5小时，走走停停可安排一天",
+  "best_time": "6月到8月上午易有雾，午后才会驱散；12月中到1月中可在 Pfeiffer Beach 看日落光线穿过 Keyhole Arch；象海豹1月底/4月底/10月底数量最多；Morro Bay 海獭宝宝10月-1月概率高"
+}

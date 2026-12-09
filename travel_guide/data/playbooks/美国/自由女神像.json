@@ -1,0 +1,123 @@
+{
+  "name": "自由女神像",
+  "type": "attraction",
+  "aliases": [
+    "自由女神",
+    "The Statue of Liberty",
+    "Liberty Enlightening the World"
+  ],
+  "city": "纽约",
+  "country": "美国",
+  "summary": "法国为美国独立100周年赠送的贺礼，1886年10月28日成为纽约第一地标，坐落于Liberty Island，可上岛游览、坐船遥望或乘直升机俯瞰。",
+  "facts": [
+    {
+      "k": "建成/落成时间",
+      "v": "1886年10月28日",
+      "sub": "在巴黎建造完成后分为350块，用船运抵纽约，用了半年时间拼接"
+    },
+    {
+      "k": "高度与重量",
+      "v": "基座和雕像两部分全高92米，225吨重",
+      "sub": "用铜制作，早期为棕黄色，被海风氧化成绿色"
+    },
+    {
+      "k": "基座高度",
+      "v": "27米",
+      "sub": "参观基座后可爬楼或坐电梯到基座顶部，遥看曼哈顿"
+    },
+    {
+      "k": "游览耗时",
+      "v": "多数同学会用2-3小时游览",
+      "sub": "去程排队/安检30-45分钟；Liberty Island约1小时（步行一圈+博物馆参观），进入基座可再增加20分钟；返程排队/登船20-30分钟；Ellis Island参观60分钟（选去）"
+    },
+    {
+      "k": "皇冠",
+      "v": "162级台阶，没有电梯，没有空调",
+      "sub": "7个尖刺代表世界7个大洋和7块大陆；皇冠内有25扇小窗，只能携带手机/相机进入"
+    },
+    {
+      "k": "火炬与书本",
+      "v": "右手火炬象征enlightenment，铜制品包24K金",
+      "sub": "左手书本刻罗马文July IV MDCCLXXVI，即July 4, 1776"
+    },
+    {
+      "k": "Liberty Island设施",
+      "v": "博物馆（免费进入）、自由女神像、游客中心",
+      "sub": "游客中心内有卫生间/纪念品店/餐厅"
+    },
+    {
+      "k": "Ellis Island",
+      "v": "占地27.5公顷，免费参观",
+      "sub": "1892年-1924年曾是美国最大的移民海关，1200万移民从这里进入美国；1954年结束使用，废弃30多年后于1990年改造成博物馆"
+    }
+  ],
+  "route": [
+    "地铁Bowling Green站（绿线4/5车）",
+    "地铁South Ferry站（红线1车）",
+    "地铁Whitehall St-South Ferry站（黄线N/R/W车）",
+    "Battery Park内Castle Clinton National Monument游船码头",
+    "Liberty Island"
+  ],
+  "route_note": "上岛需要坐船前往Liberty Island。游船码头位于曼哈顿Battery Park里面的Castle Clinton National Monument，附近的地铁站有Bowling Green（绿线4/5车）、South Ferry（红线1车）、Whitehall St-South Ferry（黄线N/R/W车）。游船航线为Battery Park > Liberty Island（女神所在地）> Ellis Island（选去，可不下船）> Battery Park。船票分从New Jersey出发和从曼哈顿Battery Park出发两种，不要买错。去码头的路上大概率有穿马甲或带工牌的假冒工作人员拦住你，说售票处今天不能换票、预约时间过了不能上船、网上买的票不能用等，请直接无视，没有安全问题。若只想坐船遥望：乘地铁在South Ferry站（红线1车）或Whitehall St-South Ferry站（黄线N/R/W车）下车，出地铁后就能看到Whitehall Terminal码头大楼（楼外有很大的Staten Island Ferry标志），免费的Staten Island Ferry船程25分钟，约30分钟一班。",
+  "price": "往返船票成人26美金/人；往返船票+基座参观票26.3美金/人；往返船票+基座&皇冠参观票26.3美金/人",
+  "activities": [
+    {
+      "name": "上岛游览",
+      "price": "往返船票26美金/人",
+      "detail": "最经典的方式，从Battery Park坐船前往Liberty Island，岛上步行一圈并参观免费的博物馆，约需1小时，可去基座，甚至皇冠内部参观。预订时只需选择去程时间（尽量选择第一班船，人少），返程可搭乘任意班次。如周末/节假日出行，请尽早预订。初次来纽约的同学，购买纽约CityPass更划算。"
+    },
+    {
+      "name": "基座参观",
+      "price": "往返船票+基座参观票26.3美金/人",
+      "detail": "推荐！必须提前预订，现场买不到基座票。基座内部有展览，参观后可爬楼或坐电梯去27米高的基座顶部，遥看曼哈顿。"
+    },
+    {
+      "name": "皇冠参观",
+      "price": "往返船票+基座&皇冠参观票26.3美金/人",
+      "detail": "不怕爬楼梯（162级台阶/没有电梯/没有空调）的话可进入女神皇冠内观景，票非常抢手，需要提前1-3个月（提前3个月才能保证订到）。皇冠内有25扇小窗观赏风景，只能携带手机/相机进入。"
+    },
+    {
+      "name": "参观爱丽丝岛 Ellis Island",
+      "price": "免费参观",
+      "detail": "游船从Liberty Island返回时一定会经停Ellis Island，时间充裕的可下船参观，参观约60分钟。岛上为移民博物馆，1892年-1924年间曾是美国最大的移民海关，40%美国人的先辈是从Ellis岛登陆美利坚的。"
+    },
+    {
+      "name": "坐船遥望自由女神",
+      "price": "Staten Island Ferry免费；NYC Ferry单程4.5美金",
+      "detail": "有两条航线路过自由女神像：Staten Island Ferry免费；NYC Ferry单程4.5美金，航线更靠近女神像。示范路线：乘免费Staten Island Ferry到Staten Island（进站后无需购票，排队乘坐，船程25分钟，约30分钟一班，政府补贴，因为Staten Island是纽约五个行政区中唯一没有地铁连接的地区），到达后必须下船；然后可重新排队原路返回曼哈顿，也可改乘NYC Ferry选择St. George航线返回曼哈顿（约20分钟到Battery Park City靠近世贸中心，继续航行10分钟到Midtown West靠近大松果），可下载官方APP或在自助售票机上购票，船不大但有露天观景层。顺序可颠倒，没有区别。"
+    },
+    {
+      "name": "直升机俯瞰",
+      "price": "285美金起/人",
+      "detail": "最昂贵但最有趣的方式，飞行时间约15分钟，预订NY Helicopter Tour: Manhattan Highlights。这家公司是纽约唯一有TOPS认证的直升飞机旅游运营商，TOPS（Tour Operators Program of Safety）执行的行业安全规范远高于美国联邦航空管理局，对飞行员经验/飞行设备/维护标准/天气限制要求都更高。"
+    }
+  ],
+  "tips": [
+    "基座票和皇冠票必须提前预订，岛上买不到基座票；皇冠票需提前1-3个月预订",
+    "预订时尽量选择第一班船，人少",
+    "周末/节假日出行请尽早预订",
+    "订票时分清从New Jersey出发和从曼哈顿Battery Park出发的船票，不要买错",
+    "去码头路上遇到穿马甲或带工牌、声称票不能用或要你跟他走的假冒工作人员，直接无视",
+    "初次来纽约的游客购买纽约CityPass更划算",
+    "皇冠内没有电梯、没有空调，只能携带手机/相机进入",
+    "Liberty Island游客中心有卫生间/纪念品店/餐厅",
+    "船码头附近还有华尔街铜牛/世贸遗址/布鲁克林大桥等景点"
+  ],
+  "sections": [
+    {
+      "title": "历史与背景",
+      "content": "自由女神像英文名The Statue of Liberty，是法国为美国独立100周年送来的贺礼。在巴黎建造完成后，分为350块，用船运抵纽约，用了半年时间拼接，最终于1886年10月28日成为纽约第一地标。雕像官方名称是Liberty Enlightening the World。"
+    },
+    {
+      "title": "雕像细节",
+      "content": "自由女神像用铜制作，早期是棕黄色，被海风氧化成绿色。基座和雕像两部分全高92米，225吨重。女神右手持火炬，象征enlightenment（启蒙/照耀），火炬是铜制品，但包了24K金；左手是一个本子，上面刻着罗马文July IV MDCCLXXVI，翻译成英文是July 4, 1776。皇冠的7个尖刺代表世界7个大洋和7块大陆。"
+    },
+    {
+      "title": "爱丽丝岛 Ellis Island",
+      "content": "爱丽丝岛占地27.5公顷，1892年-1924年间曾是美国最大的移民海关，共有1200万移民从这里进入美国，40%美国人的先辈是从Ellis岛登陆美利坚的。它于1954年结束使用，废弃了30多年后，1990年被改造成现在的博物馆，免费参观。"
+    }
+  ],
+  "duration": "多数同学用2-3小时游览（含排队安检；Ellis Island另需约60分钟）",
+  "best_time": "",
+  "image_alias": "自由女神"
+}

@@ -17,4 +17,9 @@ def test_classic_routes_all_generate(env):
     gr = client.get('/api/classic-routes/greece').json()['data']['route']['itinerary']
     assert any('⛴' in x['transport'] and '渡轮' in x['transport'] for x in gr)   # 跳岛走渡轮，不绕雅典飞
     assert all(r['best_months'] for r in data)
+    us = client.get('/api/classic-routes/us-first').json()['data']['route']['itinerary']
+    linked = {p['name'] for d in us for p in d.get('playbooks', [])}
+    assert {'羚羊谷', '黄石国家公园', '大提顿国家公园'} <= linked          # 美西国家公园都能点开
+    pb = client.get('/api/attractions/playbook?name=羚羊谷').json()['playbook']
+    assert pb.get('hero')                                                 # 图库名不同也能靠 image_alias 取到图
     assert client.get('/api/classic-routes/nope').status_code == 404

@@ -1,0 +1,144 @@
+{
+  "name": "SLO小镇与Pismo Beach",
+  "type": "attraction",
+  "aliases": [
+    "圣路易斯奥比斯波",
+    "Pismo Beach",
+    "San Luis Obispo",
+    "SLO"
+  ],
+  "city": "圣路易斯奥比斯波",
+  "country": "美国",
+  "summary": "San Luis Obispo（SLO）小镇与 Pismo Beach 位于旧金山与洛杉矶中间，是一号公路自驾游多数人的过夜地。区域内景点不多，但餐厅和酒店选择多，还可以泡温泉、看日落、玩沙丘。",
+  "facts": [
+    {
+      "k": "位置",
+      "v": "旧金山与洛杉矶的中间",
+      "sub": "多数一号公路自驾游的过夜地"
+    },
+    {
+      "k": "SLO小镇称号",
+      "v": "曾当选为美国最幸福小镇",
+      "sub": ""
+    },
+    {
+      "k": "Avila Valley Barn 开放时间",
+      "v": "10am - 5pm",
+      "sub": "全年开放，参观约30分钟 - 1小时"
+    },
+    {
+      "k": "Avila Valley Barn 门票",
+      "v": "免费",
+      "sub": "喂羊等需付3美金买菜"
+    },
+    {
+      "k": "Sycamore Mineral Springs 开放时间",
+      "v": "8am - 10:45pm",
+      "sub": "必须预订"
+    },
+    {
+      "k": "Sycamore Mineral Springs 价格",
+      "v": "25 - 30美金/小时/人",
+      "sub": "毛巾3美金；区域简介中写23美金起"
+    },
+    {
+      "k": "Pismo Beach 停车费",
+      "v": "3-6美金/小时",
+      "sub": "停车后自己找 Pay Parking Station 付钱，小票放车窗内展示，不付费会被罚80美金"
+    },
+    {
+      "k": "Oceano Dunes 参观时长",
+      "v": "30分钟 - 1小时",
+      "sub": "全称 Oceano Dunes State Vehicular Recreation Area (SVRA)"
+    },
+    {
+      "k": "Oceano Dunes 特色",
+      "v": "加州唯一允许车辆直接在海滩和沙丘上行驶的州立公园",
+      "sub": "也是加州最大的沿海沙丘生态系统"
+    },
+    {
+      "k": "沙漠ATV",
+      "v": "120美金起/小时",
+      "sub": "可找 BJ's ATV Rentals 等公司"
+    }
+  ],
+  "route": [
+    "Pismo Beach Pier Plaza（海滩定位点）",
+    "Pacific Dunes Ranch Campground（沙丘定位点）"
+  ],
+  "route_note": "素材未提供公共交通信息，本区域以一号公路自驾为主。Pismo Beach 可用 Pismo Beach Pier Plaza 定位，停车费3-6美金/小时，停车后需自己找 Pay Parking Station 付钱，并把小票放在车窗内展示（很多人误以为免费，被罚80美金）。Oceano Dunes 可用房车营地 Pacific Dunes Ranch Campground 定位，将车停在营地外的空地即可，再步行5分钟穿过营地就是沙丘。",
+  "price": "",
+  "activities": [
+    {
+      "name": "SLO小镇 Downtown 吃饭住宿",
+      "price": "",
+      "detail": "小镇没有拿得出手的景点，只适合住宿和吃饭。Firestone Grill 招牌菜是 Tri-tip Sandwich，适合无肉不欢的人，Yelp 4星 4700条评价+，11am - 9pm；Luna Red 招牌菜是西班牙海鲜饭 Del Mar Paella，Yelp 4星 1600条评价+，11am - 9pm。"
+    },
+    {
+      "name": "Avila Valley Barn 农场",
+      "price": "免费，喂羊等需付3美金买菜；骑小马10美金（周末才有）",
+      "detail": "全年开放的人气农场，可购买冰激凌和新鲜农产品。可以喂山羊、撸羊驼、看鸵鸟、骑小马（10美金，周末才有），夏季有采摘，秋季有南瓜节。开放时间10am - 5pm，玩30分钟 - 1小时。"
+    },
+    {
+      "name": "Sycamore Mineral Springs 露天温泉",
+      "price": "25 - 30美金/小时/人，毛巾3美金",
+      "detail": "散布在山坡上的露天温泉，开放时间8am - 10:45pm，必须预订。设备比较简陋，没有储物柜、淋浴室等设施，浴巾可以自己带；因为露天且树多，可能遇到虫，适合不太讲究的人。只要是地下水（没有经过自来水工厂加工）被加热后，几乎都可以称为温泉水，美国没有日本那样的明确定义。"
+    },
+    {
+      "name": "Pismo Beach 栈桥看日落",
+      "price": "停车费3-6美金/小时",
+      "detail": "Pismo Beach 人气很旺，有别致的木栈桥和感人的日落，可逛栈桥、看日落。"
+    },
+    {
+      "name": "Splash Cafe 美式海鲜快餐",
+      "price": "",
+      "detail": "卖 Clam Chowder、Shrimp and Chips 这些，Yelp 4星 5千条评价+，营业时间 9am - 7pm。"
+    },
+    {
+      "name": "挖蛤蜊",
+      "price": "California Fishing License 日票21美金，年票64美金",
+      "detail": "不能随意挖：16岁以上必须购买 California Fishing License（日票21，年票64）；只能在日出前半小时到日落后半小时挖；挖到的蛤蜊只有直径大于4.5英寸（11.43厘米）才能带走；每人每天最多带走10只；每个人挖到的蛤蜊必须分开装；海滩有警察巡逻和检查。海滩旁的店里有卖 Pismo Clam Gauge，要20多美金，也可在 Amazon 买便宜的塑料卡尺，常来的话建议配个耙子。最佳挖蛤蜊时间是负低潮时，可查 Tide Chart。"
+    },
+    {
+      "name": "看帝王蝶",
+      "price": "",
+      "detail": "11月-2月到访，可以去海滩旁边的小树林 Monarch Grove 看蝴蝶。"
+    },
+    {
+      "name": "Oceano Dunes 沙丘游玩",
+      "price": "",
+      "detail": "步行5分钟穿过营地就是沙丘，角度选对可以拍沙漠大片；也可带滑雪板或滑草板来滑沙，但沙子摩擦力很大，速度很慢，不要期待太多。玩30分钟 - 1小时。"
+    },
+    {
+      "name": "沙漠ATV",
+      "price": "120美金起/小时",
+      "detail": "可找 BJ's ATV Rentals 等公司玩沙漠ATV。ATV对力量和操作技巧有要求，容易翻车且受重伤，请仔细听讲解，循序渐进，量力而行。"
+    }
+  ],
+  "tips": [
+    "SLO小镇住宿推荐：Quality Suites Downtown San Luis Obispo（8.7分，1115条评价+）、La Cuesta Inn（8.1分，1551条评价+）、Apple Farm Inn（8.6分，1928条评价+）",
+    "Pismo 海滩住宿推荐：Pismo Lighthouse Suites（9.1分，1200条评价+）、SeaCrest Oceanfront Hotel（8.7分，1500条评价+）、Spyglass Inn（8.4分，1100条评价+）",
+    "Pismo Beach 停车务必自己找 Pay Parking Station 付费并把小票放车窗内，否则会被罚80美金",
+    "Sycamore Mineral Springs 必须提前预订，浴巾可自带",
+    "沙丘停车：将车停在 Pacific Dunes Ranch Campground 营地外的空地即可",
+    "玩ATV请量力而行，容易翻车且受重伤"
+  ],
+  "sections": [
+    {
+      "title": "区域概况",
+      "content": "这个区域没什么景点，但很适合作为过夜地，餐厅和酒店选择多，还可以泡温泉。主要点包括：SLO小镇 Downtown（吃饭和住宿）、农场 Avila Valley Barn（免费，喂小动物、买农产品）、温泉 Sycamore Mineral Springs（23美金起，露天温泉，需预订）、海滩 Pismo Beach（吃饭、住宿、看日落）、沙丘 Oceano Dunes SVRA（看沙丘、玩ATV）。SLO小镇曾当选为美国最幸福小镇；Pismo 海滩有梦幻的栈桥和日落景观。"
+    },
+    {
+      "name": "温泉说明",
+      "title": "关于温泉",
+      "content": "有人怀疑 Sycamore Mineral Springs 是『假温泉』，但只要是地下水（没有经过自来水工厂的加工），被加热后，几乎都可以被称为『温泉水』。日本人会对温泉进行明确定义，比如『在地下时水温已经达到多少度』或『必须包括规定的多少种矿物质』，但美国没有这些讲究。作者认为美国最地道的日式温泉是新墨西哥州 Santa Fe 的万波温泉，但最佳温泉体验还是要去日本，比如箱根。"
+    },
+    {
+      "title": "一号公路行程位置",
+      "content": "本站一号公路自驾路线顺序：蒙特雷、17英里、卡梅尔小镇、Big Sur、SLO与Pismo Beach、丹麦小镇、圣巴巴拉、圣莫尼卡。"
+    }
+  ],
+  "duration": "作为过夜地；Avila Valley Barn 约30分钟 - 1小时，Oceano Dunes 约30分钟 - 1小时",
+  "best_time": "11月-2月可看帝王蝶；日落时分适合在 Pismo Beach 栈桥观景；夏季农场有采摘，秋季有南瓜节",
+  "image_alias": "SLO小镇"
+}

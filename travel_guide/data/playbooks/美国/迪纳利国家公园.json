@@ -1,0 +1,92 @@
+{
+  "name": "迪纳利国家公园",
+  "type": "attraction",
+  "aliases": [
+    "迪纳利",
+    "Denali National Park",
+    "德纳里国家公园"
+  ],
+  "city": "安克雷奇",
+  "country": "美国",
+  "summary": "迪纳利国家公园（Denali National Park，也译德纳里国家公园）是阿拉斯加州最著名的国家公园，可坐巴士看动物、乘冰川小飞机、徒步。",
+  "facts": [
+    {
+      "k": "旅游季节",
+      "v": "5月底到9月中",
+      "sub": ""
+    },
+    {
+      "k": "开放时间",
+      "v": "全年开放",
+      "sub": "冬季只有雪，无需前往"
+    },
+    {
+      "k": "门票",
+      "v": "15美金/7天/人",
+      "sub": "虽然按人收费，但仍然支持美国国家公园年票（可供4人使用）"
+    },
+    {
+      "k": "公园设施",
+      "v": "公园内有1家餐厅",
+      "sub": "入口附近及 Healy 小镇有加油站"
+    },
+    {
+      "k": "距离安克雷奇",
+      "v": "239英里/385公里",
+      "sub": "自驾约需4-5小时车程"
+    },
+    {
+      "k": "改名",
+      "v": "北美最高峰名称由 Denali 改为 Mount McKinley",
+      "sub": "2025年1月20日改名，但国家公园依然叫 Denali National Park"
+    }
+  ],
+  "route": [
+    "安克雷奇",
+    "Denali Visitor Center（自驾定位）",
+    "迪纳利国家公园"
+  ],
+  "route_note": "自驾：公园距离安克雷奇239英里/385公里，约需4-5小时车程，可用 Denali Visitor Center 定位。火车：乘坐 Denali Star 列车，车程5.5小时，车票205美金起。入口附近及 Healy 小镇有加油站。示范行程中，Day 4 清晨从安克雷奇方向驾车2小时到 Talkeetna 小镇，之后再前往迪纳利国家公园，住 Healy 小镇。",
+  "price": "15美金/7天/人",
+  "activities": [
+    {
+      "name": "坐巴士看动物",
+      "price": "33.5美金",
+      "detail": "在迪纳利国家公园坐巴士看动物，约4.5小时，33.5美金。"
+    },
+    {
+      "name": "冰川小飞机",
+      "price": "350美金起",
+      "detail": "在 Talkeetna 小镇玩冰川小飞机，约1小时，350美金起，可预订。"
+    },
+    {
+      "name": "徒步",
+      "price": "",
+      "detail": "在公园内徒步，约1.5-4小时。"
+    }
+  ],
+  "tips": [
+    "附近酒店很少，非常抢手，请提前预订",
+    "推荐住宿：McKinley Creekside Cabins（9.2分，500条评价+）、Denali Tri-Valley Cabins（9.6分，200条评价+）、Denali Park Hotel（7.9分，400条评价+）",
+    "门票支持美国国家公园年票，一张年票可供4人使用",
+    "冬季只有雪，无需前往，旅游季节为5月底到9月中",
+    "示范行程：Day 4 清晨驾车2小时到 Talkeetna 小镇玩冰川小飞机，再前往迪纳利国家公园，住 Healy 小镇；Day 5 在公园坐巴士看动物加徒步；Day 6 返回安克雷奇，离开阿拉斯加"
+  ],
+  "sections": [
+    {
+      "title": "改名背景",
+      "content": "2025年1月20日（就职首日），川普因为觉得美国第25任总统 William McKinley 推行的保护主义关税政策很棒，将公园内北美最高峰的名字从 Denali 改为 Mount McKinley，然后在2月1日开始关税战。但是，国家公园依然叫 Denali National Park。"
+    },
+    {
+      "title": "住宿",
+      "content": "附近酒店很少，非常抢手，请提前预订。McKinley Creekside Cabins 三星，9.2分，500条评价+；Denali Tri-Valley Cabins 二星，9.6分，200条评价+；Denali Park Hotel 二星，7.9分，400条评价+。"
+    },
+    {
+      "title": "示范行程",
+      "content": "Day 1 - Day 3 行程可参考阿拉斯加旅游攻略。Day 4 清晨驾车2小时到 Talkeetna 小镇，玩冰川小飞机（1小时，350美金起），然后再前往迪纳利国家公园，住 Healy 小镇。Day 5 在迪纳利国家公园坐巴士看动物（4.5小时，33.5美金）加徒步（1.5-4小时）。Day 6 返回安克雷奇，离开阿拉斯加。"
+    }
+  ],
+  "duration": "",
+  "best_time": "5月底到9月中",
+  "image_alias": "迪纳利"
+}

@@ -1,0 +1,117 @@
+{
+  "name": "基奈峡湾国家公园",
+  "type": "attraction",
+  "aliases": [
+    "基奈峡湾",
+    "Exit Glacier",
+    "Kenai Fjords National Park"
+  ],
+  "city": "安克雷奇",
+  "country": "美国",
+  "summary": "基奈峡湾国家公园大半土地被 Harding Icefield 冰原覆盖，是地球最后一个冰河时代的产物，只能从 Seward 小镇乘船观赏，可坐船看冰川、徒步 Exit Glacier 或玩冰川皮划艇。",
+  "facts": [
+    {
+      "k": "英文名称",
+      "v": "Kenai Fjords National Park",
+      "sub": ""
+    },
+    {
+      "k": "最佳旅游季节",
+      "v": "6月到9月",
+      "sub": "只能从 Seward 小镇乘船观赏"
+    },
+    {
+      "k": "冰原",
+      "v": "The Harding Icefield",
+      "sub": "覆盖公园大半土地，是地球最后一个冰河时代的产物"
+    },
+    {
+      "k": "Seward 小镇距安克雷奇",
+      "v": "约130英里/209公里",
+      "sub": "自驾单程约需2.5小时"
+    },
+    {
+      "k": "建议游玩时长",
+      "v": "一日游 或 2天1夜游",
+      "sub": ""
+    },
+    {
+      "k": "Exit Glacier 距 Seward 小镇",
+      "v": "12英里/19公里，约21分钟车程",
+      "sub": "出口冰川"
+    },
+    {
+      "k": "Harding Icefield Trail",
+      "v": "往返8.5英里/13.8公里，海拔爬升975米",
+      "sub": "徒步约需7-8小时"
+    },
+    {
+      "k": "Exit Glacier 公路开放时间",
+      "v": "5月中-10月底",
+      "sub": "停车位有限，应尽量在10:30am之前到访"
+    },
+    {
+      "k": "Major Marine Tours 运营时间",
+      "v": "5月 - 10月",
+      "sub": "6小时行程含午餐"
+    },
+    {
+      "k": "Kenai Fjords Tours 运营时间",
+      "v": "5月 - 9月",
+      "sub": "行程6小时含午餐"
+    }
+  ],
+  "route": [
+    "安克雷奇 Anchorage",
+    "Seward 小镇",
+    "船码头 / Exit Glacier Trailhead",
+    "基奈峡湾国家公园"
+  ],
+  "route_note": "Seward 小镇距离安克雷奇 Anchorage 约130英里/209公里。自驾最方便，单程约需2.5小时。火车单程124美金/往返211美金，6.45am出发/11.20am到达 Seward，6pm返回/10.15pm到达 Anchorage，时间可与冰川游船衔接（车站距离码头很近）。多数人会选择8am从安克雷奇出发，驾车2.5-3小时（路上景色很美），到达 Seward 小镇后搭乘11.30am出发的游船看冰川（需预订），6小时后（5.30pm）游船返回码头，可在小镇吃晚餐后再回安克雷奇。去 Exit Glacier：距 Seward 小镇12英里/19公里，约21分钟车程；自驾可用 Exit Glacier Trailhead 或坐标 60.1782633,-149.6494389 定位，公路5月中-10月底开放，停车位有限，应尽量在10:30am之前到访；不开车可乘坐付费 Shuttle，往返25美金起/人；现场叫不到 Uber，但可电话叫出租车 907-224-5555，907-224-2727，907-224-5678，价格很贵，单程可能就要100美金。Major Marine Tours 码头地址为 Harbor 360 Hotel，酒店后面是公共停车场，10美金/天；Kenai Fjords Tours 码头地址 1304 W. Fourth Avenue, Seward, AK 99664，停车场 208 Phoenix Rd, Seward，免费停车，但走到码头需10分钟。",
+  "price": "",
+  "activities": [
+    {
+      "name": "坐船看冰川（Major Marine Tours，首选）",
+      "price": "6小时行程含午餐约250美金；4小时行程约160美金",
+      "detail": "5月-10月运营。船更新/更大，解说更专业，午餐评价更好。6小时行程的船8am/11:30am出发，4小时行程的船12:30am出发。只有6小时行程才能看到壮观冰川 Aialik / Holgate。可在船上观赏海上冰川、崩落的冰块，邂逅鲸鱼/海豹/海鸟。"
+    },
+    {
+      "name": "坐船看冰川（Kenai Fjords Tours，次选）",
+      "price": "6小时行程约220美金，含午餐",
+      "detail": "5月-9月运营，船略旧，价格便宜些，但游船路线与 Major Marine Tours 一样，8am 和 11:30am 出发。"
+    },
+    {
+      "name": "徒步看冰川 Exit Glacier / Harding Icefield Trail",
+      "price": "",
+      "detail": "适合硬核玩家，步道名为 Harding Icefield Trail，往返8.5英里/13.8公里，海拔爬升975米，需一整天（徒步约需7-8小时）。喜欢徒步的同学可在观赏冰川后于 Seward 小镇过夜，次日清晨去徒步，往返约需8小时，然后再回安克雷奇。"
+    },
+    {
+      "name": "冰川皮划艇",
+      "price": "入门路线 Bear Glacier Iceberg Paddleboarding 325美金起/人",
+      "detail": "小众、预算高，适合预算高且体能好的同学。价格和时间取决于路线；入门路线往返坐船2小时+，划船2小时左右，加上准备时间总共约需5.5小时。"
+    }
+  ],
+  "tips": [
+    "夏天的海风也能吹得人瑟瑟发抖，要穿防风的外套/帽子或者羽绒服",
+    "务必提前吃晕船药 Dramamine 或晕船贴，船上也卖药",
+    "怕晕船的同学早上不要吃太饱，可带姜水，真晕起来只能去甲板吹海风",
+    "乘船可以自带食品、零食和饮料",
+    "船上禁止使用无人机",
+    "徒步建议携带：食物，水，防蚊液（夏天蚊子很多），登山杖（有明显帮助），墨镜/防晒用品，防雨外套，防熊喷雾",
+    "住宿可选 Harbor 360 Hotel ★★★（挨着游船码头）、Exit Glacier Lodge ★★（码头和步道起点之间）",
+    "游船需提前预订"
+  ],
+  "sections": [
+    {
+      "title": "怎么玩与行程安排",
+      "content": "基奈峡湾国家公园的大半土地被 Harding Icefield 冰原覆盖，只能从 Seward 小镇乘船观赏，6月到9月是最佳旅游季节。建议玩一日游或2天1夜游。多数人8am从安克雷奇出发，驾车到 Seward 后搭乘11:30am的游船看冰川，傍晚返回码头，在小镇吃晚餐后回安克雷奇；喜欢徒步的人可在 Seward 过夜，次日清晨徒步看 Exit Glacier。"
+    },
+    {
+      "name": "",
+      "title": "阿拉斯加主要景区（附录）",
+      "content": "Anchorage 是最大城市/交通枢纽，适合全年到访；Seward 可以从海上看冰川，适合夏季到访；Matanuska 可以在冰川上徒步，适合全年到访；Denali 国家公园可以看动物/苔原，适合夏季/秋季到访；Fairbanks 可以看极光/打卡北极圈/泡温泉/玩雪上活动，适合冬季到访。"
+    }
+  ],
+  "duration": "一日游 或 2天1夜游；徒步 Exit Glacier 约需7-8小时",
+  "best_time": "6月到9月"
+}

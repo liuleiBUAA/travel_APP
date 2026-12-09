@@ -1597,5 +1597,31 @@
     "artist": "A busy day at Orlando's Magic Kingdom with crowds enjoying holiday decorations.",
     "source": "Pexels",
     "extras": []
+  },
+  {
+    "city": "三岛",
+    "attraction": "箱根",
+    "status": "ok",
+    "local": "补图/箱根_1.jpg",
+    "license": "Pexels",
+    "artist": "Iban Lopez Luna",
+    "commons_file": "pexels:37194562",
+    "source": "pexels:Hakone Lake Ashi torii",
+    "extras": [
+      {
+        "local": "补图/箱根_2.jpg",
+        "license": "Pexels",
+        "artist": "Daniel Erlandson",
+        "commons_file": "pexels:31252460",
+        "source": "pexels:Hakone Lake Ashi torii"
+      },
+      {
+        "local": "补图/箱根_3.jpg",
+        "license": "Pexels",
+        "artist": "David Yu",
+        "commons_file": "pexels:31767998",
+        "source": "pexels:Hakone Lake Ashi torii"
+      }
+    ]
   }
 ]

@@ -1549,11 +1549,12 @@ async def get_attraction_playbook(name: str):
         if attractions:
             pb["attractions"] = attractions
         # hero 优先用城市同名首图，否则用第一个有图景点
-        city_hero = img.first_image(pb.get("city", "")) or img.first_image(name)
+        city_hero = img.first_image(pb.get("city", "")) or img.first_image(name) or img.first_image(pb.get("image_alias", ""))
         pb["hero"] = (city_hero["url"] if city_hero else hero)
     else:
         # 景点页：hero + gallery
-        pics = img.images_for(name, limit=6)
+        # 图库里的名字和攻略名对不上时（如攻略「羚羊谷」、图库「下午羚羊谷」），用 image_alias 取图
+        pics = img.images_for(name, limit=6) or img.images_for(pb.get("image_alias", ""), limit=6)
         if pics:
             pb["hero"] = pics[0]["url"]
             pb["gallery"] = pics

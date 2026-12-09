@@ -1,0 +1,117 @@
+{
+  "name": "锡安国家公园",
+  "type": "attraction",
+  "aliases": [
+    "锡安",
+    "Zion National Park",
+    "Zion"
+  ],
+  "city": "斯普林代尔",
+  "country": "美国",
+  "summary": "位于犹他州的硬核运动型国家公园，以恐怖的登山步道 Angel's Landing 和独特的涉水步道 The Narrows 闻名，只有徒步/登山/涉水3种玩法。",
+  "facts": [
+    {
+      "k": "英文名称",
+      "v": "Zion National Park",
+      "sub": ""
+    },
+    {
+      "k": "门票",
+      "v": "35美金/车/7日",
+      "sub": "如果不是美国居民，还需额外付100美金/人（16岁以上；留学生不算居民）"
+    },
+    {
+      "k": "年票",
+      "v": "美国国家公园年票：美国居民80美金，非居民250美金",
+      "sub": "可4个人使用，覆盖以上费用"
+    },
+    {
+      "k": "预约",
+      "v": "无需预约",
+      "sub": "公园内的 Angel's Landing 步道需要提前抽签，抽到才能去走"
+    },
+    {
+      "k": "开放时间",
+      "v": "全年开放",
+      "sub": "旺季是3月底-10月初"
+    },
+    {
+      "k": "建议游玩时长",
+      "v": "多数同学会安排2天1晚",
+      "sub": ""
+    },
+    {
+      "k": "所在位置",
+      "v": "位于犹他州",
+      "sub": "只能自驾前往"
+    },
+    {
+      "k": "免费停车场",
+      "v": "游客中心的停车场免费",
+      "sub": "旺季/节假日时需要 7.30am 左右到达抢车位"
+    },
+    {
+      "k": "付费停车场",
+      "v": "30-40美金/天",
+      "sub": "如租赁店 ZION OUTFITTER 的停车场"
+    }
+  ],
+  "route": [
+    "自驾前往",
+    "Springdale 小镇",
+    "游客中心",
+    "免费巴士",
+    "各步道车站"
+  ],
+  "route_note": "锡安国家公园位于犹他州，只能自驾前往，更多请看美国西部国家公园环线攻略。多数同学会住在公园入口旁的 Springdale 小镇，距离公园5分钟车程，有餐厅/酒店/加油站，还可乘坐免费巴士到公园的游客中心（节省了找停车位的麻烦）。如果没订到 Springdale 的房间或者觉得房价太高，也可以住25分钟车程外的 La Verkin。公园内交通：3月中到10月底，公园内禁止自驾，只能从游客中心搭乘免费巴士去各步道。Angel's Landing 在 The Grotto 站下车，The Narrows 在 Temple Of Sinawava 站下车，Lower Emerald Pool Trail 在 Zion Lodge 站下车，Canyon Overlook Trail 只能自驾前往。请注意末班车的时间，否则只能步行到 Zion Lodge，然后花钱找私人公司的车返回。",
+  "price": "35美金/车/7日；非美国居民16岁以上另付100美金/人",
+  "activities": [
+    {
+      "name": "登山步道 Angel's Landing",
+      "price": "",
+      "detail": "约需5-6小时，The Grotto 站下车，5星推荐。需提前1天抽签，抽到才能去走。"
+    },
+    {
+      "name": "涉水步道 The Narrows",
+      "price": "",
+      "detail": "约需4-8小时，Temple Of Sinawava 站下车，5星推荐。"
+    },
+    {
+      "name": "选去步道 Canyon Overlook Trail",
+      "price": "",
+      "detail": "约需1小时，只能自驾前往，3星推荐。可俯瞰峡谷，适合没抽到 Angel's Landing 或不想太挑战的人，但车位少，要早到。"
+    },
+    {
+      "name": "选去步道 Lower Emerald Pool Trail",
+      "price": "",
+      "detail": "约需1小时，Zion Lodge 站下车，2星推荐。"
+    }
+  ],
+  "tips": [
+    "建议购买美国国家公园年票，美国居民80美金，非居民250美金，可4个人使用，覆盖门票费用",
+    "Angel's Landing 步道需要提前1天抽签，抽到才能去走",
+    "3月中到10月底公园内禁止自驾，只能从游客中心搭乘免费巴士去各步道",
+    "注意免费巴士末班车时间，否则只能步行到 Zion Lodge，然后花钱找私人公司的车返回",
+    "游客中心停车场免费，但旺季/节假日需7.30am左右到达抢车位，否则只能去付费停车场（如 ZION OUTFITTER 的停车场，30-40美金/天），更建议住在 Springdale 小镇坐巴士入园",
+    "冬天如果地面没有积雪，步道都会开放，同秋天一样；如果有积雪，除了涉水步道 The Narrows，其他步道都会开放（包括 Angel's Landing）",
+    "隔壁的布莱斯国家公园在冬季更美、更有趣、更安全",
+    "Canyon Overlook Trail 车位少，要早到"
+  ],
+  "sections": [
+    {
+      "title": "住宿推荐",
+      "content": "多数同学会住在公园入口旁的 Springdale 小镇，距离公园5分钟车程，有餐厅/酒店/加油站，还可乘坐免费巴士到公园游客中心。好评酒店有：Hyatt Place Springdale ★★★ 7.8分 2500条评价+，门口就是巴士站；Driftwood Lodge ★★★ 8.9分 1400条评价+，门口就是巴士站；Zion Park Motel ★★ 8.3分 2300条评价+，走3分钟到最近的巴士站 Bumbleberry/Pizza Noodle Up-Canyon；Zion Canyon Lodge ★★ 8.2分 1100条评价+，同样走3分钟到巴士站。如果没订到 Springdale 的房间或者觉得房价太高，也可以住25分钟车程外的 La Verkin。"
+    },
+    {
+      "title": "示范行程",
+      "content": "Day1. 中午到达锡安国家公园，下午走涉水步道 The Narrows，晚上住 Springdale 小镇。Day2. 上午挑战登山步道 Angel's Landing（需提前1天抽签），下午前往布莱斯峡谷，住布莱斯附近的小镇。备注：如果没抽到，或者不想太挑战，去 Canyon Overlook Trail 也能俯瞰峡谷，就是车位少，要早到。"
+    },
+    {
+      "title": "锡安国家公园的冬天",
+      "content": "如果地面没有积雪（可查天气预报和 Webcams），可以前往，步道都会开放，同秋天一样。如果有积雪，除了涉水步道 The Narrows，其他步道都会开放（包括 Angel's Landing），但有没有必要去需要慎重考虑。隔壁的布莱斯国家公园在冬季更美！更有趣！更安全！"
+    }
+  ],
+  "duration": "多数同学会安排2天1晚",
+  "best_time": "全年开放，旺季是3月底-10月初",
+  "image_alias": "锡安"
+}

@@ -1,0 +1,154 @@
+{
+  "name": "基督城",
+  "type": "city",
+  "aliases": [
+    "Christchurch",
+    "Churistchurch"
+  ],
+  "city": "基督城",
+  "country": "新西兰",
+  "summary": "新西兰南岛最大的城市，享有花园城市美誉，是南岛门户，适合休闲采买。景点集中在市中心，步行Citywalk安排1个全天即可轻松游览。",
+  "transport": {
+    "fly_train": "抵达基督城机场Christchurch Airport [CHC]，机场位于市中心东南约10km，自驾20分钟。机场到市中心：打车Uber单程大约NZ$16-25，车程20分钟；小巴拼车Supershuttle门到门服务，单人NZ$25，加1人+NZ$5；公共交通3路、29路到市中心巴士总站，车票NZ$4，约30分钟。",
+    "drive": "机场可租车（Jucy租车可选轿车/房车）。还没有熟悉靠左行驶时，不要直接进市内；Upper Riccarton地区从机场自驾10-15分钟。",
+    "local": "基督城市中心步行游览即可，公交也便利，线路和时刻可查询官网。新摄政街可乘观光电车Tram。"
+  },
+  "hotels": [
+    {
+      "name": "LyLo Christchurch",
+      "area": "Spitfire Square零售区（机场附近）",
+      "star": 4,
+      "score": "8.1分",
+      "reviews": "4000+评价",
+      "note": "距离机场10-12分钟步行，近超市餐厅",
+      "link": ""
+    },
+    {
+      "name": "Sudima Hotel Christchurch Airport",
+      "area": "Spitfire Square零售区（机场附近）",
+      "star": 4.5,
+      "score": "8.7分",
+      "reviews": "1300+评价",
+      "note": "距离机场6-8分钟步行",
+      "link": ""
+    },
+    {
+      "name": "Metropolitan Motel on Riccarton",
+      "area": "Riccarton购物地区",
+      "star": 4.5,
+      "score": "8.9分",
+      "reviews": "800+评价",
+      "note": "距离Westfield Riccarton购物中心[有大超市]仅100米",
+      "link": ""
+    },
+    {
+      "name": "311 Motel Riccarton",
+      "area": "Riccarton购物地区",
+      "star": 5,
+      "score": "8.8分",
+      "reviews": "890+评价",
+      "note": "步行8分钟可到中餐厅和亚洲超市等",
+      "link": ""
+    },
+    {
+      "name": "Crowne Plaza Christchurch, an IHG Hotel",
+      "area": "市中心摄政街附近",
+      "star": 4,
+      "score": "8.4分",
+      "reviews": "1000+评价",
+      "note": "有城市景观，带图书馆",
+      "link": ""
+    },
+    {
+      "name": "Quest Cathedral Junction Serviced Apartments",
+      "area": "市中心摄政街附近",
+      "star": 4.5,
+      "score": "8.3分",
+      "reviews": "3000+评价",
+      "note": "带设施齐全的厨房",
+      "link": ""
+    }
+  ],
+  "hotel_intro": "住宿地1：转机过渡，住Spitfire Square零售区，适合晚航班抵达、早航班离开的游客；住宿地2：购物地区，在机场和市中心之间，特别适合准备开始环南岛旅游或回国前采购的游客；住宿地3：逛吃游玩，住市中心摄政街附近，适合在基督城有一整天时间可以逛吃玩的游客。",
+  "attractions": [
+    {
+      "name": "新摄政街 New Regent Street",
+      "order": 1,
+      "tagline": "步行街，彩色联排小房子，适合街拍，可乘观光电车Tram，玩30分钟",
+      "has_detail": false
+    },
+    {
+      "name": "座堂广场 Cathedral Square",
+      "order": 2,
+      "tagline": "基督城的地理中心，打卡拍照，北侧有图书馆Tūranga[带观景台]，玩10分钟",
+      "has_detail": false
+    },
+    {
+      "name": "坎特伯雷博物馆 Canterbury Museum",
+      "order": 3,
+      "tagline": "免费，1-2小时；旧址正在重建，新馆是藏",
+      "has_detail": false
+    },
+    {
+      "name": "美术馆 Christchurch Art Gallery",
+      "order": 4,
+      "tagline": "免费，玩1小时；共2层，有公共艺术品、画作、装置、实物等",
+      "has_detail": false
+    },
+    {
+      "name": "艺术中心 The Arts Centre",
+      "order": 5,
+      "tagline": "免费，哥特建筑，有很多小店，可打卡网红空中小房子，闲逛街拍玩30分钟",
+      "has_detail": false
+    },
+    {
+      "name": "植物园 Botanic Gardens",
+      "order": 6,
+      "tagline": "免费，占地21公顷，各种鲜花植物，适合全家闲逛拍照，逛1小时",
+      "has_detail": false
+    },
+    {
+      "name": "雅芳河 Avon River",
+      "order": 7,
+      "tagline": "景色优美，可喂小鸭子，有特色的雅芳河泛舟，玩30分钟",
+      "has_detail": false
+    },
+    {
+      "name": "河畔市场 Riverside market",
+      "order": 8,
+      "tagline": "购买新鲜食品和生活用品，氛围轻松愉快，逛吃1小时",
+      "has_detail": false
+    },
+    {
+      "name": "购物中心 The Crossing",
+      "order": 9,
+      "tagline": "周边有多家商场、超市、礼品店等，闲逛1-2小时",
+      "has_detail": false
+    },
+    {
+      "name": "纸板教堂 Transitional Cathedral",
+      "order": 10,
+      "tagline": "由纸板建造，临时代替地震毁坏的市中心教堂，打卡10分钟",
+      "has_detail": false
+    }
+  ],
+  "itinerary": [
+    {
+      "day": "1",
+      "title": "市中心Citywalk一日游",
+      "detail": "没有必游景点，可按时间和喜好选择。沿新摄政街、座堂广场、坎特伯雷博物馆、美术馆、艺术中心、植物园、雅芳河、河畔市场、The Crossing购物中心、纸板教堂依次游览，沿途风景美，有美食、商场和打卡地。"
+    }
+  ],
+  "sections": [
+    {
+      "title": "补货采购",
+      "content": "机场附近有两个国人常选的采购地区。Spitfire Square地区距机场步行10分钟，适合短时采买、住宿过渡。Upper Riccarton地区及周边从机场自驾10-15分钟，有亚洲超市和各种中餐厅、亚洲餐厅，适合落地后采购中国调料，回国前采购新西兰礼品、护肤品、保健品等。"
+    },
+    {
+      "title": "采购地推荐",
+      "content": "三商超市Sunson Asian Supermarket：每天9am-7pm，公众假日可能会关闭，地址386 Riccarton RD，Christchurch，可采购中式菜品、调料、各种礼品、护肤品等。大华超市Basics Asian Supermarket：每天9am-7pm，地址8 Brake Street, Upper Riccarton，中国超市，各种亚洲食品。购物中心Westfield Riccarton：包括PAK'nSAVE超市、Kmart日常/服装等。"
+    }
+  ],
+  "duration": "1天",
+  "best_time": ""
+}

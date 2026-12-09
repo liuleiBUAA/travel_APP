@@ -1,0 +1,104 @@
+{
+  "name": "雷尼尔山国家公园",
+  "type": "attraction",
+  "aliases": [
+    "雷尼尔山",
+    "Mount Rainier National Park"
+  ],
+  "city": "西雅图",
+  "country": "美国",
+  "summary": "位于华盛顿州的国家公园，主体是一座休眠火山雷尼尔山，园区内最著名的景区是 Paradise，8月初可同时看到雪山、漫山鲜花和土拨鼠。",
+  "facts": [
+    {
+      "k": "门票",
+      "v": "30美金/车/7天",
+      "sub": "建议使用美国国家公园年票"
+    },
+    {
+      "k": "预约",
+      "v": "2026年不需要预约",
+      "sub": "但可能现场临时限流，要看谁起得更早"
+    },
+    {
+      "k": "海拔",
+      "v": "景区海拔在2000米下",
+      "sub": "不会有高反"
+    },
+    {
+      "k": "距离西雅图车程",
+      "v": "约2小时",
+      "sub": "热门景区 Paradise 距离西雅图市区2.5小时车程"
+    },
+    {
+      "k": "旅游季节",
+      "v": "7月下旬到10月上旬适合游玩",
+      "sub": "虽然全年开放"
+    },
+    {
+      "k": "日出时间",
+      "v": "夏季8点左右",
+      "sub": ""
+    },
+    {
+      "k": "地质年龄",
+      "v": "500,000 岁",
+      "sub": "休眠火山"
+    },
+    {
+      "k": "景区划分",
+      "v": "Paradise 景区和 Sunrise 景区",
+      "sub": "Paradise 必去，Sunrise 选去"
+    }
+  ],
+  "route": [
+    "西雅图",
+    "Seattle-Tacoma International Airport",
+    "自驾约2-2.5小时",
+    "雷尼尔山国家公园 Paradise 景区"
+  ],
+  "route_note": "雷尼尔山国家公园位于西雅图东南，距离西雅图约2小时车程，园区内热门景区 Paradise 距离西雅图市区2.5小时车程。最近的机场是 Seattle-Tacoma International Airport，可在机场租车自驾。附近还有奥林匹克国家公园。如果不开车，也可以跟团一日游，但时间不够走完整的 Skyline Trail（只留了1.5-2小时），只能打卡少许精华。一日游需尽量早起，在 7am 前到达景区，否则可能没有车位，或在入口前排队1小时。",
+  "price": "30美金/车/7天",
+  "activities": [
+    {
+      "name": "Paradise 景区",
+      "price": "",
+      "detail": "景色秀丽，有著名的步道 Skyline Trail，必去。景区内包括入口 Nisqually Entrance、瀑布 Christine Falls、瀑布 Narada Falls、步道 Skyline Trail、湖泊 Reflection Lake。"
+    },
+    {
+      "name": "Sunrise 景区",
+      "price": "",
+      "detail": "景色粗犷，雷尼尔山看起来更巨大，选去。景区内有步道 Mount Fremont Lookout 和 Naches Peak Loop。"
+    },
+    {
+      "name": "一日游",
+      "price": "",
+      "detail": "西雅图出发，一日游往返 Paradise 景区，但要尽量早起，在 7am 前到达景区。"
+    },
+    {
+      "name": "2天1夜游",
+      "price": "",
+      "detail": "Day1 建议前一晚住在 Ashford 小镇，养精蓄锐，方便次日清晨入园抢车位；Day2 推荐 7am 前赶到 Paradise 景区，先走 Skyline Trail，再打卡其他小景点，返回西雅图。"
+    },
+    {
+      "name": "进阶玩法（多玩1天）",
+      "price": "",
+      "detail": "游览 Paradise 景区后入住 Packwood 小镇，次日去 Sunrise 景区走 Mount Fremont Lookout Trail 看山（早起星人可以去看日出），然后返回西雅图；或 Day1 去 Mount Fremont Lookout Trail 看日落，住 Packwood 小镇，Day2 再去 Paradise 景区走 Skyline Trail，然后返回西雅图。"
+    }
+  ],
+  "tips": [
+    "行前准备：带水/零食，下载离线地图，穿徒步鞋，建议配登山杖",
+    "暑期旺季前往，住宿需尽早预订",
+    "每年8月初可同时看到雪山、鲜花和土拨鼠",
+    "住宿推荐：Ashford 小镇 Alexander's Lodge（8.1分，320条评价+）、Mountain Meadows Inn（9.0分，600条评价+）",
+    "住宿推荐：Packwood 小镇 Crest Trail Lodge（8.1分，380条评价+）、Cowlitz River Lodge（7.9分，400条评价+）",
+    "出发前可查看官网及官网Twitter的当前路况"
+  ],
+  "sections": [
+    {
+      "title": "景区概况",
+      "content": "雷尼尔山国家公园位于华盛顿州，英文名称 Mount Rainier National Park。雷尼尔山是休眠火山，地质年龄500,000岁，园区内最著名的景区叫 Paradise。每年8月初，可同时看到巍峨雪山、漫山遍野的鲜花和土拨鼠。"
+    }
+  ],
+  "duration": "一日游或2天1夜（进阶可3天）",
+  "best_time": "7月下旬到10月上旬；8月初可看雪山与花海"
+}

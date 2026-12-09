@@ -1,0 +1,105 @@
+{
+  "name": "北瀑布国家公园",
+  "type": "attraction",
+  "aliases": [
+    "北瀑布",
+    "North Cascades National Park"
+  ],
+  "city": "西雅图",
+  "country": "美国",
+  "summary": "北瀑布国家公园位于华盛顿州，是西雅图周边三大国家公园之一，也是全美到访人数最少的国家公园之一，以湖景、山景步道和秋季金松闻名。",
+  "facts": [
+    {
+      "k": "门票",
+      "v": "免费",
+      "sub": ""
+    },
+    {
+      "k": "开放时间",
+      "v": "全年开放",
+      "sub": "6月-10月最适合到访"
+    },
+    {
+      "k": "距西雅图车程",
+      "v": "2.5小时",
+      "sub": "景点多集中在 North Cascades Highway (State Route 20) 公路附近"
+    },
+    {
+      "k": "建议行程",
+      "v": "可当日往返，安排2天1晚小旅行更舒适",
+      "sub": ""
+    },
+    {
+      "k": "餐饮",
+      "v": "请自己带足水和食物",
+      "sub": ""
+    },
+    {
+      "k": "Ross Dam 大坝",
+      "v": "建于1949年，长396米，高165米",
+      "sub": "用于防洪和水力发电"
+    },
+    {
+      "k": "周边三大国家公园",
+      "v": "北瀑布、雷尼尔山国家公园、奥林匹克国家公园",
+      "sub": "均为西雅图周边"
+    }
+  ],
+  "route": [
+    "西雅图",
+    "North Cascades Highway (State Route 20)",
+    "北瀑布国家公园"
+  ],
+  "route_note": "北瀑布国家公园距离西雅图2.5小时车程，景点多集中在 North Cascades Highway (State Route 20) 公路附近，可以当日往返，安排2天1晚小旅行更舒适。最方便的住宿地是 Winthrop 小镇。Washington Pass 观景点距离主景区较远，但值得前往。",
+  "price": "免费",
+  "activities": [
+    {
+      "name": "湖景步道 Thunder Knob Trail",
+      "price": "免费停车",
+      "detail": "穿森林，过小溪，在终点可以俯瞰 Diablo Lake（但有树木遮挡）。玩1.5-2小时，步道往返3.3英里/5.5千米，海拔爬升206米，难度中偏低。地址：Thunder Knob Trailhead Rockport, WA 98283。如果时间充裕，还可以在步道起点附近的湖畔踩踩水。"
+    },
+    {
+      "name": "湖景观景点 Diablo Lake Vista Point",
+      "price": "免费停车",
+      "detail": "公园内最美的观景点，可以俯瞰蓝绿色的 Diablo Lake。玩15分钟，下车就可以观景，无需徒步。春末和夏季大量冰川融水融入湖水时，湖水会呈现蓝绿色/奶油绿；降雨多时或者秋季冰川融水量少时，湖水会呈现深绿色或深蓝色。Diablo 是西班牙语，意为「Devil 魔鬼」。地址：Diablo Lake Vista Point State Rte 20, Rockport, WA。"
+    },
+    {
+      "name": "水坝步道 Ross Dam Trail",
+      "price": "免费停车",
+      "detail": "景色一般，但终点有大坝可看，难度中等，属于选去景点。玩1-1.5小时，步道往返1.4英里/2.3千米，海拔爬升110米。大坝建于1949年，长396米，高165米，用于防洪和水力发电。地址：Ross Dam Trailhead N Cascades Hwy, Rockport, WA。"
+    },
+    {
+      "name": "最美步道 Maple Pass Trail",
+      "price": "停车费5美金，支持国家公园年票",
+      "detail": "区域内最美的步道（比不过隔壁的雷尼尔 Skyline Trail），能看到精致的小型湖泊。玩5-6小时，步道往返6.5英里/10.5千米，海拔爬升659米，难度高，建议逆时针行走。如计划走这条步道，建议住在附近的 Winthrop 小镇。夏天有野花但蚊虫也多，要带防虫喷雾；秋季景色最美，但周末人很多；建议使用登山杖。地址：Maple Pass Trailhead Pacific Crest Nat'l Scenic Trl, Winthrop, WA。"
+    },
+    {
+      "name": "金松/山景步道 Cutthroat Pass via Pacific Crest Trail",
+      "price": "停车费5美金，支持国家公园年票",
+      "detail": "9月底到10月上旬，在这条步道可以看到大量金色落叶松（Larch，一种在秋季会变成金黄色，且在冬季来临前叶子完全脱落的针叶树）。玩5小时，步道往返9.8英里/15.8千米，海拔爬升612米，难度高。地址：Cutthroat Pass Trailhead, NF-600, Winthrop。"
+    },
+    {
+      "name": "金松/湖景步道 Blue Lake Trail",
+      "price": "",
+      "detail": "9月底到10月上旬在这条步道也可以看到金松，虽然没有 Cutthroat Pass 景色壮观，但金松多集中在湖边，景色更显秀美，沿路还有山羊出没。玩3小时，步道往返4.6英里/7.4千米，海拔爬升270米，难度中。地址：Blue Lake Trailhead, Winthrop。"
+    },
+    {
+      "name": "山景观景点 Washington Pass Observation Site",
+      "price": "免费停车",
+      "detail": "距离主景区较远，但值得前往。从观景台可以俯瞰 Liberty Bell Mountain 以及蜿蜒的 Highway 20。玩15分钟，从停车场走到观景台约需5分钟。地址：Washington Pass Observation Site Mazama, WA 98833。"
+    }
+  ],
+  "tips": [
+    "示范行程Day1：西雅图出发 > Thunder Knob Trail（1.5-2小时）> Diablo Lake Vista Point（15分钟）> Ross Dam Trail（1小时/选去）> Washington Pass（15分钟）> 晚上住在 Winthrop 小镇",
+    "示范行程Day2：走最美步道 Maple Pass Trail（5小时），如果是9月底/10月上旬，还可以去 Cutthroat Pass 或 Blue Lake 看金松 > 返回西雅图",
+    "住宿推荐 Winthrop 小镇：AbbyCreek Inn ★★ 8.3分、Methow River Lodge ★★★ 8.2分、Sun Mountain Lodge ★★★ 8.4分",
+    "黎明和黄昏时驾车要特别小心，因为动物常在这期间出没/穿越公路",
+    "公园多数区域没有信号，不要依赖手机",
+    "如果近距离遇到熊，不能转身逃跑（可能激起动物追猎本能），只能缓慢后退，或者大声说话把它吓走",
+    "餐饮请自己带足水和食物",
+    "夏天蚊虫多，要带防虫喷雾，建议使用登山杖"
+  ],
+  "sections": [],
+  "duration": "当日往返，或2天1晚更舒适",
+  "best_time": "全年开放，6月-10月最适合到访；9月底到10月上旬可看金松"
+}
