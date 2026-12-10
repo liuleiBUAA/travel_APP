@@ -1,0 +1,83 @@
+// 发帖选地点：先选国家（热门国家一排 + 搜其它国家），再选城市（该国热门城市一排 + 输入下拉）。
+// 城市只能从全球地名库里选，存下来都是标准名，匹配搭子时才对得上。
+// 也可以不选国家直接输城市（如「福冈」），选中后国家自动带上。
+// 对外：triggerEvent('change', { cities: ['福冈', ...], country: '日本', region: '东南亚' })
+const api = require('../../utils/api')
+
+Component({
+  properties: { initCities: { type: Array, value: [] } },
+  data: {
+    hotCountries: [], country: null, countryQuery: '', countrySugs: [], showCountrySearch: false,
+    hotCities: [], cityQuery: '', citySugs: [], selected: []
+  },
+
+  lifetimes: {
+    async attached() {
+      if (this.properties.initCities && this.properties.initCities.length) this.setData({ selected: this.properties.initCities.slice() })
+      try {
+        const r = await api.placeCountries('')
+        this.setData({ hotCountries: (r && r.data) || [] })
+      } catch (_) {}
+    }
+  },
+
+  methods: {
+    emit() {
+      const c = this.data.country || {}
+      this.triggerEvent('change', { cities: this.data.selected.slice(), country: c.zh || '', region: c.region || '' })
+    },
+
+    async pickCountry(e) {
+      const c = e.currentTarget.dataset.c
+      this.setData({ country: c, countryQuery: '', countrySugs: [], showCountrySearch: false, cityQuery: '', citySugs: [] })
+      this.emit()
+      try {
+        const r = await api.placeHot(c.zh)
+        this.setData({ hotCities: (r && r.data) || [] })
+      } catch (_) { this.setData({ hotCities: [] }) }
+    },
+    toggleCountrySearch() { this.setData({ showCountrySearch: !this.data.showCountrySearch }) },
+    async onCountryInput(e) {
+      const q = e.detail.value.trim()
+      this.setData({ countryQuery: q })
+      if (!q) return this.setData({ countrySugs: [] })
+      const r = await api.placeCountries(q)
+      if (this.data.countryQuery === q) this.setData({ countrySugs: (r && r.data) || [] })
+    },
+
+    toggleCity(e) {
+      const name = e.currentTarget.dataset.name
+      const s = this.data.selected.slice()
+      const i = s.indexOf(name)
+      if (i > -1) s.splice(i, 1); else s.push(name)
+      this.setData({ selected: s })
+      this.emit()
+    },
+    removeCity(e) { this.toggleCity(e) },
+
+    // 输入城市：选了国家就只在该国里找，没选就全球找
+    async onCityInput(e) {
+      const q = e.detail.value.trim()
+      this.setData({ cityQuery: q })
+      if (!q) return this.setData({ citySugs: [] })
+      const c = this.data.country
+      const r = await api.placeSuggest(q, c ? c.zh : '')
+      if (this.data.cityQuery !== q) return
+      const list = ((r && r.data) || []).filter(x => x.sub !== '国家')
+      this.setData({ citySugs: list })
+    },
+    async pickSug(e) {
+      const it = e.currentTarget.dataset.it
+      const s = this.data.selected.slice()
+      if (s.indexOf(it.zh) === -1) s.push(it.zh)
+      this.setData({ selected: s, cityQuery: '', citySugs: [] })
+      // 没选国家时，按城市所在国家自动带上（并刷出该国热门城市）
+      if (!this.data.country && it.sub) {
+        const r = await api.placeCountries(it.sub)
+        const c = ((r && r.data) || []).find(x => x.zh === it.sub)
+        if (c) return this.pickCountry({ currentTarget: { dataset: { c } } })
+      }
+      this.emit()
+    }
+  }
+})

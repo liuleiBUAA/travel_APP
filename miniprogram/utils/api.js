@@ -136,6 +136,16 @@ module.exports = {
   listCompanions(limit) {
     return request(`/companions/list?limit=${limit || 20}`)
   },
+  // 全球地名库：选国家 / 某国热门城市 / 输入补全（country 限定在该国）
+  placeCountries(q) {
+    return request(`/places/countries?q=${encodeURIComponent(q || '')}`)
+  },
+  placeHot(country) {
+    return request(`/places/hot?country=${encodeURIComponent(country)}`)
+  },
+  placeSuggest(q, country) {
+    return request(`/places/suggest?q=${encodeURIComponent(q)}&country=${encodeURIComponent(country || '')}`)
+  },
   getClassicRoutes() {
     return cachedRequest('/classic-routes')
   },

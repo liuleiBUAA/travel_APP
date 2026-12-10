@@ -1,4 +1,6 @@
 {
   "component": true,
-  "usingComponents": {}
+  "usingComponents": {
+    "place-picker": "/components/place-picker/place-picker"
+  }
 }

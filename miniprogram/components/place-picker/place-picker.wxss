@@ -1,0 +1,17 @@
+.card { background: #fff; border-radius: 24rpx; padding: 28rpx; margin-bottom: 20rpx; box-shadow: 0 4rpx 16rpx rgba(14,165,198,.08); }
+.card-title { font-size: 30rpx; font-weight: 700; color: #1f2d3d; margin-bottom: 18rpx; }
+.pp-title-sub { font-size: 22rpx; font-weight: 400; color: #8a9aa8; margin-left: 12rpx; }
+.pp-chips { display: flex; flex-wrap: wrap; gap: 14rpx; }
+.pp-chip { font-size: 26rpx; color: #33566b; background: #f2f7f9; border: 2rpx solid #e2eef2; border-radius: 999rpx; padding: 10rpx 24rpx; }
+.pp-on { background: linear-gradient(135deg, #22b8d6, #0e8fb8); color: #fff; border-color: transparent; }
+.pp-more { color: #0e8fb8; background: #fff; border-style: dashed; }
+.pp-input { margin-top: 18rpx; height: 76rpx; background: #f2f6f8; border-radius: 16rpx; padding: 0 24rpx; font-size: 28rpx; }
+.pp-sugs { margin-top: 8rpx; border: 2rpx solid #e2eef2; border-radius: 16rpx; overflow: hidden; }
+.pp-sug { padding: 20rpx 24rpx; font-size: 28rpx; color: #1f2d3d; border-bottom: 2rpx solid #f0f4f6; display: flex; justify-content: space-between; }
+.pp-sub { color: #8a9aa8; font-size: 24rpx; }
+.pp-none { font-size: 24rpx; color: #9aa8b4; margin-top: 12rpx; }
+.pp-picked { margin-top: 16rpx; font-size: 24rpx; color: #5b6b7b; }
+.pp-picked-name { color: #0e8fb8; font-weight: 600; }
+.pp-sel-label { font-size: 24rpx; color: #5b6b7b; margin: 24rpx 0 12rpx; }
+.pp-tag { font-size: 26rpx; color: #fff; background: #0ea5c6; border-radius: 999rpx; padding: 8rpx 20rpx; }
+.pp-x { margin-left: 10rpx; opacity: .85; }

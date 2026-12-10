@@ -83,3 +83,18 @@ def test_find_companion_by_place_distance(env, monkeypatch):
     assert [g[0] for g in got] == [same, near, country]
     assert '别府' in got[1][1] and '日本' in got[2][1]
     assert client.get('/api/places/suggest?q=福').json()['data'][2]['zh'] == '福冈'
+
+
+def test_search_page_uses_place_tiers(env):
+    """「搜搭子」页按关键词搜：福冈 → 福冈 > 别府（附近）> 东京（同国），巴黎不出现。"""
+    from datetime import date, timedelta
+    client, _, auth, _ = env
+    d = (date.today() + timedelta(days=40)).isoformat()
+    ids = []
+    for uid, cities in ((2, ['东京']), (3, ['别府']), (4, ['福冈']), (5, ['巴黎'])):
+        body = {'route_json': {'cities': cities, 'itinerary': []}, 'travel_date': d, 'duration_days': 5,
+                'contact_wechat': 'wx', 'contact_consent': True}
+        ids.append(client.post('/api/companions/publish', json=body, headers=auth(uid)).json()['companion_id'])
+    data = client.get('/api/companions/search?keyword=福冈').json()['data']
+    assert [x['companion_id'] for x in data] == [ids[2], ids[1], ids[0]]
+    assert data[1]['match_reason'].startswith('Ta 去别府')

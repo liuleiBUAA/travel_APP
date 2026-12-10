@@ -236,6 +236,13 @@ Component({
       }
     },
 
+    // 自己写路线：地点选择器回传 城市 + 国家 + 区域
+    onPlaceChange(e) {
+      const { cities, country, region } = e.detail
+      this.setData({ selectedCities: cities, currentCountry: country, currentRegion: region || this.data.currentRegion, isCN: region === '国内' })
+      app.globalData.selectedCities = cities
+    },
+
     // ---- 自定义模式 ----
     onCustomTitleInput(e) {
       this.setData({ customTitle: e.detail.value })

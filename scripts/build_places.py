@@ -16,7 +16,11 @@ SRC = "/tmp/geo"
 ROOT = os.path.join(os.path.dirname(__file__), "..", "travel_guide", "data")
 OUT = os.path.join(ROOT, "geo", "places.json")
 CJK = re.compile(r"[一-鿿]")
-t2s = OpenCC("t2s").convert
+KANA = re.compile(r"[぀-ヿ]")
+_t2s = OpenCC("t2s").convert
+# 日本新字体 OpenCC 不转（横浜→横滨、広島→广岛）
+JP = str.maketrans("浜沢広斎桜駅県鉄辺関栄徳恵児舗", "滨泽广斋樱驿县铁边关荣德惠儿铺")
+t2s = lambda x: _t2s(x).translate(JP)
 zh_terr = Locale("zh").territories
 
 
@@ -25,7 +29,7 @@ def aliases_of(names):
     for n in names:
         for v in (n, t2s(n)):
             out.append(v)
-            stripped = re.sub(r"(市|町|村|镇|区|县)$", "", v)
+            stripped = re.sub(r"(广域市|特别市|广域|市|町|村|镇|区|县)$", "", v)
             if len(stripped) >= 2:
                 out.append(stripped)
     return list(dict.fromkeys(a for a in out if a))
@@ -36,17 +40,18 @@ for line in open(f"{SRC}/countryInfo.txt", encoding="utf-8"):
     if line.startswith("#"):
         continue
     f = line.rstrip("\n").split("\t")
-    countries[f[0]] = {"cc": f[0], "zh": zh_terr.get(f[0], f[4]), "en": f[4]}
+    countries[f[0]] = {"cc": f[0], "zh": zh_terr.get(f[0], f[4]), "en": f[4], "continent": f[8]}
 
 places = []
 for line in open(f"{SRC}/cities1000.txt", encoding="utf-8"):
     f = line.rstrip("\n").split("\t")
-    zh = [a for a in f[3].split(",") if CJK.search(a)]
+    # 只要中文名：带日文假名的（プラプラデーン郡）不要，空格去掉（「头 顿」）
+    zh = [a.replace(" ", "") for a in f[3].split(",") if CJK.search(a) and not KANA.search(a)]
     if not zh:
         continue
     al = aliases_of(zh)
     # 主名：简体、去掉「市」等后缀后最短的那个（「福岡市」→「福冈」）
-    simp = [re.sub(r"(市|町|村)$", "", t2s(z)) for z in zh]
+    simp = [re.sub(r"(广域市|特别市|广域|市|町|村)$", "", t2s(z)) for z in zh]
     main = sorted((s for s in simp if len(s) >= 2), key=len)[0] if any(len(s) >= 2 for s in simp) else t2s(zh[0])
     places.append({"id": int(f[0]), "zh": main, "en": f[1], "cc": f[8], "lat": round(float(f[4]), 4),
                    "lng": round(float(f[5]), 4), "pop": int(f[14] or 0), "aliases": al})
@@ -65,7 +70,8 @@ def nearest_cc(lat, lng):
 ours = {}
 for f in glob.glob(f"{ROOT}/*/city_coordinates.json"):
     for name, ll in json.load(open(f, encoding="utf-8")).items():
-        if CJK.search(name) and isinstance(ll, list) and len(ll) == 2:
+        # 路线名（「新西兰南岛中线」「美东城市环线」）不是地名，不收
+        if CJK.search(name) and isinstance(ll, list) and len(ll) == 2 and not re.search(r"线|环|经典|自驾|\+", name):
             ours.setdefault(name, ll)
 by_alias = {}
 for p in places:

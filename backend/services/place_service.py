@@ -15,6 +15,13 @@ REGION_KM = 300        # 北海道、九州这类大区：中心 300 公里内�
 SCORE_SAME, SCORE_NEAR, SCORE_COUNTRY = 1.0, 0.7, 0.4
 
 
+# 发帖选国家时先给的一排热门国家（国人出境常去），其它国家靠搜索
+HOT_COUNTRIES = ["日本", "韩国", "泰国", "新加坡", "马来西亚", "印度尼西亚", "越南", "法国", "意大利", "瑞士",
+                 "英国", "西班牙", "德国", "冰岛", "挪威", "希腊", "土耳其", "美国", "加拿大", "澳大利亚", "新西兰"]
+# 小程序里的「区域」叫法（发帖时 route.region 要用）
+CONTINENT_REGION = {"EU": "欧洲", "NA": "北美", "SA": "北美", "OC": "大洋洲", "AS": "东南亚", "AF": "中东·非洲"}
+
+
 @lru_cache(maxsize=1)
 def _index():
     d = json.loads(DATA.read_text(encoding="utf-8"))
@@ -65,19 +72,78 @@ def _resolve_exact(name: str):
             "lat": p["lat"], "lng": p["lng"], "region": p.get("region", False)}
 
 
-def suggest(prefix: str, limit: int = 8):
-    """输入补全：以 prefix 开头的地名，人口多的在前；国家排最前。"""
+def country_info(name: str):
+    """国家名 → {zh, cc, region}；不是国家返回 None。"""
+    _, country_by_name, _ = _index()
+    c = country_by_name.get((name or "").strip())
+    if not c:
+        return None
+    region = "国内" if c["cc"] in ("CN", "HK", "MO", "TW") else CONTINENT_REGION.get(c.get("continent"), "")
+    return {"zh": c["zh"], "cc": c["cc"], "region": region}
+
+
+def countries(prefix: str = "", limit: int = 12):
+    """选国家：不输入给热门国家；输入了就按名字开头搜全部国家。"""
+    _, country_by_name, _ = _index()
+    if not prefix:
+        return [country_info(n) for n in HOT_COUNTRIES if n in country_by_name]
+    return [country_info(n) for n in country_by_name if n.startswith(prefix.strip())][:limit]
+
+
+@lru_cache(maxsize=1)
+def _guide_hot():
+    """攻略里写过的目的地（按攻略里的顺序）→ 按国家分组，当热门城市用。"""
+    import glob
+    root = DATA.parents[1]
+    by_cc = {}
+    for f in sorted(glob.glob(str(root / "*/guides/*_destinations.json"))):
+        if "/China/" in f:
+            continue
+        for name in json.loads(Path(f).read_text(encoding="utf-8")):
+            if any(k in name for k in ("环线", "·", "（", "自驾", "+")):
+                continue
+            r = _resolve_exact(name)          # 只认整名对上的，避免「长滩岛」被拆成美国的「长滩」
+            if r and r["kind"] == "place":
+                lst = by_cc.setdefault(r["cc"], [])
+                if r["zh"] not in lst:
+                    lst.append(r["zh"])
+    return by_cc
+
+
+def hot_cities(country: str, limit: int = 16):
+    """某国家的热门城市：攻略里写过的在前（大家常去），再按人口补满。"""
+    info = country_info(country)
+    if not info:
+        return []
+    names = list(_guide_hot().get(info["cc"], []))
+    for p in sorted((p for p in _all_places() if p["cc"] == info["cc"]), key=lambda p: -p["pop"]):
+        if len(names) >= limit:
+            break
+        if p["zh"] not in names:
+            names.append(p["zh"])
+    return [{"zh": n, "sub": info["zh"]} for n in names[:limit]]
+
+
+@lru_cache(maxsize=1)
+def _all_places():
+    return json.loads(DATA.read_text(encoding="utf-8"))["places"]
+
+
+def suggest(prefix: str, limit: int = 8, country: str = None):
+    """输入补全：以 prefix 开头的地名，人口多的在前；国家排最前。
+    country：只在这个国家里找城市（选了国家以后范围小一点），这时不出国家。"""
     prefix = (prefix or "").strip()
     if not prefix:
         return []
     by_alias, country_by_name, countries = _index()
-    out = [{"zh": c["zh"], "sub": "国家"} for n, c in country_by_name.items() if n.startswith(prefix)][:3]
+    only = country_info(country) if country else None
+    out = [] if only else [{"zh": c["zh"], "sub": "国家"} for n, c in country_by_name.items() if n.startswith(prefix)][:3]
     seen = {o["zh"] for o in out}
     cands = []
     for a, lst in by_alias.items():
         if a.startswith(prefix):
-            p = lst[0]
-            if p["zh"] not in seen and p["zh"].startswith(prefix):
+            p = next((x for x in lst if not only or x["cc"] == only["cc"]), None)
+            if p and p["zh"] not in seen and p["zh"].startswith(prefix):
                 seen.add(p["zh"])
                 cands.append(p)
     cands.sort(key=lambda p: (len(p["zh"]), -p["pop"]))

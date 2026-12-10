@@ -1013,7 +1013,10 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
         if norm_kw and norm_kw != keyword:
             kws.append(norm_kw)
         query = db.query(Companion)
-        if keyword:
+        # 🌍 关键词能在全球地名库里对上时，按远近匹配（同城 > 附近/同一大区 > 同国家），不再只认字面包含
+        from services.place_service import resolve as place_resolve, match as place_match
+        place = place_resolve(keyword) if keyword else None
+        if keyword and not place:
             conds = []
             for kw in kws:
                 conds.append(Companion.cities.like(f"%{kw}%"))
@@ -1038,7 +1041,20 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
             if hidden:
                 query = query.filter(Companion.user_id.notin_(hidden))
         query = query.order_by(_team_sort_key(Companion), Companion.created_at.desc())
-        if date_center:
+        reasons = {}
+        if place:
+            pool = [c for c in query.all() if not date_center or windows_overlap(c, win_start, win_end)]
+            scored = []
+            for c in pool:
+                score, reason = place_match([keyword], [x for x in (c.cities or "").split(",") if x])
+                if not score and any(k in (c.cities or "") or k in (c.route_json or "") for k in kws):
+                    score = 1.0          # 老帖字面包含关键词（如国家名写在 route_json 里）也算
+                if score:
+                    scored.append((score, c))
+                    reasons[c.id] = reason
+            scored.sort(key=lambda t: -t[0])  # 稳定排序：同分时保留组队中优先、新帖优先
+            companions = [c for _, c in scored][offset:offset + limit]
+        elif date_center:
             companions = [c for c in query.all() if windows_overlap(c, win_start, win_end)][offset:offset + limit]
         else:
             companions = query.limit(limit).offset(offset).all()
@@ -1049,6 +1065,7 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
             display_name = _get_display_name(db, c.user_id, c.user_name)
             result.append({
                 "companion_id": c.id,
+                "match_reason": reasons.get(c.id, ""),
                 "like_count": getattr(c, "like_count", 0) or 0,
                 "user_name": display_name,
                 "route": json.loads(c.route_json),
@@ -1594,10 +1611,24 @@ async def search_attractions(q: str, limit: int = 30):
 
 
 @app.get("/api/places/suggest")
-async def places_suggest(q: str = "", limit: int = 8):
-    """地名输入补全（全球地名库，含小众城镇）。"""
+async def places_suggest(q: str = "", limit: int = 8, country: str = ""):
+    """地名输入补全（全球地名库，含小众城镇）；带 country 时只在该国里找。"""
     from services.place_service import suggest
-    return {"success": True, "data": suggest(q, limit=min(max(limit, 1), 20))}
+    return {"success": True, "data": suggest(q, limit=min(max(limit, 1), 20), country=country or None)}
+
+
+@app.get("/api/places/countries")
+async def places_countries(q: str = ""):
+    """发帖选国家：不传 q 给热门国家，传了按名字搜全部国家。"""
+    from services.place_service import countries
+    return {"success": True, "data": countries(q)}
+
+
+@app.get("/api/places/hot")
+async def places_hot(country: str):
+    """某国热门城市（攻略里有的在前，再按人口补）。"""
+    from services.place_service import hot_cities
+    return {"success": True, "data": hot_cities(country)}
 
 
 @app.post("/api/voice/assistant")

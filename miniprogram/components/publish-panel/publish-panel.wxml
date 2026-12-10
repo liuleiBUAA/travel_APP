@@ -80,8 +80,11 @@
   </view>
 </block>
 
-<!-- 智能选城 / 自定义模式：共用地区-国家-城市选择器 -->
-<block wx:if="{{inputMode === 'smart' || inputMode === 'custom'}}">
+<!-- 自己写路线：国家 → 城市，城市从全球地名库里选（存标准名，匹配搭子才对得上） -->
+<place-picker wx:if="{{inputMode === 'custom'}}" init-cities="{{selectedCities}}" bind:change="onPlaceChange" />
+
+<!-- 帮我生成路线：只能选攻略库里的城市（要按攻略排每天行程） -->
+<block wx:if="{{inputMode === 'smart'}}">
   <!-- 搜索直达 -->
   <view class="card">
     <view class="card-title">🔍 想去哪？</view>
