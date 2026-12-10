@@ -1718,10 +1718,35 @@ async def voice_assistant(request: VoiceAssistantRequest):
                 if score > 0:
                     scored.append((score, reason, c))
             scored.sort(key=lambda t: (-t[0], t[2].travel_date))
+            from services.image_service import get_image_index
+            img_index = get_image_index()
+
+            def cover_of(route, cities):
+                """卡片背景图：发帖人自己传的图 > 行程里的景点图 > 图库里第一个城市的图；都没有就空（前端显示纯色底）。"""
+                for u in route.get("custom_images") or []:
+                    return u
+                for d in route.get("itinerary") or []:
+                    for im in d.get("images") or []:
+                        return im.get("url")
+                from services.playbook_service import get_playbook_index
+                for city in cities:
+                    first = img_index.first_image(city)
+                    pb = None if first else get_playbook_index().get_city(city)
+                    for a in (pb or {}).get("attractions", []):   # 有城市攻略的，用攻略里第一个景点的图
+                        first = img_index.first_image(a.get("image_alias") or a["name"])
+                        if first:
+                            break
+                    if first:
+                        return first["url"]
+                return ""
+
             data = []
             for score, reason, c in scored[:30]:
                 display_name = _get_display_name(db, c.user_id, c.user_name)
+                route = json.loads(c.route_json)
+                cs = [x for x in (c.cities or "").split(",") if x]
                 data.append({
+                    "cover": cover_of(route, cs),
                     "companion_id": c.id,
                     "user_name": display_name,
                     "route": json.loads(c.route_json),

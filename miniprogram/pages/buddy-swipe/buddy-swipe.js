@@ -18,7 +18,7 @@ function toCards(list) {
     return {
       ...c,
       citiesText: cities.slice(0, 4).join(' · ') + (cities.length > 4 ? '…' : ''),
-      cover: firstImage(c.route),
+      cover: c.cover ? api.imageUrl(c.cover) : firstImage(c.route),
       need: seeking.people_max ? `想找 ${seeking.people_min || 1}-${seeking.people_max} 人` : '',
       want: seeking.description && seeking.description !== '不限' ? seeking.description : '',
       gender: seeking.gender && seeking.gender !== '不限' ? `限${seeking.gender}` : ''
