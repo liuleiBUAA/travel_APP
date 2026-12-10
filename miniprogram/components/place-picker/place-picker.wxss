@@ -4,7 +4,6 @@
 .pp-chips { display: flex; flex-wrap: wrap; gap: 14rpx; }
 .pp-chip { font-size: 26rpx; color: #33566b; background: #f2f7f9; border: 2rpx solid #e2eef2; border-radius: 999rpx; padding: 10rpx 24rpx; }
 .pp-on { background: linear-gradient(135deg, #22b8d6, #0e8fb8); color: #fff; border-color: transparent; }
-.pp-more { color: #0e8fb8; background: #fff; border-style: dashed; }
 .pp-input { margin-top: 18rpx; height: 76rpx; background: #f2f6f8; border-radius: 16rpx; padding: 0 24rpx; font-size: 28rpx; }
 .pp-sugs { margin-top: 8rpx; border: 2rpx solid #e2eef2; border-radius: 16rpx; overflow: hidden; }
 .pp-sug { padding: 20rpx 24rpx; font-size: 28rpx; color: #1f2d3d; border-bottom: 2rpx solid #f0f4f6; display: flex; justify-content: space-between; }

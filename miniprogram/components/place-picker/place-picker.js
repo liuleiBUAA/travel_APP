@@ -7,7 +7,7 @@ const api = require('../../utils/api')
 Component({
   properties: { initCities: { type: Array, value: [] } },
   data: {
-    hotCountries: [], country: null, countryQuery: '', countrySugs: [], showCountrySearch: false,
+    hotCountries: [], country: null, countryQuery: '', countrySugs: [],
     hotCities: [], cityQuery: '', citySugs: [], selected: []
   },
 
@@ -29,14 +29,13 @@ Component({
 
     async pickCountry(e) {
       const c = e.currentTarget.dataset.c
-      this.setData({ country: c, countryQuery: '', countrySugs: [], showCountrySearch: false, cityQuery: '', citySugs: [] })
+      this.setData({ country: c, countryQuery: '', countrySugs: [], cityQuery: '', citySugs: [] })
       this.emit()
       try {
         const r = await api.placeHot(c.zh)
         this.setData({ hotCities: (r && r.data) || [] })
       } catch (_) { this.setData({ hotCities: [] }) }
     },
-    toggleCountrySearch() { this.setData({ showCountrySearch: !this.data.showCountrySearch }) },
     async onCountryInput(e) {
       const q = e.detail.value.trim()
       this.setData({ countryQuery: q })
@@ -61,10 +60,13 @@ Component({
       this.setData({ cityQuery: q })
       if (!q) return this.setData({ citySugs: [] })
       const c = this.data.country
-      const r = await api.placeSuggest(q, c ? c.zh : '')
-      if (this.data.cityQuery !== q) return
-      const list = ((r && r.data) || []).filter(x => x.sub !== '国家')
-      this.setData({ citySugs: list })
+      let r = await api.placeSuggest(q, c ? c.zh : '')
+      let list = ((r && r.data) || []).filter(x => x.sub !== '国家')
+      if (!list.length && c) {          // 本国没有就全球找（跨国路线，如 日本 + 首尔）
+        r = await api.placeSuggest(q, '')
+        list = ((r && r.data) || []).filter(x => x.sub !== '国家')
+      }
+      if (this.data.cityQuery === q) this.setData({ citySugs: list })
     },
     async pickSug(e) {
       const it = e.currentTarget.dataset.it
