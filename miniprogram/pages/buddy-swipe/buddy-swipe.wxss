@@ -30,3 +30,4 @@
 .bs-bar { padding: 18rpx 24rpx; padding-bottom: calc(18rpx + env(safe-area-inset-bottom)); background: #0f2233; }
 .bs-talk { height: 88rpx; border-radius: 44rpx; background: #22b8d6; color: #fff; font-size: 28rpx; display: flex; align-items: center; justify-content: center; }
 .bs-talk-on { background: #e64a3b; }
+.bs-photo { position: absolute; right: 20rpx; top: 70rpx; font-size: 20rpx; color: #fff; background: rgba(0,0,0,.35); border-radius: 999rpx; padding: 4rpx 14rpx; }

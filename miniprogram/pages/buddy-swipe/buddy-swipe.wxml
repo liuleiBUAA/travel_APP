@@ -11,6 +11,7 @@
         <image wx:if="{{item.cover}}" class="bs-cover" src="{{item.cover}}" mode="aspectFill" />
         <view wx:else class="bs-cover bs-cover-empty">🧳</view>
         <view class="bs-shade"></view>
+        <view wx:if="{{item.cover_label}}" class="bs-photo">📷 {{item.cover_label}}</view>
         <view class="bs-body">
           <view wx:if="{{item.match_reason}}" class="bs-reason">📍 {{item.match_reason}}</view>
           <view class="bs-cities">{{item.citiesText}}</view>

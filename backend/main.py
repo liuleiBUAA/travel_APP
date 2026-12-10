@@ -1721,32 +1721,42 @@ async def voice_assistant(request: VoiceAssistantRequest):
             from services.image_service import get_image_index
             img_index = get_image_index()
 
-            def cover_of(route, cities):
-                """卡片背景图：发帖人自己传的图 > 行程里的景点图 > 图库里第一个城市的图；都没有就空（前端显示纯色底）。"""
+            from services.place_service import resolve as place_resolve
+            from services.playbook_service import get_playbook_index
+            wanted = {r["zh"] for r in (place_resolve(x) for x in cities) if r}
+
+            def cover_of(route, post_cities):
+                """卡片背景图 + 图注。用户搜的是哪个城市，就优先用那个城市的图（搜大阪不能放京都的金阁寺）：
+                发帖人自己传的图 > 搜的城市的攻略景点图 > 帖子其他城市的攻略景点图；都没有就空（纯色底）。"""
                 for u in route.get("custom_images") or []:
-                    return u
-                for d in route.get("itinerary") or []:
-                    for im in d.get("images") or []:
-                        return im.get("url")
-                from services.playbook_service import get_playbook_index
-                for city in cities:
-                    first = img_index.first_image(city)
+                    return u, "发帖人上传"
+                def norm(c):
+                    r = place_resolve(c)
+                    return r["zh"] if r else c
+                ordered = sorted(post_cities, key=lambda c: 0 if norm(c) in wanted else 1)
+                for city in ordered:
+                    first, label = img_index.first_image(city), city
                     pb = None if first else get_playbook_index().get_city(city)
-                    for a in (pb or {}).get("attractions", []):   # 有城市攻略的，用攻略里第一个景点的图
-                        first = img_index.first_image(a.get("image_alias") or a["name"])
+                    for att in (pb or {}).get("attractions", []):
+                        if any(k in att["name"] for k in ("环球", "迪士尼", "乐园", "影城")):
+                            continue          # 主题乐园认不出是哪座城市，不当封面（大阪用大阪城，不用环球影城）
+                        first = img_index.first_image(att.get("image_alias") or att["name"])
                         if first:
+                            label = f"{att['name']} · {norm(city)}"
                             break
                     if first:
-                        return first["url"]
-                return ""
+                        return first["url"], label
+                return "", ""
 
             data = []
             for score, reason, c in scored[:30]:
                 display_name = _get_display_name(db, c.user_id, c.user_name)
                 route = json.loads(c.route_json)
                 cs = [x for x in (c.cities or "").split(",") if x]
+                cover, cover_label = cover_of(route, cs)
                 data.append({
-                    "cover": cover_of(route, cs),
+                    "cover": cover,
+                    "cover_label": cover_label,
                     "companion_id": c.id,
                     "user_name": display_name,
                     "route": json.loads(c.route_json),

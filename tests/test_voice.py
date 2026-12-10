@@ -98,3 +98,17 @@ def test_search_page_uses_place_tiers(env):
     data = client.get('/api/companions/search?keyword=福冈').json()['data']
     assert [x['companion_id'] for x in data] == [ids[2], ids[1], ids[0]]
     assert data[1]['match_reason'].startswith('Ta 去别府')
+
+
+def test_card_cover_follows_searched_city(env, monkeypatch):
+    """帖子去「京都、大阪」，用户搜大阪 → 卡片背景用大阪的图，不用京都的金阁寺。"""
+    from datetime import date, timedelta
+    client, _, auth, _ = env
+    d = (date.today() + timedelta(days=40)).isoformat()
+    body = {'route_json': {'cities': ['京都', '大阪'], 'itinerary': []}, 'travel_date': d, 'duration_days': 5,
+            'contact_wechat': 'wx', 'contact_consent': True}
+    client.post('/api/companions/publish', json=body, headers=auth(2))
+    card = _say(client, monkeypatch, 'find_companion', ['大阪'])['data']['list'][0]
+    assert '/大阪/' in card['cover'] and card['cover_label'].endswith('大阪')
+    card = _say(client, monkeypatch, 'find_companion', ['京都'])['data']['list'][0]
+    assert '/京都/' in card['cover']
