@@ -1,0 +1,136 @@
+{
+  "region": "Asia",
+  "month": 1,
+  "total_days": 9,
+  "target_days": 10,
+  "candidates": [
+    {
+      "name": "东京",
+      "days": 1,
+      "tag_score": 0.9,
+      "season_score": 0.1,
+      "total_score": 1.0,
+      "matched_tags": {
+        "亲子家庭": 0.9
+      },
+      "best_season": "全年",
+      "loop_type": null,
+      "hub_city": null,
+      "coordinates": null
+    },
+    {
+      "name": "大阪",
+      "days": 2,
+      "tag_score": 0.9,
+      "season_score": 0.1,
+      "total_score": 1.0,
+      "matched_tags": {
+        "亲子家庭": 0.9
+      },
+      "best_season": "全年",
+      "loop_type": null,
+      "hub_city": null,
+      "coordinates": null
+    },
+    {
+      "name": "奈良",
+      "days": 1,
+      "tag_score": 0.8,
+      "season_score": 0.1,
+      "total_score": 0.9,
+      "matched_tags": {
+        "亲子家庭": 0.8
+      },
+      "best_season": "全年",
+      "loop_type": null,
+      "hub_city": null,
+      "coordinates": null
+    },
+    {
+      "name": "北海道",
+      "days": 5,
+      "tag_score": 0.9,
+      "season_score": -0.2,
+      "total_score": 0.7,
+      "matched_tags": {
+        "亲子家庭": 0.9
+      },
+      "best_season": "6-8月（薰衣草）、12-2月（滑雪）",
+      "loop_type": null,
+      "hub_city": null,
+      "coordinates": null
+    },
+    {
+      "name": "冲绳",
+      "days": 5,
+      "tag_score": 0.9,
+      "season_score": -0.2,
+      "total_score": 0.7,
+      "matched_tags": {
+        "亲子家庭": 0.9
+      },
+      "best_season": "4-10月",
+      "loop_type": null,
+      "hub_city": null,
+      "coordinates": null
+    }
+  ],
+  "selected": [
+    {
+      "name": "东京",
+      "days": 1,
+      "tag_score": 0.9,
+      "season_score": 0.1,
+      "total_score": 1.0,
+      "matched_tags": {
+        "亲子家庭": 0.9
+      },
+      "best_season": "全年",
+      "loop_type": null,
+      "hub_city": null,
+      "coordinates": null
+    },
+    {
+      "name": "大阪",
+      "days": 2,
+      "tag_score": 0.9,
+      "season_score": 0.1,
+      "total_score": 1.0,
+      "matched_tags": {
+        "亲子家庭": 0.9
+      },
+      "best_season": "全年",
+      "loop_type": null,
+      "hub_city": null,
+      "coordinates": null
+    },
+    {
+      "name": "奈良",
+      "days": 1,
+      "tag_score": 0.8,
+      "season_score": 0.1,
+      "total_score": 0.9,
+      "matched_tags": {
+        "亲子家庭": 0.8
+      },
+      "best_season": "全年",
+      "loop_type": null,
+      "hub_city": null,
+      "coordinates": null
+    },
+    {
+      "name": "北海道",
+      "days": 5,
+      "tag_score": 0.9,
+      "season_score": -0.2,
+      "total_score": 0.7,
+      "matched_tags": {
+        "亲子家庭": 0.9
+      },
+      "best_season": "6-8月（薰衣草）、12-2月（滑雪）",
+      "loop_type": null,
+      "hub_city": null,
+      "coordinates": null
+    }
+  ]
+}

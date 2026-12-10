@@ -1593,6 +1593,13 @@ async def search_attractions(q: str, limit: int = 30):
     return {"success": True, "query": q, "count": len(results), "results": results}
 
 
+@app.get("/api/places/suggest")
+async def places_suggest(q: str = "", limit: int = 8):
+    """地名输入补全（全球地名库，含小众城镇）。"""
+    from services.place_service import suggest
+    return {"success": True, "data": suggest(q, limit=min(max(limit, 1), 20))}
+
+
 @app.post("/api/voice/assistant")
 async def voice_assistant(request: VoiceAssistantRequest):
     """语音对话式意图路由：
@@ -1664,47 +1671,47 @@ async def voice_assistant(request: VoiceAssistantRequest):
 
     # 3) 按意图分发
     if intent == "find_companion":
-        # 找搭子：按城市搜，再用抽出的月份精筛（用户没说月份就不筛；没说人数就不筛人数）
+        # 找搭子：按全球地名库对地点（同城 > 离得近 > 同国家），再按月份筛；全是代码规则，不靠大模型
+        from services.place_service import match as place_match
         db = next(get_db())
         try:
             from models import Companion
-            kw = cities[0] if cities else ""
-            query = db.query(Companion)
-            if kw:
-                # 🇨🇳 国内粒度：说「故宫」这类地标时按折算出的城市（北京）一起搜
-                from sqlalchemy import or_ as _or
-                kws = [kw]
-                nkw = normalize_place(kw)
-                if nkw and nkw != kw:
-                    kws.append(nkw)
-                query = query.filter(_or(*[Companion.cities.like(f"%{k}%") for k in kws]))
-            companions = query.order_by(Companion.created_at.desc()).limit(60).all()
-
-            # 月份精筛在 Python 侧做（避开 SQLite/其它库的 SQL 方言差异）。
-            # 用户没说月份就不筛；没说人数本就不涉及人数过滤。
+            companions = (db.query(Companion).filter(Companion.travel_date >= date.today())
+                          .order_by(Companion.travel_date).limit(500).all())
             if travel_month:
                 companions = [c for c in companions if c.travel_date and c.travel_date.month == travel_month]
-            companions = companions[:20]
-
-            data = []
+            scored = []
             for c in companions:
+                theirs = [x for x in (c.cities or "").split(",") if x]
+                score, reason = place_match(cities, theirs) if cities else (0.5, "")
+                if score > 0:
+                    scored.append((score, reason, c))
+            scored.sort(key=lambda t: (-t[0], t[2].travel_date))
+            data = []
+            for score, reason, c in scored[:30]:
                 display_name = _get_display_name(db, c.user_id, c.user_name)
                 data.append({
                     "companion_id": c.id,
                     "user_name": display_name,
                     "route": json.loads(c.route_json),
+                    "cities": [x for x in (c.cities or "").split(",") if x],
                     "travel_date": c.travel_date.strftime("%Y-%m-%d"),
                     "duration_days": c.duration_days,
                     "seeking": json.loads(c.seeking),
                     "current_people": f"{getattr(c, 'user_male_count', 0)}男{getattr(c, 'user_female_count', 1)}女",
+                    "match_score": score,
+                    "match_reason": reason,
                     **team_info(c),
                     **date_info(c),
                     "created_at": c.created_at.strftime("%Y-%m-%d %H:%M"),
                 })
             base["action"] = "show_companions"
-            base["data"] = {"count": len(data), "list": data}
-            if not data:
-                base["reply"] = (reply + " 暂时没找到合适的搭子，要不要换个时间或目的地？").strip()
+            base["data"] = {"count": len(data), "list": data,
+                            "query": {"cities": cities, "travel_month": travel_month}}
+            where = "、".join(cities) if cities else "各地"
+            when = f"{travel_month}月" if travel_month else ""
+            base["reply"] = (f"找到{len(data)}个{when}去{where}附近的搭子，上下滑着看～" if data
+                             else f"暂时没有{when}去{where}的搭子，要不要就用这句话发个帖，让别人来找你？")
             return base
         finally:
             db.close()

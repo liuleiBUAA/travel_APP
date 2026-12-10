@@ -64,3 +64,22 @@ def test_single_city_gives_whole_classic_unless_only(env, monkeypatch):
     assert r['data']['classic_id'] == 'swiss' and '只去采尔马特' in r['reply']   # 「去采尔马特」→ 整条瑞士线
     r = _say(client, monkeypatch, 'make_guide', ['采尔马特'], month=7, only=True)
     assert r['data']['source'] == 'generated' and r['data']['cities'] == ['采尔马特']
+
+
+def test_find_companion_by_place_distance(env, monkeypatch):
+    """找搭子按地名库对地点：同城 > 离得近（福冈-别府）> 同国家（东京），不认识的国家不混进来。"""
+    from datetime import date, timedelta
+    client, _, auth, _ = env
+    d = (date.today() + timedelta(days=40)).isoformat()
+    def pub(uid, cities):
+        body = {'route_json': {'cities': cities, 'itinerary': []}, 'travel_date': d, 'duration_days': 5,
+                'contact_wechat': 'wx', 'contact_consent': True}
+        r = client.post('/api/companions/publish', json=body, headers=auth(uid))
+        assert r.status_code == 200, r.text
+        return r.json()['companion_id']
+    same, near, country, far = pub(2, ['福冈']), pub(3, ['别府']), pub(4, ['东京']), pub(5, ['巴黎'])
+    r = _say(client, monkeypatch, 'find_companion', ['福冈'])
+    got = [(x['companion_id'], x['match_reason']) for x in r['data']['list']]
+    assert [g[0] for g in got] == [same, near, country]
+    assert '别府' in got[1][1] and '日本' in got[2][1]
+    assert client.get('/api/places/suggest?q=福').json()['data'][2]['zh'] == '福冈'
