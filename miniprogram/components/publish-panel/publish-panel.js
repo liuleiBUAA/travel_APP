@@ -10,7 +10,7 @@ Component({
   },
 
   data: {
-    inputMode: 'smart',  // 'smart'=帮我生成路线 | 'custom'=自己写路线
+    inputMode: 'custom',  // 'custom'=自己写路线（默认，攻略库有限）| 'smart'=帮我生成路线
     regions: ['国内', '欧洲', '东南亚', '北美', '大洋洲'],
     regionIcons: { '国内': '🇨🇳', '欧洲': '🇪🇺', '东南亚': '🌴', '北美': '🇺🇸', '大洋洲': '🦘' },
     currentRegion: '欧洲',

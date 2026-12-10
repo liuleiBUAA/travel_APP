@@ -22,15 +22,15 @@
   <view class="card-title">选择发布方式</view>
   <view class="mode-list">
     <view
+      class="mode-btn {{inputMode === 'custom' ? 'active' : ''}}"
+      bindtap="switchInputMode"
+      data-mode="custom"
+    >自己写路线</view>
+    <view
       class="mode-btn {{inputMode === 'smart' ? 'active' : ''}}"
       bindtap="switchInputMode"
       data-mode="smart"
     >帮我生成路线</view>
-    <view
-      class="mode-btn mode-btn-new {{inputMode === 'custom' ? 'active' : ''}}"
-      bindtap="switchInputMode"
-      data-mode="custom"
-    >自己写路线</view>
   </view>
 </view>
 
