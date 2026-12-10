@@ -126,3 +126,19 @@ def test_card_cover_is_postcard_spot(env, monkeypatch):
     assert card['cover_label'] == '七姐妹瀑布 · 盖朗厄尔'
     card = _say(client, monkeypatch, 'find_companion', ['斯塔万格'])['data']['list'][0]
     assert card['cover_label'] == '布道石 · 斯塔万格'
+
+
+def test_publish_auto_match_uses_place_tiers(env):
+    """发布后自动找搭子（/api/companions/match）：我发福冈，去别府的（附近）和东京的（同国）也能匹配到，并给理由。"""
+    from datetime import date, timedelta
+    client, _, auth, _ = env
+    d = (date.today() + timedelta(days=40)).isoformat()
+    for uid, cities in ((2, ['别府']), (3, ['东京']), (4, ['巴黎'])):
+        body = {'route_json': {'cities': cities, 'itinerary': []}, 'travel_date': d, 'duration_days': 5,
+                'contact_wechat': 'wx', 'contact_consent': True}
+        client.post('/api/companions/publish', json=body, headers=auth(uid))
+    r = client.post('/api/companions/match', headers=auth(5), json={
+        'route_json': {'cities': ['福冈']}, 'travel_date': d, 'match_mode': 'fuzzy'}).json()
+    got = {tuple(m['cities']): m['match_reason'] for m in r['matches']}
+    assert set(got) == {('别府',), ('东京',)} and '别府' in got[('别府',)]
+    assert r['matches'][0]['cities'] == ['别府']                    # 附近的排在同国家前面

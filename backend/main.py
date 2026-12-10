@@ -768,6 +768,8 @@ async def match_companions(request: CompanionMatchRequest,
         companions = [c for c in q.all() if windows_overlap(c, date_start, date_end)]
 
         # 计算匹配度
+        from services.place_service import match as place_match
+        from services.card_cover import card_cover
         is_precise = (request.match_mode == "precise")  # 精确模式才叠加偏好筛选
         matches = []
         for companion in companions:
@@ -848,7 +850,13 @@ async def match_companions(request: CompanionMatchRequest,
                 companion_route
             )
 
-            # ⭐ 关键：必须有城市重合才继续（模糊/精确两档都要地点重合）
+            # 🌍 城市名不完全一样时，按地名库对远近（福冈 vs 别府 算附近，福冈 vs 东京 算同国家）
+            want_cities = (request.route_json or {}).get("cities") or []
+            their_cities = [x for x in (companion.cities or "").split(",") if x] or companion_route.get("cities") or []
+            place_score, place_reason = place_match(want_cities, their_cities)
+            similarity = max(similarity, place_score)
+
+            # ⭐ 关键：时间对上之外，城市至少要对上一个（同城/附近/同国家）
             if similarity == 0:
                 continue
 
@@ -936,8 +944,13 @@ async def match_companions(request: CompanionMatchRequest,
 
             # 所有硬性条件已通过，加入结果
             if True:  # 改为始终通过（硬性条件已在前面筛选）
+                cover, cover_label = card_cover(companion_route, their_cities, want_cities)
                 matches.append({
                     "companion_id": companion.id,
+                    "match_reason": place_reason,
+                    "cities": their_cities,
+                    "cover": cover,
+                    "cover_label": cover_label,
                     "like_count": getattr(companion, "like_count", 0) or 0,
                     "user_name": _get_display_name(db, companion.user_id, companion.user_name),
                     "route": companion_route,
@@ -1718,46 +1731,13 @@ async def voice_assistant(request: VoiceAssistantRequest):
                 if score > 0:
                     scored.append((score, reason, c))
             scored.sort(key=lambda t: (-t[0], t[2].travel_date))
-            from services.image_service import get_image_index
-            img_index = get_image_index()
-
-            from services.place_service import resolve as place_resolve
-            from services.playbook_service import get_playbook_index
-            wanted = {r["zh"] for r in (place_resolve(x) for x in cities) if r}
-
-            def cover_of(route, post_cities):
-                """卡片背景图 + 图注。用户搜的是哪个城市，就优先用那个城市的图（搜大阪不能放京都的金阁寺）：
-                发帖人自己传的图 > 搜的城市的攻略景点图 > 帖子其他城市的攻略景点图；都没有就空（纯色底）。"""
-                for u in route.get("custom_images") or []:
-                    return u, "发帖人上传"
-                def norm(c):
-                    r = place_resolve(c)
-                    return r["zh"] if r else c
-                ordered = sorted(post_cities, key=lambda c: 0 if norm(c) in wanted else 1)
-                for city in ordered:            # 先找城市明信片封面
-                    cc = img_index.city_cover(norm(city)) or img_index.city_cover(city)
-                    if cc:
-                        return cc["url"], f"{cc['spot']} · {norm(city)}" if cc["spot"] else norm(city)
-                for city in ordered:
-                    first, label = img_index.first_image(city), city
-                    pb = None if first else get_playbook_index().get_city(city)
-                    for att in (pb or {}).get("attractions", []):
-                        if any(k in att["name"] for k in ("环球", "迪士尼", "乐园", "影城")):
-                            continue          # 主题乐园认不出是哪座城市，不当封面（大阪用大阪城，不用环球影城）
-                        first = img_index.first_image(att.get("image_alias") or att["name"])
-                        if first:
-                            label = f"{att['name']} · {norm(city)}"
-                            break
-                    if first:
-                        return first["url"], label
-                return "", ""
-
+            from services.card_cover import card_cover
             data = []
             for score, reason, c in scored[:30]:
                 display_name = _get_display_name(db, c.user_id, c.user_name)
                 route = json.loads(c.route_json)
                 cs = [x for x in (c.cities or "").split(",") if x]
-                cover, cover_label = cover_of(route, cs)
+                cover, cover_label = card_cover(route, cs, cities)
                 data.append({
                     "cover": cover,
                     "cover_label": cover_label,

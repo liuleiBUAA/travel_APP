@@ -731,7 +731,13 @@ Component({
               cancelText: '稍后',
               success: (res) => {
                 if (res.confirm) {
-                  wx.navigateTo({ url: '/pages/match/match' })
+                  // 和语音找搭子同一个界面：全屏卡片上下滑
+                  const month = d.travelDate ? parseInt(d.travelDate.slice(5, 7)) : null
+                  app.globalData.swipe = {
+                    text: '', history: [],
+                    res: { action: 'show_companions', reply: '', data: { list: matchRes.matches, query: { cities: route.cities || [], travel_month: month } } }
+                  }
+                  wx.navigateTo({ url: '/pages/buddy-swipe/buddy-swipe' })
                 } else {
                   notify.askAfterPublish()
                 }
