@@ -22,7 +22,7 @@ Page({
   onLoad() {
     this.initRecord()
     // 开场白
-    this.pushMsg('assistant', '你好呀！说一句话就行，比如「找7月去日本的搭子」「发布去瑞士10天的行程」「圣托里尼有什么好玩的」～', 'text')
+    this.pushMsg('assistant', '你好呀！说一句话就行，比如「7月去瑞士玩10天」「12月去哪玩好」「找7月去日本的搭子」「圣托里尼有什么好玩的」～', 'text')
   },
 
   onShow() {
@@ -149,6 +149,12 @@ Page({
     } else if (action === 'show_guides') {
       const results = (res.data && res.data.results) || []
       if (results.length) this.pushMsg('assistant', '', 'guides', results)
+    } else if (action === 'show_route') {
+      const card = res.data
+      if (card) this.pushMsg('assistant', '', 'route', card)
+    } else if (action === 'show_classic') {
+      const list = ((res.data && res.data.list) || []).map(r => ({ ...r, coverUrl: r.cover ? api.imageUrl(r.cover) : '' }))
+      if (list.length) this.pushMsg('assistant', '', 'classics', list)
     } else if (action === 'confirm_publish') {
       const card = res.data || {}
       this.setData({ publishCard: card, publishIndex: this.data.messages.length, contactWechat: '', contactConsent: false })
@@ -164,6 +170,26 @@ Page({
     const id = e.currentTarget.dataset.id
     if (id) wx.navigateTo({ url: `/pages/trip-detail/trip-detail?id=${id}` })
   },
+  // 路线卡：经典路线看完整攻略
+  onOpenClassic(e) {
+    const id = e.currentTarget.dataset.id
+    if (id) wx.navigateTo({ url: `/pages/classic-detail/classic-detail?id=${id}` })
+  },
+  // 路线卡：城市按顺序带进发布页（和经典路线页「照这条路线去」一样）
+  onUseRoute(e) {
+    const card = this.data.messages[e.currentTarget.dataset.i].data
+    const app = getApp()
+    app.globalData.selectedCities = card.raw_cities.slice()
+    app.globalData.routeFromFavorite = { mode: 'smart', keepOrder: true, toast: '已带入路线，可以删减城市后生成攻略' }
+    wx.navigateTo({ url: '/pages/index/index' })
+  },
+  // 路线卡：找同路搭子 → 当成用户说了一句「找X月去Y的搭子」
+  onFindForRoute(e) {
+    const card = this.data.messages[e.currentTarget.dataset.i].data
+    const month = card.month ? `${card.month}月` : ''
+    this.handleUserText(`找${month}去${card.cities[0]}的搭子`)
+  },
+
   // 点攻略卡 → 跳景点页
   onTapGuide(e) {
     const name = e.currentTarget.dataset.name

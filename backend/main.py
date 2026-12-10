@@ -1725,6 +1725,24 @@ async def voice_assistant(request: VoiceAssistantRequest):
             base["reply"] = (reply + f" 暂时没有「{q}」的攻略哦。").strip()
         return base
 
+    if intent == "make_guide":
+        # 出攻略：经典路线优先，没有就用路线引擎现排；回话由数据拼出来，不用大模型写的内容
+        from services.voice_route_service import make_guide
+        r = make_guide(cities, travel_month, slots.get("duration_days"),
+                       generate=lambda cs: route_service.generate_from_cities(cs, force_gateway_departure=False))
+        base["reply"] = r["reply"]
+        base["action"] = "show_route" if r["card"] else "ask"
+        base["data"] = r["card"]
+        return base
+
+    if intent == "recommend":
+        from services.voice_route_service import recommend
+        r = recommend(cities, travel_month, slots.get("duration_days"))
+        base["reply"] = r["reply"]
+        base["action"] = "show_classic" if r["list"] else "ask"
+        base["data"] = {"list": r["list"]}
+        return base
+
     if intent == "publish_route":
         # 发布：只解析参数返回"确认卡"，绝不在此写库。用户点【确认发布】后前端再走 generate+publish。
         base["action"] = "confirm_publish"

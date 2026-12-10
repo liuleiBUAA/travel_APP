@@ -1,0 +1,47 @@
+"""语音助手「说一句话出攻略」「问去哪」：大模型只出意图和地点/月份/天数（这里打桩），路线和回话都来自数据。"""
+from test_contact_quotas import env, main  # noqa: F401
+from services.voice_route_service import best_month_set
+
+
+def _say(client, monkeypatch, intent, cities=(), month=None, days=None):
+    monkeypatch.setattr(main, 'parse_intent', lambda msgs: {
+        'intent': intent, 'need_more': False, 'reply': '好的',
+        'slots': {'cities': list(cities), 'travel_month': month, 'duration_days': days, 'seeking': None}})
+    r = client.post('/api/voice/assistant', json={'messages': [{'role': 'user', 'content': 'x'}]})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_best_month_parse():
+    assert best_month_set('4–6月、9–10月') == {4, 5, 6, 9, 10}
+    assert best_month_set('11月–次年4月') == {11, 12, 1, 2, 3, 4}
+    assert best_month_set('6月下旬–7月中旬') == {6, 7}
+
+
+def test_make_guide_uses_classic_route_and_warns_off_season(env, monkeypatch):
+    client = env[0]
+    r = _say(client, monkeypatch, 'make_guide', ['黄石'], month=7)
+    assert r['action'] == 'show_route' and r['data']['classic_id'] == 'us-yellowstone'   # 地名在路线名里、城市少的优先
+    assert r['data']['month_ok'] is True and '最佳月份' in r['reply']
+    assert len(r['data']['days']) == r['data']['play_days']
+    r = _say(client, monkeypatch, 'make_guide', ['冰岛'], month=1)
+    assert r['data']['month_ok'] is False and '6–8月' in r['reply']
+    r = _say(client, monkeypatch, 'make_guide', ['瑞士'], month=7, days=10)
+    assert '10天' in r['reply'] and '玩8天' in r['reply']                               # 天数对不上就照实说
+
+
+def test_make_guide_generates_when_no_classic(env, monkeypatch):
+    client = env[0]
+    r = _say(client, monkeypatch, 'make_guide', ['伦敦', '巴黎'], month=6)
+    assert r['action'] == 'show_route' and r['data']['source'] == 'generated' and r['data']['days']
+    r = _say(client, monkeypatch, 'make_guide', ['火星'])
+    assert r['action'] == 'ask' and r['data'] is None
+
+
+def test_recommend_by_month_days_area(env, monkeypatch):
+    client = env[0]
+    r = _say(client, monkeypatch, 'recommend', month=1)
+    assert r['action'] == 'show_classic' and len(r['data']['list']) == 3
+    assert all(1 in best_month_set(x['best_months']) for x in r['data']['list'])
+    r = _say(client, monkeypatch, 'recommend', ['东南亚'], month=12)
+    assert r['data']['list'] and all(12 in best_month_set(x['best_months']) for x in r['data']['list'])

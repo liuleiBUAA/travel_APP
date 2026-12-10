@@ -28,6 +28,31 @@
           </view>
         </view>
 
+        <!-- 路线卡（说一句话出攻略） -->
+        <view wx:if="{{item.type === 'route'}}" class="route-card">
+          <view class="rt-title">🗺️ {{item.data.name}}<text class="rt-days">玩{{item.data.play_days}}天</text></view>
+          <view wx:if="{{item.data.best_months}}" class="rt-month {{item.data.month_ok === false ? 'rt-warn' : ''}}">最佳月份：{{item.data.best_months}}</view>
+          <view wx:for="{{item.data.days}}" wx:for-item="d" wx:for-index="di" wx:key="di" class="rt-day">
+            <text class="rt-dn">D{{di + 1}}</text><text class="rt-stay">{{d.stay}}</text><text class="rt-act">{{d.activity}}</text>
+          </view>
+          <view class="rt-btns">
+            <button wx:if="{{item.data.classic_id}}" class="rt-btn" bindtap="onOpenClassic" data-id="{{item.data.classic_id}}">看完整攻略</button>
+            <button class="rt-btn" bindtap="onUseRoute" data-i="{{index}}">照这条路线去</button>
+            <button class="rt-btn" bindtap="onFindForRoute" data-i="{{index}}">找同路搭子</button>
+          </view>
+        </view>
+
+        <!-- 推荐的经典路线 -->
+        <view wx:if="{{item.type === 'classics'}}" class="card-wrap">
+          <view wx:for="{{item.data}}" wx:for-item="r" wx:key="id" class="result-card guide-card" bindtap="onOpenClassic" data-id="{{r.id}}">
+            <image wx:if="{{r.coverUrl}}" class="gc-thumb" src="{{r.coverUrl}}" mode="aspectFill"></image>
+            <view class="gc-info">
+              <view class="rc-title">{{r.name}} · 玩{{r.play_days}}天</view>
+              <view class="rc-sub">最佳 {{r.best_months}}｜{{r.cityText}}</view>
+            </view>
+          </view>
+        </view>
+
         <!-- 发布二次确认卡 -->
         <view wx:if="{{item.type === 'confirm'}}" class="confirm-card">
           <view class="cc-title">📋 确认发布行程</view>

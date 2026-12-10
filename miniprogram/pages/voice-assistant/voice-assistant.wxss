@@ -153,3 +153,16 @@
   background: #e64a3b;
   transform: scale(0.97);
 }
+
+/* 路线卡 */
+.route-card { width: 560rpx; background: #fff; border-radius: 20rpx; padding: 24rpx; box-shadow: 0 4rpx 16rpx rgba(14,165,198,.12); }
+.rt-title { font-size: 30rpx; font-weight: 700; color: #1f2d3d; }
+.rt-days { margin-left: 12rpx; font-size: 22rpx; color: #fff; background: linear-gradient(135deg, #22b8d6, #0e8fb8); border-radius: 999rpx; padding: 2rpx 14rpx; font-weight: 500; }
+.rt-month { font-size: 24rpx; color: #0ea5c6; margin: 8rpx 0 12rpx; }
+.rt-warn { color: #e67e22; }
+.rt-day { display: flex; font-size: 24rpx; line-height: 1.5; padding: 6rpx 0; border-top: 1rpx solid #eef3f6; }
+.rt-dn { flex: 0 0 56rpx; color: #0ea5c6; font-weight: 600; }
+.rt-stay { flex: 0 0 140rpx; color: #334; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-right: 10rpx; }
+.rt-act { flex: 1; color: #667; }
+.rt-btns { display: flex; gap: 12rpx; margin-top: 18rpx; }
+.rt-btn { flex: 1; margin: 0; padding: 0; font-size: 24rpx; line-height: 64rpx; border-radius: 999rpx; background: #e6f6fb; color: #0e8fb8; border: none; }
