@@ -109,7 +109,9 @@ def make_guide(places: list, month=None, days=None, generate=None, exclude=None,
                 card["source"] = "generated"
         if card is None:
             return {"card": None, "reply": f"暂时排不出「{'、'.join(c.replace('🔄 ', '') for c in places)}」的路线，换个具体点的城市试试？"}
-    reply = f"给你排好了「{card['name']}」，玩{card['play_days']}天。" + card.get("note", "")
+    # 回话里写清排了哪些城市：用户下一句说「去掉X」时，大模型从对话里就知道上一条是哪几个城市
+    reply = (f"给你排好了「{card['name']}」（{' → '.join(card['cities'])}），玩{card['play_days']}天。"
+             + card.get("note", ""))
     if days and abs(card["play_days"] - days) >= 2:
         reply += f"你说的是{days}天，可以点「照这条路线去」再加减城市。"
     if card["month_ok"] is False:
