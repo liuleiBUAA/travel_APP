@@ -100,6 +100,12 @@ Page({
 
   // 找搭子（tab 页，switchTab 到找搭子选择页）
   goPublish() {
+    app.globalData.companionTab = 'publish'
+    wx.switchTab({ url: '/pages/companion/companion' })
+  },
+
+  goSearch() {
+    app.globalData.companionTab = 'search'
     wx.switchTab({ url: '/pages/companion/companion' })
   },
 

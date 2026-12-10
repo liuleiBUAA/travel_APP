@@ -321,3 +321,12 @@
 .vh-type { margin-top: 26rpx; }
 .vh-input { height: 76rpx; background: #f2f6f8; border-radius: 38rpx; padding: 0 30rpx; font-size: 28rpx; text-align: left; }
 .vh-publish { margin: 24rpx; padding: 26rpx; text-align: center; border-radius: 24rpx; background: #fff; color: #0e8fb8; font-size: 30rpx; font-weight: 600; border: 2rpx dashed #9fd9e8; }
+
+/* 传统找搭子两张卡 */
+.fz-row { display: flex; gap: 20rpx; margin: 24rpx; }
+.fz-card { flex: 1; background: #fff; border-radius: 24rpx; padding: 28rpx 24rpx; box-shadow: 0 6rpx 20rpx rgba(14,165,198,.10); }
+.fz-main { background: linear-gradient(135deg, #22b8d6, #0e8fb8); color: #fff; }
+.fz-hover { opacity: .85; }
+.fz-emoji { font-size: 44rpx; }
+.fz-title { font-size: 32rpx; font-weight: 700; margin-top: 10rpx; }
+.fz-desc { font-size: 22rpx; opacity: .75; margin-top: 6rpx; }

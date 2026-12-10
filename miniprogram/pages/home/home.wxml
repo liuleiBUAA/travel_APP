@@ -15,7 +15,19 @@
     </view>
   </view>
 
-  <view class="vh-publish" bindtap="goPublish">＋ 发布我的行程，让搭子来找我</view>
+  <!-- 传统找搭子入口照旧保留：按条件搜 / 发布路线 -->
+  <view class="fz-row">
+    <view class="fz-card" bindtap="goSearch" hover-class="fz-hover">
+      <view class="fz-emoji">🔍</view>
+      <view class="fz-title">搜搭子</view>
+      <view class="fz-desc">按目的地、日期、人数筛</view>
+    </view>
+    <view class="fz-card fz-main" bindtap="goPublish" hover-class="fz-hover">
+      <view class="fz-emoji">📤</view>
+      <view class="fz-title">发布路线</view>
+      <view class="fz-desc">让同路的搭子来找我</view>
+    </view>
+  </view>
 
   <!-- 灵感：经典路线/热门/攻略放这里，不抢主角 -->
   <view class="quick-row">
