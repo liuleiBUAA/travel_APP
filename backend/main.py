@@ -792,6 +792,13 @@ async def match_companions(request: CompanionMatchRequest,
                 continue
             # 3. 人数：我们几个人要在对方想找的人数范围里；对方几个人要在我想找的人数范围里
             their_min, their_max = seeking.get("people_min") or 1, seeking.get("people_max") or 10
+            # 队长改过人数（已经招到人了）：还差几个人，就最多再收几个
+            info = team_info(companion)
+            if info["team_status"] == "formed":
+                continue                     # 已成团的不再推荐
+            if info["team_status"] == "recruiting":
+                their_max = min(their_max, info["missing_count"])
+                their_min = min(their_min, their_max)
             if my_size and not (their_min <= my_size <= their_max):
                 continue
             if request.people_min is not None or request.people_max is not None:

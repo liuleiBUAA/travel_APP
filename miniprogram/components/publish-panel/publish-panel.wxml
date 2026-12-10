@@ -245,7 +245,7 @@
     <text wx:else class="req-hint-warn">请先在上方选择{{isCN ? '地点' : '城市'}}</text>
   </view>
 
-  <!-- 必填：你们的组成 / 想找几个人 / 想找什么性别（匹配时双向都要对上） -->
+  <!-- 必填：你们的组成 / 想找几个人；性别选填（匹配时双向都要对上） -->
   <view class="form-group">
     <view class="form-label">你们的组成 <text class="req-mark">*必填</text></view>
     <view class="row">
@@ -268,7 +268,7 @@
   </view>
 
   <view class="form-group">
-    <view class="form-label">想找什么性别 <text class="req-mark">*必填</text></view>
+    <view class="form-label">想找什么性别（选填，默认男女不限）</view>
     <view class="gender-chips">
       <view wx:for="{{genderOptions}}" wx:key="*this" class="gender-chip {{genderIndex === index ? 'gender-on' : ''}}" bindtap="pickGender" data-i="{{index}}">{{item === '男' ? '只找男生' : item === '女' ? '只找女生' : item === '情侣' ? '找情侣' : '男女不限'}}</view>
     </view>

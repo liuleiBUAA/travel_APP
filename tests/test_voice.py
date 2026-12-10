@@ -168,3 +168,22 @@ def test_match_requires_composition_people_gender(env):
     assert match(1, 0) == {any_small, any_big}                    # 一个男生：找女生的那条不出现
     assert match(0, 1, gender='女') == {want_girls}               # 我只找女生：队里有男生的不出现
     assert match(0, 1, pmin=1, pmax=2) == {want_girls, any_small}  # 我找 1-2 人：四人队不出现
+
+
+def test_match_follows_edited_headcount(env):
+    """队长改人数后匹配跟着变：目标 4 人、已有 3 人 → 只差 1 人，两个人的队伍就匹配不上；成团后不再出现。"""
+    from datetime import date, timedelta
+    client, _, auth, _ = env
+    d = (date.today() + timedelta(days=40)).isoformat()
+    body = {'route_json': {'cities': ['京都'], 'itinerary': []}, 'travel_date': d, 'duration_days': 5,
+            'user_male_count': 1, 'user_female_count': 1, 'seeking': {'people_min': 1, 'people_max': 2, 'gender': '不限'},
+            'contact_wechat': 'wx', 'contact_consent': True}
+    cid = client.post('/api/companions/publish', json=body, headers=auth(2)).json()['companion_id']
+    match = lambda m, f: [x['companion_id'] for x in client.post('/api/companions/match', headers=auth(9), json={
+        'route_json': {'cities': ['京都']}, 'travel_date': d, 'match_mode': 'fuzzy',
+        'user_male_count': m, 'user_female_count': f}).json()['matches']]
+    assert match(0, 2) == [cid]
+    client.put(f'/api/companions/{cid}/headcount', headers=auth(2), json={'male_count': 1, 'female_count': 2, 'team_size': 4})
+    assert match(0, 2) == [] and match(0, 1) == [cid]
+    client.put(f'/api/companions/{cid}/headcount', headers=auth(2), json={'male_count': 2, 'female_count': 2, 'team_size': 4})
+    assert match(0, 1) == []

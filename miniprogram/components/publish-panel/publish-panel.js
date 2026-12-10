@@ -59,7 +59,7 @@ Component({
     peopleMin: '',       // 找搭子人数：必填
     peopleMax: '',
     genderOptions: ['不限', '男', '女', '情侣'],
-    genderIndex: -1,     // 找什么性别：必填，-1=还没选
+    genderIndex: 0,      // 找什么性别：选填，默认男女不限
     transportOptions: ['不限', '公共交通为主', '自驾为主', '混合'],
     transportIndex: 0,
     accommodationOptions: ['不限', '可拼房', '各住各的'],
@@ -597,7 +597,7 @@ Component({
         return
       }
 
-      // 组成 / 找几个人 / 找什么性别 都是必填：匹配时双向都要对上
+      // 组成 / 找几个人 必填（性别选填，默认不限）：匹配时双向都要对上
       const male = parseInt(d.userMaleCount || '0'), female = parseInt(d.userFemaleCount || '0')
       const pMin = parseInt(d.peopleMin), pMax = parseInt(d.peopleMax)
       if (d.userMaleCount === '' && d.userFemaleCount === '' || !(male + female >= 1)) {
@@ -605,9 +605,6 @@ Component({
       }
       if (!(pMin >= 1) || !(pMax >= pMin) || pMax > 20) {
         wx.showToast({ title: '请填写想找几个人（如 1 - 2）', icon: 'none' }); return
-      }
-      if (d.genderIndex < 0) {
-        wx.showToast({ title: '请选择想找什么性别的搭子', icon: 'none' }); return
       }
 
       const contactWechat = (d.contactWechat || '').trim()
