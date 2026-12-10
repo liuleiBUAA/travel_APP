@@ -3,10 +3,10 @@ from test_contact_quotas import env, main  # noqa: F401
 from services.voice_route_service import best_month_set
 
 
-def _say(client, monkeypatch, intent, cities=(), month=None, days=None):
+def _say(client, monkeypatch, intent, cities=(), month=None, days=None, exclude=()):
     monkeypatch.setattr(main, 'parse_intent', lambda msgs: {
         'intent': intent, 'need_more': False, 'reply': '好的',
-        'slots': {'cities': list(cities), 'travel_month': month, 'duration_days': days, 'seeking': None}})
+        'slots': {'cities': list(cities), 'exclude': list(exclude), 'travel_month': month, 'duration_days': days, 'seeking': None}})
     r = client.post('/api/voice/assistant', json={'messages': [{'role': 'user', 'content': 'x'}]})
     assert r.status_code == 200, r.text
     return r.json()
@@ -45,3 +45,14 @@ def test_recommend_by_month_days_area(env, monkeypatch):
     assert all(1 in best_month_set(x['best_months']) for x in r['data']['list'])
     r = _say(client, monkeypatch, 'recommend', ['东南亚'], month=12)
     assert r['data']['list'] and all(12 in best_month_set(x['best_months']) for x in r['data']['list'])
+
+
+def test_make_guide_only_or_without_some_cities(env, monkeypatch):
+    """「只要因特拉肯和卢塞恩」「瑞士但不要采尔马特」：按经典路线顺序用剩下的城市现排。"""
+    client = env[0]
+    for kw in ({'cities': ['因特拉肯', '卢塞恩']}, {'cities': ['瑞士'], 'exclude': ['采尔马特']}):
+        r = _say(client, monkeypatch, 'make_guide', month=7, **kw)
+        assert r['data']['source'] == 'generated' and r['data']['cities'] == ['因特拉肯', '卢塞恩']
+        assert '采尔马特' not in {d['stay'] for d in r['data']['days']}
+    r = _say(client, monkeypatch, 'make_guide', ['采尔马特', '因特拉肯', '卢塞恩'])
+    assert r['data']['classic_id'] == 'swiss'                                  # 点的正好是整条经典线

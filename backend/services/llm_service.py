@@ -34,6 +34,7 @@ INTENT_SYSTEM_PROMPT = """你是旅行小程序「找搭子」的语音助手。
 - cities：城市/国家/目的地名数组，如 ["日本"]、["瑞士","法国"]
 - travel_month：旅行月份，必须是数字 1-12（用户说"7月"→输出 7；说不清就 null）
 - duration_days：天数，数字（说"10天"→10；没说→null）
+- exclude：用户明确说不去的城市/地点数组（"不要采尔马特"→["采尔马特"]；没说→[]）
 - seeking：找搭子的对象描述，原样保留用户说的（如"小姐姐""情侣""不限"；没说→null，不要瞎编人数）
 
 【必填校验】
@@ -45,7 +46,7 @@ INTENT_SYSTEM_PROMPT = """你是旅行小程序「找搭子」的语音助手。
 【输出 JSON（只输出 JSON，不要多余文字）】
 {
   "intent": "find_companion|publish_route|search_guide|make_guide|recommend|unknown",
-  "slots": {"cities": [], "travel_month": null, "duration_days": null, "seeking": null},
+  "slots": {"cities": [], "exclude": [], "travel_month": null, "duration_days": null, "seeking": null},
   "need_more": true/false,
   "missing": ["地点"或"时间"等中文],
   "reply": "口语化回话：need_more时是追问，否则是确认正在执行的话"
@@ -53,6 +54,7 @@ INTENT_SYSTEM_PROMPT = """你是旅行小程序「找搭子」的语音助手。
 
 【规则】
 - travel_month 一定是数字或 null，绝不输出"7月"这种字符串。
+- 用户说"只要A和B"时 cities 只放 A、B；说"不要X"时把 X 放进 exclude，并从 cities 里去掉。
 - seeking 用户没提就保持 null，不要替用户编人数或性别。
 - 多轮对话时，把历史里已说过的槽位累积下来，不要重复追问已知信息。
 - reply 自然口语，简短友好；只说"好的，马上给你排/给你找"这类话，不要自己编景点、价格、天数等具体内容。"""
@@ -142,6 +144,7 @@ def parse_intent(dialog_messages):
     result.setdefault("intent", "unknown")
     slots = result.setdefault("slots", {})
     slots.setdefault("cities", [])
+    slots["exclude"] = [x for x in (slots.get("exclude") or []) if isinstance(x, str) and x]
     slots["travel_month"] = _clean_month(slots.get("travel_month"))
     slots.setdefault("duration_days", None)
     slots.setdefault("seeking", None)

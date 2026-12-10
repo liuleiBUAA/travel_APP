@@ -1729,7 +1729,8 @@ async def voice_assistant(request: VoiceAssistantRequest):
         # 出攻略：经典路线优先，没有就用路线引擎现排；回话由数据拼出来，不用大模型写的内容
         from services.voice_route_service import make_guide
         r = make_guide(cities, travel_month, slots.get("duration_days"),
-                       generate=lambda cs: route_service.generate_from_cities(cs, force_gateway_departure=False))
+                       generate=lambda cs: route_service.generate_from_cities(cs, force_gateway_departure=False, force_order=True),
+                       exclude=slots.get("exclude"))
         base["reply"] = r["reply"]
         base["action"] = "show_route" if r["card"] else "ask"
         base["data"] = r["card"]

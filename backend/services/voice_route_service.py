@@ -65,33 +65,45 @@ def _card(route: dict, name: str, play_days: int, cities: list, month, days,
             "month": month, "days_wanted": days, "month_ok": ok, "days": day_list}
 
 
-def make_guide(places: list, month=None, days=None, generate=None) -> dict:
+def make_guide(places: list, month=None, days=None, generate=None, exclude=None) -> dict:
     """返回 {card, reply}；找不到就 card=None。
     先找经典路线（所有地点都在同一条经典路线里），没有再用路线引擎按这些地点现场排。"""
     places = [p for p in (places or []) if p]
     if not places:
         return {"card": None, "reply": "想去哪里呢？说个国家或城市就行，比如「7月去瑞士玩10天」。"}
+    exclude = [x for x in (exclude or []) if x]
     routes = classic_service.list_all()
     hits = [r for r in routes if all(_matches(r, p) for p in places)]
-    if hits:
-        best = min(hits, key=lambda r: _score(r, month, days, places))
-        card = _summary(best, month, days)
-        card["source"] = "classic"
+    best = min(hits, key=lambda r: _score(r, month, days, places)) if hits else None
+    card = None
+    if best:
+        by_name = any(p in best["name"] for p in places)              # 说的是国家/路线名（如「瑞士」）
+        dropped = [c for c in best["cities"] if any(x in c for x in exclude)]
+        picked = [c for c in best["cities"] if any(p in c for p in places)]
+        if not dropped and (by_name or len(picked) == len(best["cities"])):
+            card = _summary(best, month, days)
+            card["source"] = "classic"
+        else:
+            # 只要其中几个城市 / 不要某几个：保持经典路线里的先后顺序，用剩下的城市现排
+            places = [c for c in (best["cities"] if by_name else picked) if c not in dropped] or places
     else:
-        card = None
+        places = [p for p in places if not any(x in p for x in exclude)] or places
+    if card is None:
         if generate:
             try:
-                route = generate(places)
+                route = generate(places)  # 现排：用户点名的城市，或经典路线去掉不要的城市
             except Exception as e:  # 引擎不认识这些地点
                 print(f"⚠️ 语音出攻略生成失败: {e}")
                 route = None
             play = sum(1 for d in (route or {}).get("itinerary", [])
                        if not str(d.get("activity", "")).startswith(("【到达日】", "【离开日】")))
             if play:
-                card = _card(route, name=" + ".join(places), play_days=play, cities=places, month=month, days=days)
+                name = " + ".join(c.replace("🔄 ", "") for c in places)
+                card = _card(route, name=name, play_days=play, cities=places, month=month, days=days,
+                             best_months=best.get("best_months", "") if best else "")
                 card["source"] = "generated"
         if card is None:
-            return {"card": None, "reply": f"暂时排不出「{'、'.join(places)}」的路线，换个具体点的城市试试？"}
+            return {"card": None, "reply": f"暂时排不出「{'、'.join(c.replace('🔄 ', '') for c in places)}」的路线，换个具体点的城市试试？"}
     reply = f"给你排好了「{card['name']}」，玩{card['play_days']}天。"
     if days and abs(card["play_days"] - days) >= 2:
         reply += f"你说的是{days}天，可以点「照这条路线去」再加减城市。"
