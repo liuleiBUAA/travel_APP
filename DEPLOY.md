@@ -3,10 +3,24 @@
 > 在**有 SSH 密钥的笔记本**上执行（EC2 出不去 22 端口，不能直连服务器）。
 > 密钥等敏感值一律不写进本文件——以 `<占位符>` 表示，执行时手动替换。
 
-## 0. 本次部署特别步骤（2026-06-11 交换微信版本，做完可删除本节）
+## 0. 本次部署说明（2026-12-10 版本，做完可删除本节）
 
-本版本包含：旅行名片/留言独立页、交换微信申请制、收掉帖子明文微信号。
-**微信 AppSecret 已重置**，部署时必须同步更新服务器配置，步骤揉在下面第 1-2 节里，按顺序执行即可。
+本版本包含：经典路线 32 条（按地区分组 + 最佳月份）、37 篇新攻略和补图、图片让手机缓存 30 天、
+多个页面支持转发/朋友圈、语音助手「说一句话出攻略」「问去哪」及多轮改路线。
+无新表、无新环境变量：按第 1 节拉代码 + 同步 backend 和 travel_guide，第 3 节重启即可（第 2 节 Secret 不用再改）。
+部署后额外验证：
+
+```bash
+# 图片缓存头（期望看到 Cache-Control: public, max-age=2592000）
+curl -sI "https://awesometravelpartner.cn/api/static/attractions/北欧/挪威/极光_1.jpg" | grep -i cache
+# 经典路线数量（期望 32）
+curl -s "https://awesometravelpartner.cn/api/classic-routes" | python3 -c "import sys,json;print(len(json.load(sys.stdin)['data']))"
+# 语音助手要求 .env 里有 DEEPSEEK_API_KEY（可选 LLM_MODEL，默认 deepseek-v4-flash）
+grep -c DEEPSEEK_API_KEY /opt/travel_companion_miniapp/backend/.env   # 期望 1
+```
+
+小程序里依次说：「7月想去瑞士玩」→「去掉采尔马特」→「再加上米兰」→「1月去哪玩好」，
+期望分别出：瑞士湖光山色 / 只剩因特拉肯+卢塞恩 / 因特拉肯+卢塞恩+米兰 / 3 条 1 月当季的经典路线。
 
 ## 1. 服务器上拉代码 + 迁移
 
