@@ -1,46 +1,35 @@
 <view class="home">
-  <!-- 顶部 hero -->
-  <view class="hero">
-    <view class="hero-deco deco-1">✈️</view>
-    <view class="greeting-hi">你好{{nickname ? '，' + nickname : ''}} 👋</view>
-    <view class="greeting-sub">下一段旅程，从这里开始</view>
-  </view>
-
-  <!-- 主入口：找搭子为主 -->
-  <view class="cards">
-    <!-- 找搭子（核心，主视觉大卡） -->
-    <view class="hero-card" bindtap="goPublish" hover-class="hero-card-hover">
-      <view class="hero-card-emoji">🤝</view>
-      <view class="hero-card-title">找搭子</view>
-      <view class="hero-card-desc">发布你的路线，匹配同期同路线的旅伴</view>
-      <view class="hero-card-cta">＋ 发布路线找搭子</view>
-      <view class="hero-card-bg">🤝</view>
+  <!-- 语音找搭子：首页主角 -->
+  <view class="vh">
+    <view class="vh-hi">你好{{nickname ? '，' + nickname : ''}} 👋</view>
+    <view class="vh-title">想去哪？说一句，帮你找搭子</view>
+    <view class="vh-mic {{talking ? 'vh-mic-on' : ''}}" bindtouchstart="talkStart" bindtouchmove="talkMove" bindtouchend="talkEnd" bindtouchcancel="talkEnd">
+      <text class="vh-mic-icon">🎤</text>
     </view>
-
-    <!-- 做攻略（次级横条） -->
-    <view class="sub-card" bindtap="goGuide" hover-class="sub-card-hover">
-      <view class="sub-card-icon">🗺️</view>
-      <view class="sub-card-text">
-        <view class="sub-card-title">做攻略</view>
-        <view class="sub-card-desc">还没定行程？先生成 Day-by-Day 攻略</view>
-      </view>
-      <view class="sub-card-arrow">›</view>
+    <view class="vh-mic-tip">{{talking ? '松开就搜' : '按住说话'}}</view>
+    <view class="vh-examples">
+      <view wx:for="{{examples}}" wx:key="*this" class="vh-chip" bindtap="sayExample" data-text="{{item}}">“{{item}}”</view>
+    </view>
+    <view class="vh-type">
+      <input class="vh-input" value="{{typed}}" placeholder="不方便说话？打字也行" confirm-type="search" bindinput="onTyped" bindconfirm="searchTyped" />
     </view>
   </view>
 
-  <!-- 快捷入口 -->
+  <view class="vh-publish" bindtap="goPublish">＋ 发布我的行程，让搭子来找我</view>
+
+  <!-- 灵感：经典路线/热门/攻略放这里，不抢主角 -->
   <view class="quick-row">
-    <view class="quick-item" bindtap="goClassic">
-      <text class="quick-emoji">🗺️</text>
-      <text class="quick-text">经典路线</text>
-    </view>
     <view class="quick-item" bindtap="goHot">
       <text class="quick-emoji">🔥</text>
       <text class="quick-text">热门帖子</text>
     </view>
-    <view class="quick-item" bindtap="goProfile">
-      <text class="quick-emoji">👤</text>
-      <text class="quick-text">我的行程</text>
+    <view class="quick-item" bindtap="goClassic">
+      <text class="quick-emoji">🗺️</text>
+      <text class="quick-text">经典路线</text>
+    </view>
+    <view class="quick-item" bindtap="goGuide">
+      <text class="quick-emoji">📝</text>
+      <text class="quick-text">做攻略</text>
     </view>
     <view class="quick-item" bindtap="goLedger">
       <text class="quick-emoji">🧾</text>
@@ -76,9 +65,5 @@
     </view>
   </view>
 
-  <!-- 悬浮语音助手入口 -->
-  <view class="voice-fab" bindtap="goVoice">
-    <text class="voice-fab-icon">🎤</text>
-    <text class="voice-fab-text">语音找搭子</text>
-  </view>
+  <talk-overlay show="{{talking}}" cancel="{{talkCancel}}" text="{{talkText}}" />
 </view>

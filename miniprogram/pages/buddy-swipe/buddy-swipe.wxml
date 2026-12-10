@@ -1,0 +1,49 @@
+<view class="bs">
+  <view class="bs-query">
+    <text class="bs-q-label">按「{{queryText}}」找的</text>
+    <text class="bs-q-edit" bindtap="reSay">重说</text>
+    <text wx:if="{{cards.length}}" class="bs-q-count">{{current + 1}}/{{cards.length + 1}}</text>
+  </view>
+
+  <swiper class="bs-swiper" vertical="{{true}}" bindchange="onSwipe">
+    <swiper-item wx:for="{{cards}}" wx:key="companion_id">
+      <view class="bs-card">
+        <image wx:if="{{item.cover}}" class="bs-cover" src="{{item.cover}}" mode="aspectFill" />
+        <view wx:else class="bs-cover bs-cover-empty">🧳</view>
+        <view class="bs-shade"></view>
+        <view class="bs-body">
+          <view wx:if="{{item.match_reason}}" class="bs-reason">📍 {{item.match_reason}}</view>
+          <view class="bs-cities">{{item.citiesText}}</view>
+          <view class="bs-date">{{item.duration_days}}天 · 可出发 {{item.date_window}}</view>
+          <view class="bs-tags">
+            <text class="bs-tag">{{item.current_people}}</text>
+            <text wx:if="{{item.need}}" class="bs-tag">{{item.need}}</text>
+            <text wx:if="{{item.gender}}" class="bs-tag">{{item.gender}}</text>
+            <text class="bs-tag bs-team-{{item.team_status}}">{{item.team_status_text}}{{item.team_status === 'recruiting' ? ' · 缺' + item.missing_count + '人' : ''}}</text>
+          </view>
+          <view wx:if="{{item.want}}" class="bs-want">“{{item.want}}”</view>
+          <view class="bs-user">{{item.user_name}}</view>
+          <view class="bs-btns">
+            <button class="bs-btn bs-btn-main" bindtap="open" data-id="{{item.companion_id}}">想认识 Ta</button>
+          </view>
+        </view>
+        <view wx:if="{{index === 0}}" class="bs-hint">上滑看下一个 ↑</view>
+      </view>
+    </swiper-item>
+    <swiper-item>
+      <view class="bs-card bs-end">
+        <view class="bs-end-emoji">🙋</view>
+        <view class="bs-end-title">{{cards.length ? '没有特别合适的？' : '暂时没人去「' + queryText + '」'}}</view>
+        <view class="bs-end-sub">发个帖，让同路的人来找你</view>
+        <button class="bs-btn bs-btn-main" bindtap="publishThis">用这句话发帖</button>
+      </view>
+    </swiper-item>
+  </swiper>
+
+  <view class="bs-bar">
+    <view class="bs-talk {{talking ? 'bs-talk-on' : ''}}" bindtouchstart="talkStart" bindtouchmove="talkMove" bindtouchend="talkEnd" bindtouchcancel="talkEnd">
+      🎤 {{loading ? '正在找…' : (talking ? '松开就搜' : '按住说话改条件，如「换成8月」')}}
+    </view>
+  </view>
+  <talk-overlay show="{{talking}}" cancel="{{talkCancel}}" text="{{talkText}}" />
+</view>

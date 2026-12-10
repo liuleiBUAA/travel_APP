@@ -1,5 +1,8 @@
 {
   "navigationBarTitleText": "找搭子",
   "navigationBarBackgroundColor": "#e8f5fb",
-  "navigationBarTextStyle": "black"
+  "navigationBarTextStyle": "black",
+  "usingComponents": {
+    "talk-overlay": "/components/talk-overlay/talk-overlay"
+  }
 }

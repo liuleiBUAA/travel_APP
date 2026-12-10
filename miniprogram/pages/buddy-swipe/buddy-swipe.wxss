@@ -1,0 +1,32 @@
+.bs { height: 100vh; display: flex; flex-direction: column; background: #0f2233; }
+.bs-query { display: flex; align-items: center; gap: 16rpx; padding: 18rpx 28rpx; background: #e8f5fb; font-size: 26rpx; color: #1f2d3d; }
+.bs-q-label { flex: 1; font-weight: 600; }
+.bs-q-edit { color: #0e8fb8; }
+.bs-q-count { color: #5b6b7b; font-size: 22rpx; }
+.bs-swiper { flex: 1; }
+.bs-card { position: relative; height: 100%; margin: 20rpx 24rpx; border-radius: 32rpx; overflow: hidden; background: #1d3a4f; }
+.bs-cover { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.bs-cover-empty { display: flex; align-items: center; justify-content: center; font-size: 160rpx; background: linear-gradient(160deg, #22b8d6, #0e5f86); }
+.bs-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 75%; background: linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,0)); }
+.bs-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 36rpx 36rpx 44rpx; color: #fff; }
+.bs-reason { display: inline-block; font-size: 24rpx; background: rgba(34,184,214,.9); border-radius: 999rpx; padding: 6rpx 20rpx; margin-bottom: 18rpx; }
+.bs-cities { font-size: 48rpx; font-weight: 800; line-height: 1.25; }
+.bs-date { font-size: 26rpx; opacity: .9; margin-top: 12rpx; }
+.bs-tags { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 18rpx; }
+.bs-tag { font-size: 22rpx; background: rgba(255,255,255,.2); border-radius: 999rpx; padding: 6rpx 18rpx; }
+.bs-team-recruiting { background: rgba(43,182,115,.85); }
+.bs-team-formed { background: rgba(245,158,11,.85); }
+.bs-want { font-size: 28rpx; margin-top: 18rpx; opacity: .95; }
+.bs-user { font-size: 24rpx; opacity: .75; margin-top: 10rpx; }
+.bs-btns { display: flex; gap: 16rpx; margin-top: 28rpx; }
+.bs-btn { flex: 1; margin: 0; font-size: 30rpx; line-height: 84rpx; border-radius: 999rpx; border: none; }
+.bs-btn-main { background: #fff; color: #0e8fb8; font-weight: 700; }
+.bs-hint { position: absolute; top: 24rpx; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.85); font-size: 22rpx; }
+.bs-end { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60rpx; color: #fff; background: linear-gradient(160deg, #22b8d6, #0e5f86); }
+.bs-end-emoji { font-size: 120rpx; }
+.bs-end-title { font-size: 36rpx; font-weight: 700; margin-top: 20rpx; text-align: center; }
+.bs-end-sub { font-size: 26rpx; opacity: .9; margin: 12rpx 0 40rpx; }
+.bs-end .bs-btn { width: 420rpx; flex: none; }
+.bs-bar { padding: 18rpx 24rpx; padding-bottom: calc(18rpx + env(safe-area-inset-bottom)); background: #0f2233; }
+.bs-talk { height: 88rpx; border-radius: 44rpx; background: #22b8d6; color: #fff; font-size: 28rpx; display: flex; align-items: center; justify-content: center; }
+.bs-talk-on { background: #e64a3b; }

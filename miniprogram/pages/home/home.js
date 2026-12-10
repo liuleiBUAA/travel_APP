@@ -1,10 +1,45 @@
 const api = require('../../utils/api')
+const talk = require('../../utils/press-to-talk')
 const app = getApp()
 
 Page({
   data: {
     nickname: '',
-    recent: []
+    recent: [],
+    typed: '',
+    examples: ['7月去福冈', '国庆去冰岛找两个女生', '12月去北海道滑雪']
+  },
+
+  onLoad() {
+    talk.bind(this, text => this.voiceSearch(text))
+  },
+
+  sayExample(e) { this.voiceSearch(e.currentTarget.dataset.text) },
+  onTyped(e) { this.setData({ typed: e.detail.value }) },
+  searchTyped() {
+    const t = (this.data.typed || '').trim()
+    if (t) { this.setData({ typed: '' }); this.voiceSearch(t) }
+  },
+
+  // 一句话 → 大模型听出地点/时间 → 代码按地名库找搭子 → 去滑动页看；不是找搭子的话（做攻略/问去哪）进语音助手接着聊
+  async voiceSearch(text) {
+    wx.showLoading({ title: '正在找…' })
+    try {
+      const res = await api.voiceAssistant([{ role: 'user', content: text }])
+      wx.hideLoading()
+      if (!res || res.success !== true) return wx.showToast({ title: '出了点小问题，再试一次', icon: 'none' })
+      const history = [{ role: 'user', content: text }, { role: 'assistant', content: res.reply || '' }]
+      if (res.action === 'show_companions') {
+        app.globalData.swipe = { text, history, res }
+        wx.navigateTo({ url: '/pages/buddy-swipe/buddy-swipe' })
+      } else {
+        app.globalData.voiceInit = { text, res }
+        wx.navigateTo({ url: '/pages/voice-assistant/voice-assistant' })
+      }
+    } catch (_) {
+      wx.hideLoading()
+      wx.showToast({ title: '网络不太好，再试一次', icon: 'none' })
+    }
   },
 
   onShow() {

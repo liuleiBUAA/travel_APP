@@ -25,6 +25,16 @@ Page({
     this.initRecord()
     // 开场白
     this.pushMsg('assistant', '你好呀！说一句话就行，比如「7月去瑞士玩10天」「12月去哪玩好」「找7月去日本的搭子」「圣托里尼有什么好玩的」～', 'text')
+    // 首页/滑动页说的话不是找搭子（做攻略、问去哪、发帖）时带过来接着处理
+    const init = getApp().globalData.voiceInit
+    getApp().globalData.voiceInit = null
+    if (init && init.res) {
+      this.pushMsg('user', init.text, 'text')
+      if (init.res.reply) this.pushMsg('assistant', init.res.reply, 'text')
+      this.renderAction(init.res)
+    } else if (init && init.text) {
+      this.handleUserText(init.text)
+    }
   },
 
   onShow() {
