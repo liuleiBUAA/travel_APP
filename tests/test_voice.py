@@ -3,10 +3,10 @@ from test_contact_quotas import env, main  # noqa: F401
 from services.voice_route_service import best_month_set
 
 
-def _say(client, monkeypatch, intent, cities=(), month=None, days=None, exclude=()):
+def _say(client, monkeypatch, intent, cities=(), month=None, days=None, exclude=(), only=False):
     monkeypatch.setattr(main, 'parse_intent', lambda msgs: {
         'intent': intent, 'need_more': False, 'reply': '好的',
-        'slots': {'cities': list(cities), 'exclude': list(exclude), 'travel_month': month, 'duration_days': days, 'seeking': None}})
+        'slots': {'cities': list(cities), 'only': only, 'exclude': list(exclude), 'travel_month': month, 'duration_days': days, 'seeking': None}})
     r = client.post('/api/voice/assistant', json={'messages': [{'role': 'user', 'content': 'x'}]})
     assert r.status_code == 200, r.text
     return r.json()
@@ -56,3 +56,11 @@ def test_make_guide_only_or_without_some_cities(env, monkeypatch):
         assert '采尔马特' not in {d['stay'] for d in r['data']['days']}
     r = _say(client, monkeypatch, 'make_guide', ['采尔马特', '因特拉肯', '卢塞恩'])
     assert r['data']['classic_id'] == 'swiss'                                  # 点的正好是整条经典线
+
+
+def test_single_city_gives_whole_classic_unless_only(env, monkeypatch):
+    client = env[0]
+    r = _say(client, monkeypatch, 'make_guide', ['采尔马特'], month=7)
+    assert r['data']['classic_id'] == 'swiss' and '只去采尔马特' in r['reply']   # 「去采尔马特」→ 整条瑞士线
+    r = _say(client, monkeypatch, 'make_guide', ['采尔马特'], month=7, only=True)
+    assert r['data']['source'] == 'generated' and r['data']['cities'] == ['采尔马特']

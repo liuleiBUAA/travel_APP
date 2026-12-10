@@ -65,7 +65,7 @@ def _card(route: dict, name: str, play_days: int, cities: list, month, days,
             "month": month, "days_wanted": days, "month_ok": ok, "days": day_list}
 
 
-def make_guide(places: list, month=None, days=None, generate=None, exclude=None) -> dict:
+def make_guide(places: list, month=None, days=None, generate=None, exclude=None, only=False) -> dict:
     """返回 {card, reply}；找不到就 card=None。
     先找经典路线（所有地点都在同一条经典路线里），没有再用路线引擎按这些地点现场排。"""
     places = [p for p in (places or []) if p]
@@ -80,9 +80,14 @@ def make_guide(places: list, month=None, days=None, generate=None, exclude=None)
         by_name = any(p in best["name"] for p in places)              # 说的是国家/路线名（如「瑞士」）
         dropped = [c for c in best["cities"] if any(x in c for x in exclude)]
         picked = [c for c in best["cities"] if any(p in c for p in places)]
-        if not dropped and (by_name or len(picked) == len(best["cities"])):
+        # 只说了一个城市（「去采尔马特」）且没说「只去」：给它所在的整条经典路线，回话里说明
+        whole = not only and len(places) == 1
+        if not dropped and (by_name or whole or len(picked) == len(best["cities"])):
             card = _summary(best, month, days)
             card["source"] = "classic"
+            if whole and not by_name:
+                card["note"] = (f"{places[0]}在「{best['name']}」这条线里，按整条线排的；"
+                                f"只想去{places[0]}，就说「只去{places[0]}」。")
         else:
             # 只要其中几个城市 / 不要某几个：保持经典路线里的先后顺序，用剩下的城市现排
             places = [c for c in (best["cities"] if by_name else picked) if c not in dropped] or places
@@ -104,7 +109,7 @@ def make_guide(places: list, month=None, days=None, generate=None, exclude=None)
                 card["source"] = "generated"
         if card is None:
             return {"card": None, "reply": f"暂时排不出「{'、'.join(c.replace('🔄 ', '') for c in places)}」的路线，换个具体点的城市试试？"}
-    reply = f"给你排好了「{card['name']}」，玩{card['play_days']}天。"
+    reply = f"给你排好了「{card['name']}」，玩{card['play_days']}天。" + card.get("note", "")
     if days and abs(card["play_days"] - days) >= 2:
         reply += f"你说的是{days}天，可以点「照这条路线去」再加减城市。"
     if card["month_ok"] is False:
