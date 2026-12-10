@@ -83,12 +83,21 @@
     </view>
   </scroll-view>
 
+  <!-- 录音浮层：边说边出字，上滑取消 -->
+  <view wx:if="{{recording}}" class="rec-mask">
+    <view class="rec-panel {{cancelling ? 'rec-cancel' : ''}}">
+      <view class="rec-wave"><view class="rec-bar"></view><view class="rec-bar"></view><view class="rec-bar"></view><view class="rec-bar"></view><view class="rec-bar"></view></view>
+      <view class="rec-text">{{liveText || '正在听…'}}</view>
+      <view class="rec-tip">{{cancelling ? '松开手指，取消发送' : '松开发送，上滑取消'}}</view>
+    </view>
+  </view>
+
   <!-- 底部输入区 -->
   <view class="input-bar">
     <input class="text-input" value="{{inputText}}" placeholder="说不出来？也可以打字" bindinput="onInput" confirm-type="send" bindconfirm="sendText" />
     <view class="voice-btn {{recording ? 'recording' : ''}}"
-          bindtouchstart="startRecord" bindtouchend="stopRecord">
-      <text>{{recording ? '松开发送' : '按住说话'}}</text>
+          bindtouchstart="startRecord" bindtouchmove="moveRecord" bindtouchend="stopRecord" bindtouchcancel="stopRecord">
+      <text>{{recording ? (cancelling ? '松开取消' : '松开发送') : '按住说话'}}</text>
     </view>
   </view>
 </view>
