@@ -1734,6 +1734,10 @@ async def voice_assistant(request: VoiceAssistantRequest):
                     r = place_resolve(c)
                     return r["zh"] if r else c
                 ordered = sorted(post_cities, key=lambda c: 0 if norm(c) in wanted else 1)
+                for city in ordered:            # 先找城市明信片封面
+                    cc = img_index.city_cover(norm(city)) or img_index.city_cover(city)
+                    if cc:
+                        return cc["url"], f"{cc['spot']} · {norm(city)}" if cc["spot"] else norm(city)
                 for city in ordered:
                     first, label = img_index.first_image(city), city
                     pb = None if first else get_playbook_index().get_city(city)

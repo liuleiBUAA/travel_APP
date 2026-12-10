@@ -112,3 +112,17 @@ def test_card_cover_follows_searched_city(env, monkeypatch):
     assert '/大阪/' in card['cover'] and card['cover_label'].endswith('大阪')
     card = _say(client, monkeypatch, 'find_companion', ['京都'])['data']['list'][0]
     assert '/京都/' in card['cover']
+
+
+def test_card_cover_is_postcard_spot(env, monkeypatch):
+    """城市封面用明信片机位：斯塔万格=布道石，盖朗厄尔=七姐妹瀑布。"""
+    from datetime import date, timedelta
+    client, _, auth, _ = env
+    d = (date.today() + timedelta(days=40)).isoformat()
+    body = {'route_json': {'cities': ['斯塔万格', '盖朗厄尔'], 'itinerary': []}, 'travel_date': d, 'duration_days': 5,
+            'contact_wechat': 'wx', 'contact_consent': True}
+    client.post('/api/companions/publish', json=body, headers=auth(2))
+    card = _say(client, monkeypatch, 'find_companion', ['盖朗厄尔'])['data']['list'][0]
+    assert card['cover_label'] == '七姐妹瀑布 · 盖朗厄尔'
+    card = _say(client, monkeypatch, 'find_companion', ['斯塔万格'])['data']['list'][0]
+    assert card['cover_label'] == '布道石 · 斯塔万格'
