@@ -2,7 +2,7 @@
   <!-- 语音找搭子：首页主角 -->
   <view class="vh">
     <view class="vh-hi">你好{{nickname ? '，' + nickname : ''}} 👋</view>
-    <view class="vh-title">想去哪？说一句，帮你找搭子</view>
+    <view class="vh-title">说一句话，找搭子或发布路线</view>
     <view class="vh-mic {{talking ? 'vh-mic-on' : ''}}" bindtouchstart="talkStart" bindtouchmove="talkMove" bindtouchend="talkEnd" bindtouchcancel="talkEnd">
       <text class="vh-mic-icon">🎤</text>
     </view>
