@@ -19,6 +19,7 @@ SCORE_SAME, SCORE_NEAR, SCORE_COUNTRY = 1.0, 0.7, 0.4
 HOT_COUNTRIES = ["日本", "韩国", "泰国", "新加坡", "马来西亚", "印度尼西亚", "越南", "法国", "意大利", "瑞士",
                  "英国", "西班牙", "德国", "冰岛", "挪威", "希腊", "土耳其", "美国", "加拿大", "澳大利亚", "新西兰"]
 # 小程序里的「区域」叫法（发帖时 route.region 要用）
+MIDDLE_EAST = {"AE", "QA", "SA", "OM", "BH", "KW", "JO", "IL", "PS", "LB", "SY", "IQ", "IR", "YE"}
 CONTINENT_REGION = {"EU": "欧洲", "NA": "北美", "SA": "北美", "OC": "大洋洲", "AS": "东南亚", "AF": "中东·非洲"}
 
 
@@ -79,6 +80,10 @@ def country_info(name: str):
     if not c:
         return None
     region = "国内" if c["cc"] in ("CN", "HK", "MO", "TW") else CONTINENT_REGION.get(c.get("continent"), "")
+    if c["cc"] in ("TR", "CY", "GE", "AM", "AZ"):          # 地理上算亚洲，但小程序里按欧洲线路走
+        region = "欧洲"
+    elif c["cc"] in MIDDLE_EAST:
+        region = "中东·非洲"
     return {"zh": c["zh"], "cc": c["cc"], "region": region}
 
 
