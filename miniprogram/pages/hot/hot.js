@@ -26,5 +26,9 @@ Page({
 
   open(e) {
     wx.navigateTo({ url: `/pages/trip-detail/trip-detail?id=${e.currentTarget.dataset.id}` })
+  },
+
+  onShareAppMessage() {
+    return { title: '热门出境游搭子帖', path: '/pages/hot/hot' }
   }
 })

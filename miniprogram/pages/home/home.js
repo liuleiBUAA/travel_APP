@@ -88,5 +88,14 @@ Page({
 
   goProfile() {
     wx.switchTab({ url: '/pages/profile/profile' })
+  },
+
+  // 右上角「…」可转发给好友、分享到朋友圈
+  onShareAppMessage() {
+    return { title: '出境游找搭子 · 经典路线和攻略都写好了', path: '/pages/home/home' }
+  },
+
+  onShareTimeline() {
+    return { title: '出境游找搭子 · 经典路线和攻略都写好了' }
   }
 })

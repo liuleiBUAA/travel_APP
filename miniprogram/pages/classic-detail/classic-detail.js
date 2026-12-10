@@ -35,5 +35,10 @@ Page({
   onShareAppMessage() {
     const r = this.data.r || {}
     return { title: `经典路线：${r.name || ''} 玩${r.play_days || ''}天`, path: `/pages/classic-detail/classic-detail?id=${r.id}` }
+  },
+
+  onShareTimeline() {
+    const r = this.data.r || {}
+    return { title: `经典路线：${r.name || ''} 玩${r.play_days || ''}天`, query: `id=${r.id}` }
   }
 })

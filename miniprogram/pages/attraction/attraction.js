@@ -14,6 +14,7 @@ Page({
       this.setData({ loading: false, errorMsg: '缺少景点名称' })
       return
     }
+    this._name = name
     wx.setNavigationBarTitle({ title: name })
     this.loadPlaybook(name)
   },
@@ -74,5 +75,15 @@ Page({
       data: link,
       success: () => wx.showToast({ title: '预订链接已复制', icon: 'none' })
     })
+  },
+
+  onShareAppMessage() {
+    const name = this._name || ''
+    return { title: `${name}怎么玩`, path: `/pages/attraction/attraction?name=${encodeURIComponent(name)}` }
+  },
+
+  onShareTimeline() {
+    const name = this._name || ''
+    return { title: `${name}怎么玩`, query: `name=${encodeURIComponent(name)}` }
   }
 })

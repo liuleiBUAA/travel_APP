@@ -28,5 +28,13 @@ Page({
 
   open(e) {
     wx.navigateTo({ url: `/pages/classic-detail/classic-detail?id=${e.currentTarget.dataset.id}` })
+  },
+
+  onShareAppMessage() {
+    return { title: '出境游经典路线：每天怎么玩都写好了', path: '/pages/classic/classic' }
+  },
+
+  onShareTimeline() {
+    return { title: '出境游经典路线：每天怎么玩都写好了' }
   }
 })
