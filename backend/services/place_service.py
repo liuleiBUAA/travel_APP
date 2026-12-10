@@ -30,7 +30,7 @@ def _index():
         for a in p["aliases"]:
             by_alias.setdefault(a, []).append(p)
     for lst in by_alias.values():           # 重名时人口多的在前（「白河」先给日本的白河市）
-        lst.sort(key=lambda p: (not p.get("ours"), -p["pop"]))
+        lst.sort(key=lambda p: (not p.get("extra"), not p.get("ours"), -p["pop"]))  # 手工补的 > 攻略里的 > 人口多的
     country_by_name = {}
     for c in d["countries"].values():
         country_by_name[c["zh"]] = c
@@ -110,17 +110,24 @@ def _guide_hot():
     return by_cc
 
 
-def hot_cities(country: str, limit: int = 16):
-    """某国家的热门城市：攻略里写过的在前（大家常去），再按人口补满。"""
+@lru_cache(maxsize=1)
+def _curated_hot():
+    """geo/hot_cities.json：人工挑的各国热门城市（国人常去的在前）。"""
+    d = json.loads((DATA.parent / "hot_cities.json").read_text(encoding="utf-8"))
+    return {k: [x[0] for x in v] for k, v in d.items() if isinstance(v, list)}
+
+
+def hot_cities(country: str, limit: int = 18):
+    """某国家的热门城市：人工挑的热门 > 攻略里写过的；都没有的小国才按人口补，避免列出卫星城、工业城。"""
     info = country_info(country)
     if not info:
         return []
-    names = list(_guide_hot().get(info["cc"], []))
-    for p in sorted((p for p in _all_places() if p["cc"] == info["cc"]), key=lambda p: -p["pop"]):
-        if len(names) >= limit:
-            break
-        if p["zh"] not in names:
-            names.append(p["zh"])
+    names = list(_curated_hot().get(info["zh"], []))
+    for n in _guide_hot().get(info["cc"], []):
+        if n not in names:
+            names.append(n)
+    if not names:
+        names = [p["zh"] for p in sorted((p for p in _all_places() if p["cc"] == info["cc"]), key=lambda p: -p["pop"])]
     return [{"zh": n, "sub": info["zh"]} for n in names[:limit]]
 
 

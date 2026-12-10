@@ -92,7 +92,8 @@ for i, (name, (lat, lng)) in enumerate(sorted(ours.items())):
 extra = os.path.join(ROOT, "geo", "extra_places.json")
 for j, e in enumerate(json.load(open(extra, encoding="utf-8")) if os.path.exists(extra) else []):
     places.append({"id": -(100000 + j), "zh": e["zh"], "en": e.get("en", ""), "cc": e["cc"], "lat": e["lat"],
-                   "lng": e["lng"], "pop": 0, "aliases": [e["zh"]] + e.get("aliases", []), "ours": True, "region": e.get("region", False)})
+                   "lng": e["lng"], "pop": 0, "aliases": [e["zh"]] + e.get("aliases", []), "ours": True, "extra": True,
+                   "region": e.get("region", False)})
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 json.dump({"source": "GeoNames cities1000 (CC-BY 4.0) + 攻略目的地", "countries": countries, "places": places},
