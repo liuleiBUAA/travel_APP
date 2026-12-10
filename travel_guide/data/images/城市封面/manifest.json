@@ -14,13 +14,13 @@
  {
   "city": "冲绳",
   "attraction": "冲绳",
-  "spot": "首里城守礼门",
+  "spot": "冲绳碧海",
   "status": "ok",
-  "local": "日本_冲绳_首里城守礼门.jpg",
+  "local": "日本_冲绳_冲绳碧海.jpg",
   "license": "Pexels",
-  "artist": "貴彦 佐藤",
-  "commons_file": "pexels:39824806",
-  "source": "pexels:Kouri Bridge Okinawa",
+  "artist": "Karine MALFART MOREL",
+  "commons_file": "pexels:30652930",
+  "source": "pexels:Okinawa turquoise sea beach",
   "kind": "city_cover"
  },
  {
@@ -194,13 +194,13 @@
  {
   "city": "兰卡威",
   "attraction": "兰卡威",
-  "spot": "天空之桥",
+  "spot": "珍南海滩",
   "status": "ok",
-  "local": "马来西亚_兰卡威_天空之桥.jpg",
+  "local": "马来西亚_兰卡威_珍南海滩.jpg",
   "license": "Pexels",
-  "artist": "Mahidul Islam Nakib",
-  "commons_file": "pexels:40295209",
-  "source": "pexels:Langkawi Sky Bridge",
+  "artist": "Abhilash Sahoo",
+  "commons_file": "pexels:4143569",
+  "source": "pexels:Langkawi Cenang beach turquoise",
   "kind": "city_cover"
  },
  {
@@ -374,14 +374,14 @@
  {
   "city": "西西里岛",
   "attraction": "西西里岛",
+  "spot": "土耳其阶梯海岸",
   "status": "ok",
-  "local": "意大利_西西里岛.jpg",
+  "local": "意大利_西西里岛_土耳其阶梯海岸.jpg",
   "license": "Pexels",
-  "artist": "Reinhard Bruckner",
-  "commons_file": "pexels:4563289",
-  "source": "pexels:Sicily Taormina",
-  "kind": "city_cover",
-  "spot": "陶尔米纳古剧场"
+  "artist": "Mario Gómez",
+  "commons_file": "pexels:14440930",
+  "source": "pexels:Scala dei Turchi Sicily sea",
+  "kind": "city_cover"
  },
  {
   "city": "科莫湖",
@@ -426,9 +426,9 @@
   "status": "ok",
   "local": "瑞士_格林德瓦_梦幻山坡.jpg",
   "license": "Pexels",
-  "artist": "A R",
-  "commons_file": "pexels:37374618",
-  "source": "pexels:Grindelwald chalets meadow Eiger",
+  "artist": "라스 해",
+  "commons_file": "pexels:19336121",
+  "source": "pexels:Grindelwald village panorama meadows chalets",
   "kind": "city_cover"
  },
  {
@@ -566,14 +566,14 @@
  {
   "city": "马略卡岛",
   "attraction": "马略卡岛",
+  "spot": "莫罗海湾",
   "status": "ok",
-  "local": "西班牙_马略卡岛.jpg",
+  "local": "西班牙_马略卡岛_莫罗海湾.jpg",
   "license": "Pexels",
-  "artist": "Wolfgang Weiser",
-  "commons_file": "pexels:19092969",
-  "source": "pexels:Mallorca",
-  "kind": "city_cover",
-  "spot": "帕尔马大教堂"
+  "artist": "Alejandro Henriquez",
+  "commons_file": "pexels:19087799",
+  "source": "pexels:Calo des Moro Mallorca turquoise",
+  "kind": "city_cover"
  },
  {
   "city": "科尔多瓦",
@@ -714,9 +714,9 @@
   "status": "ok",
   "local": "挪威_斯塔万格_布道石.jpg",
   "license": "Pexels",
-  "artist": "Mario Vogt",
-  "commons_file": "pexels:5226831",
-  "source": "pexels:Preikestolen Pulpit Rock",
+  "artist": "Tiana",
+  "commons_file": "pexels:92086",
+  "source": "pexels:Preikestolen Lysefjord sunny",
   "kind": "city_cover"
  },
  {
@@ -1118,37 +1118,37 @@
  {
   "city": "特罗姆瑟",
   "attraction": "特罗姆瑟",
-  "spot": "北极大教堂",
+  "spot": "缆车山顶俯瞰小镇",
   "status": "ok",
-  "local": "挪威_特罗姆瑟_北极大教堂.jpg",
+  "local": "挪威_特罗姆瑟_缆车山顶俯瞰小镇.jpg",
   "license": "Pexels",
-  "artist": "Alexandros Kournoutis",
-  "commons_file": "pexels:12905359",
-  "source": "pexels:Arctic Cathedral Tromso",
+  "artist": "Efrem  Efre",
+  "commons_file": "pexels:33342870",
+  "source": "pexels:Tromso view from Fjellheisen winter snow",
   "kind": "city_cover"
  },
  {
   "city": "弗洛姆",
   "attraction": "弗洛姆",
-  "spot": "弗洛姆高山铁路",
+  "spot": "艾于兰峡湾",
   "status": "ok",
-  "local": "挪威_弗洛姆_弗洛姆高山铁路.jpg",
+  "local": "挪威_弗洛姆_艾于兰峡湾.jpg",
   "license": "Pexels",
-  "artist": "Audrey Bory",
-  "commons_file": "pexels:37069403",
-  "source": "pexels:Flam railway",
+  "artist": "Nguyen Ngoc Tien",
+  "commons_file": "pexels:35106820",
+  "source": "pexels:Flam Aurlandsfjord village fjord",
   "kind": "city_cover"
  },
  {
   "city": "米克诺斯",
   "attraction": "米克诺斯",
-  "spot": "风车",
+  "spot": "小威尼斯海边",
   "status": "ok",
-  "local": "希腊_米克诺斯_风车.jpg",
+  "local": "希腊_米克诺斯_小威尼斯海边.jpg",
   "license": "Pexels",
-  "artist": "Kevin Lee",
-  "commons_file": "pexels:6143740",
-  "source": "pexels:Mykonos windmills",
+  "artist": "Diego F. Parra",
+  "commons_file": "pexels:15241946",
+  "source": "pexels:Mykonos Little Venice sea",
   "kind": "city_cover"
  },
  {
@@ -1389,6 +1389,78 @@
   "artist": "timv924",
   "commons_file": "pexels:5657449",
   "source": "pexels:Gili Trawangan swing",
+  "kind": "city_cover"
+ },
+ {
+  "city": "巴厘岛",
+  "attraction": "巴厘岛",
+  "spot": "精灵坠崖",
+  "status": "ok",
+  "local": "印度尼西亚_巴厘岛_精灵坠崖.jpg",
+  "license": "Pexels",
+  "artist": "Saksham Vikram",
+  "commons_file": "pexels:30286819",
+  "source": "pexels:Kelingking beach Nusa Penida",
+  "kind": "city_cover"
+ },
+ {
+  "city": "因特拉肯",
+  "attraction": "因特拉肯",
+  "spot": "布里恩茨湖",
+  "status": "ok",
+  "local": "瑞士_因特拉肯_布里恩茨湖.jpg",
+  "license": "Pexels",
+  "artist": "Jean-Paul Wettstein",
+  "commons_file": "pexels:30779921",
+  "source": "pexels:Iseltwald Lake Brienz turquoise",
+  "kind": "city_cover"
+ },
+ {
+  "city": "施皮茨",
+  "attraction": "施皮茨",
+  "spot": "施皮茨城堡",
+  "status": "ok",
+  "local": "瑞士_施皮茨_施皮茨城堡.jpg",
+  "license": "Pexels",
+  "artist": "BLACK IBEX",
+  "commons_file": "pexels:37535611",
+  "source": "pexels:Spiez castle Lake Thun",
+  "kind": "city_cover"
+ },
+ {
+  "city": "罗德岛",
+  "attraction": "罗德岛",
+  "spot": "林多斯海湾",
+  "status": "ok",
+  "local": "希腊_罗德岛_林多斯海湾.jpg",
+  "license": "Pexels",
+  "artist": "Daciana  Cristina  Visan",
+  "commons_file": "pexels:32368633",
+  "source": "pexels:Lindos bay Rhodes turquoise",
+  "kind": "city_cover"
+ },
+ {
+  "city": "圣托里尼",
+  "attraction": "圣托里尼",
+  "spot": "伊亚和火山口海湾",
+  "status": "ok",
+  "local": "希腊_圣托里尼_伊亚和火山口海湾.jpg",
+  "license": "Pexels",
+  "artist": "Elena Zhuravleva",
+  "commons_file": "pexels:1465821",
+  "source": "pexels:Santorini Oia caldera sea",
+  "kind": "city_cover"
+ },
+ {
+  "city": "特内里费岛",
+  "attraction": "特内里费岛",
+  "spot": "巨人悬崖海岸",
+  "status": "ok",
+  "local": "西班牙_特内里费岛_巨人悬崖海岸.jpg",
+  "license": "Pexels",
+  "artist": "Miguel Rivera",
+  "commons_file": "pexels:33051198",
+  "source": "pexels:Los Gigantes cliffs Tenerife ocean",
   "kind": "city_cover"
  }
 ]
