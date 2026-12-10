@@ -779,70 +779,26 @@ async def match_companions(request: CompanionMatchRequest,
             seeking = json.loads(companion.seeking)
             seeking_gender = seeking.get("gender", "不限")
 
-            # 计算用户的性别组成
-            user_has_male = request.user_male_count > 0
-            user_has_female = request.user_female_count > 0
-
-            # 用户是否为情侣：正好一男一女
-            user_is_couple = (request.user_male_count == 1 and request.user_female_count == 1)
-
-            # 性别匹配逻辑（仅精确模式生效）：
-            # 1. 对方要求"不限" → 任何组成都可以
-            # 2. 对方要求"男" → 用户必须有男生（可以有女生）
-            # 3. 对方要求"女" → 用户必须有女生（可以有男生）
-            # 4. 对方要求"情侣" → 用户必须是一男一女
-            if is_precise:
-                if seeking_gender == "男":
-                    if not user_has_male:
-                        continue  # 用户没有男生，不匹配
-                elif seeking_gender == "女":
-                    if not user_has_female:
-                        continue  # 用户没有女生，不匹配
-                elif seeking_gender == "情侣":
-                    if not user_is_couple:
-                        continue  # 用户不是一男一女，不匹配
-
-            # ========== 用户的找搭子筛选条件（仅精确模式生效）==========
-            if is_precise:
-                # 1. 用户的找搭子人数要求
-                if request.people_min is not None or request.people_max is not None:
-                    # 对方目前的人数
-                    companion_current = (getattr(companion, "user_male_count", 0) +
-                                       getattr(companion, "user_female_count", 1))
-                    # 对方找的人数范围
-                    seeking_people_min = seeking.get("people_min", 1)
-                    seeking_people_max = seeking.get("people_max", 2)
-
-                    # 检查是否兼容：用户要找的人数 和 对方要找的人数 有交集
-                    user_min = request.people_min if request.people_min is not None else 1
-                    user_max = request.people_max if request.people_max is not None else 10
-
-                    # 人数范围无交集则跳过
-                    if user_max < seeking_people_min or user_min > seeking_people_max:
-                        continue
-
-                # 2. 用户的性别要求
-                if request.gender and request.gender != "不限":
-                    # 对方的男女组成
-                    companion_male = getattr(companion, "user_male_count", 0)
-                    companion_female = getattr(companion, "user_female_count", 1)
-                    companion_has_male = companion_male > 0
-                    companion_has_female = companion_female > 0
-                    # 对方是否为情侣：正好一男一女
-                    companion_is_couple = (companion_male == 1 and companion_female == 1)
-
-                    # 用户要求"男" → 对方必须有男生
-                    if request.gender == "男":
-                        if not companion_has_male:
-                            continue
-                    # 用户要求"女" → 对方必须有女生
-                    elif request.gender == "女":
-                        if not companion_has_female:
-                            continue
-                    # 用户要求"情侣" → 对方必须是一男一女
-                    elif request.gender == "情侣":
-                        if not companion_is_couple:
-                            continue
+            # ========== 组成 / 人数 / 性别：必填项，双向都要对上（模糊、精确两档都生效）==========
+            my_size = (request.user_male_count or 0) + (request.user_female_count or 0)
+            c_male = getattr(companion, "user_male_count", 0) or 0
+            c_female = getattr(companion, "user_female_count", 0) or 0
+            c_size = c_male + c_female
+            # 1. 对方想找的性别 → 我们的组成要符合（不限 / 有男生 / 有女生 / 一男一女情侣）
+            if not _gender_ok(seeking_gender, request.user_male_count or 0, request.user_female_count or 0):
+                continue
+            # 2. 我想找的性别 → 对方的组成要符合
+            if not _gender_ok(request.gender or "不限", c_male, c_female):
+                continue
+            # 3. 人数：我们几个人要在对方想找的人数范围里；对方几个人要在我想找的人数范围里
+            their_min, their_max = seeking.get("people_min") or 1, seeking.get("people_max") or 10
+            if my_size and not (their_min <= my_size <= their_max):
+                continue
+            if request.people_min is not None or request.people_max is not None:
+                my_min = request.people_min if request.people_min is not None else 1
+                my_max = request.people_max if request.people_max is not None else 10
+                if c_size and not (my_min <= c_size <= my_max):
+                    continue
 
             # 计算路线相似度
             similarity = match_service.calculate_route_similarity(
@@ -985,6 +941,18 @@ async def match_companions(request: CompanionMatchRequest,
 
     except Exception as e:
         raise HTTPException(500, f"匹配失败: {str(e)}")
+
+
+def _gender_ok(want: str, male: int, female: int) -> bool:
+    """want=想找的性别；male/female=对方队伍的男女人数。
+    找「女」= 对方全是女生；找「男」= 全是男生；找「情侣」= 正好一男一女；「不限」都行。"""
+    if want == "男":
+        return male > 0 and female == 0
+    if want == "女":
+        return female > 0 and male == 0
+    if want == "情侣":
+        return male == 1 and female == 1
+    return True
 
 
 def _team_sort_key(Companion):

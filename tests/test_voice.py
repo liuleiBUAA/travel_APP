@@ -142,3 +142,29 @@ def test_publish_auto_match_uses_place_tiers(env):
     got = {tuple(m['cities']): m['match_reason'] for m in r['matches']}
     assert set(got) == {('别府',), ('东京',)} and '别府' in got[('别府',)]
     assert r['matches'][0]['cities'] == ['别府']                    # 附近的排在同国家前面
+
+
+def test_match_requires_composition_people_gender(env):
+    """组成/人数/性别双向都要对上：对方找女生、我们是男生 → 不匹配；对方找 1-2 人、我们 3 人 → 不匹配。"""
+    from datetime import date, timedelta
+    client, _, auth, _ = env
+    d = (date.today() + timedelta(days=40)).isoformat()
+    def pub(uid, male, female, gender, pmin, pmax):
+        body = {'route_json': {'cities': ['京都'], 'itinerary': []}, 'travel_date': d, 'duration_days': 5,
+                'user_male_count': male, 'user_female_count': female,
+                'seeking': {'people_min': pmin, 'people_max': pmax, 'gender': gender},
+                'contact_wechat': 'wx', 'contact_consent': True}
+        return client.post('/api/companions/publish', json=body, headers=auth(uid)).json()['companion_id']
+    want_girls = pub(2, 0, 2, '女', 1, 2)      # 两个女生找女生
+    any_small = pub(3, 1, 1, '不限', 1, 2)     # 情侣找 1-2 人
+    any_big = pub(4, 2, 2, '不限', 1, 4)       # 四个人找 1-4 人
+    def match(male, female, gender='不限', pmin=None, pmax=None):
+        r = client.post('/api/companions/match', headers=auth(9), json={
+            'route_json': {'cities': ['京都']}, 'travel_date': d, 'match_mode': 'fuzzy',
+            'user_male_count': male, 'user_female_count': female, 'gender': gender, 'people_min': pmin, 'people_max': pmax}).json()
+        return {m['companion_id'] for m in r['matches']}
+    assert match(2, 0) == {any_small, any_big}                    # 两个男生：找女生的那条不出现
+    assert match(0, 3) == {any_big}                               # 三个女生：找 1-2 人的都装不下
+    assert match(1, 0) == {any_small, any_big}                    # 一个男生：找女生的那条不出现
+    assert match(0, 1, gender='女') == {want_girls}               # 我只找女生：队里有男生的不出现
+    assert match(0, 1, pmin=1, pmax=2) == {want_girls, any_small}  # 我找 1-2 人：四人队不出现

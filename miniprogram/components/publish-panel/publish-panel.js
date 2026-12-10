@@ -56,10 +56,10 @@ Component({
     flexAfter: 3,             // 最多推后几天出发（滑块）
     winText: '',
     todayStr: '',
-    peopleMin: '1',
-    peopleMax: '2',
+    peopleMin: '',       // 找搭子人数：必填
+    peopleMax: '',
     genderOptions: ['不限', '男', '女', '情侣'],
-    genderIndex: 0,
+    genderIndex: -1,     // 找什么性别：必填，-1=还没选
     transportOptions: ['不限', '公共交通为主', '自驾为主', '混合'],
     transportIndex: 0,
     accommodationOptions: ['不限', '可拼房', '各住各的'],
@@ -70,8 +70,8 @@ Component({
     budgetSelected: ['经济'],
     photoOptions: ['不限', '一般', '擅长', '大师'],
     photoIndex: 0,
-    userMaleCount: '0',
-    userFemaleCount: '1',
+    userMaleCount: '',   // 我们的组成：必填
+    userFemaleCount: '',
     publishMsg: '',
     publishOk: false,
     showMorePrefs: false,  // 更多偏好折叠（默认收起，可选项）
@@ -241,6 +241,10 @@ Component({
       const { cities, country, region } = e.detail
       this.setData({ selectedCities: cities, currentCountry: country, currentRegion: region || this.data.currentRegion, isCN: region === '国内' })
       app.globalData.selectedCities = cities
+    },
+
+    pickGender(e) {
+      this.setData({ genderIndex: Number(e.currentTarget.dataset.i) })
     },
 
     // ---- 自定义模式 ----
@@ -593,6 +597,19 @@ Component({
         return
       }
 
+      // 组成 / 找几个人 / 找什么性别 都是必填：匹配时双向都要对上
+      const male = parseInt(d.userMaleCount || '0'), female = parseInt(d.userFemaleCount || '0')
+      const pMin = parseInt(d.peopleMin), pMax = parseInt(d.peopleMax)
+      if (d.userMaleCount === '' && d.userFemaleCount === '' || !(male + female >= 1)) {
+        wx.showToast({ title: '请填写你们几男几女', icon: 'none' }); return
+      }
+      if (!(pMin >= 1) || !(pMax >= pMin) || pMax > 20) {
+        wx.showToast({ title: '请填写想找几个人（如 1 - 2）', icon: 'none' }); return
+      }
+      if (d.genderIndex < 0) {
+        wx.showToast({ title: '请选择想找什么性别的搭子', icon: 'none' }); return
+      }
+
       const contactWechat = (d.contactWechat || '').trim()
       if (!contactWechat) {
         wx.showToast({ title: '请填写微信号', icon: 'none' })
@@ -692,8 +709,8 @@ Component({
           budget_level: d.budgetSelected.join(','),
           travel_pace: d.paceOptions[d.paceIndex],
           good_at_photo: d.photoOptions[d.photoIndex],
-          user_male_count: parseInt(d.userMaleCount),
-          user_female_count: parseInt(d.userFemaleCount)
+          user_male_count: parseInt(d.userMaleCount || '0'),
+          user_female_count: parseInt(d.userFemaleCount || '0')
         })
 
         if (!pubRes || !pubRes.success) throw new Error(api.errorMessage(pubRes, '发布失败'))
@@ -716,8 +733,8 @@ Component({
             budget_level: d.budgetSelected.join(','),
             travel_pace: d.paceOptions[d.paceIndex],
             good_at_photo: d.photoOptions[d.photoIndex],
-            user_male_count: parseInt(d.userMaleCount),
-            user_female_count: parseInt(d.userFemaleCount)
+            user_male_count: parseInt(d.userMaleCount || '0'),
+            user_female_count: parseInt(d.userFemaleCount || '0')
           }
 
           const matchRes = await api.matchCompanions(matchParams)

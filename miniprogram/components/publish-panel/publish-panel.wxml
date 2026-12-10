@@ -245,29 +245,42 @@
     <text wx:else class="req-hint-warn">请先在上方选择{{isCN ? '地点' : '城市'}}</text>
   </view>
 
+  <!-- 必填：你们的组成 / 想找几个人 / 想找什么性别（匹配时双向都要对上） -->
+  <view class="form-group">
+    <view class="form-label">你们的组成 <text class="req-mark">*必填</text></view>
+    <view class="row">
+      <input class="form-input" style="width: 40%;" type="number" value="{{userMaleCount}}" bindinput="onInput" data-field="userMaleCount" placeholder="男生几人" />
+      <text style="padding: 0 10rpx;">男</text>
+      <input class="form-input" style="width: 40%;" type="number" value="{{userFemaleCount}}" bindinput="onInput" data-field="userFemaleCount" placeholder="女生几人" />
+      <text style="padding: 0 10rpx;">女</text>
+    </view>
+    <view class="form-hint">算上你自己，比如你和闺蜜两个人就填 0 男 2 女</view>
+  </view>
+
+  <view class="form-group">
+    <view class="form-label">想找几个人 <text class="req-mark">*必填</text></view>
+    <view class="row">
+      <input class="form-input" style="width: 40%;" type="number" value="{{peopleMin}}" bindinput="onInput" data-field="peopleMin" placeholder="最少" />
+      <text style="padding: 0 10rpx;">到</text>
+      <input class="form-input" style="width: 40%;" type="number" value="{{peopleMax}}" bindinput="onInput" data-field="peopleMax" placeholder="最多" />
+      <text style="padding: 0 10rpx;">人</text>
+    </view>
+  </view>
+
+  <view class="form-group">
+    <view class="form-label">想找什么性别 <text class="req-mark">*必填</text></view>
+    <view class="gender-chips">
+      <view wx:for="{{genderOptions}}" wx:key="*this" class="gender-chip {{genderIndex === index ? 'gender-on' : ''}}" bindtap="pickGender" data-i="{{index}}">{{item === '男' ? '只找男生' : item === '女' ? '只找女生' : item === '情侣' ? '找情侣' : '男女不限'}}</view>
+    </view>
+  </view>
+
   <!-- 更多偏好（可选，默认收起） -->
   <view class="more-toggle" bindtap="toggleMorePrefs">
-    <text>更多偏好（选填，不填也能发）</text>
+    <text>更多偏好（交通、住宿、节奏、消费、拍照，选填）</text>
     <text class="more-arrow">{{showMorePrefs ? '收起 ▲' : '展开 ▼'}}</text>
   </view>
 
   <view wx:if="{{showMorePrefs}}" class="more-panel">
-    <view class="form-group">
-      <view class="form-label">找搭子人数</view>
-      <view class="row">
-        <input class="form-input" style="width: 45%;" type="number" value="{{peopleMin}}" bindinput="onInput" data-field="peopleMin" placeholder="最少" />
-        <text style="padding: 0 10rpx;">-</text>
-        <input class="form-input" style="width: 45%;" type="number" value="{{peopleMax}}" bindinput="onInput" data-field="peopleMax" placeholder="最多" />
-      </view>
-    </view>
-
-    <view class="form-group">
-      <view class="form-label">找什么性别的搭子</view>
-      <picker range="{{genderOptions}}" value="{{genderIndex}}" bindchange="onPickerChange" data-field="genderIndex">
-        <view class="form-input">{{genderOptions[genderIndex]}}</view>
-      </picker>
-    </view>
-
     <view class="form-group">
       <view class="form-label">交通方式</view>
       <picker range="{{transportOptions}}" value="{{transportIndex}}" bindchange="onPickerChange" data-field="transportIndex">
@@ -309,15 +322,6 @@
       </picker>
     </view>
 
-    <view class="form-group">
-      <view class="form-label">你们的组成</view>
-      <view class="row">
-        <input class="form-input" style="width: 45%;" type="number" value="{{userMaleCount}}" bindinput="onInput" data-field="userMaleCount" placeholder="男生人数" />
-        <text style="padding: 0 10rpx;">男</text>
-        <input class="form-input" style="width: 45%;" type="number" value="{{userFemaleCount}}" bindinput="onInput" data-field="userFemaleCount" placeholder="女生人数" />
-        <text>女</text>
-      </view>
-    </view>
   </view>
 
   <view class="form-group contact-publish">

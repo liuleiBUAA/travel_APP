@@ -401,3 +401,8 @@
 .pv-act { font-size: 26rpx; color: var(--c-text); line-height: 1.6; margin-top: 4rpx; }
 .pv-tr { font-size: 22rpx; color: var(--c-text-muted); margin-top: 4rpx; }
 .pv-hint { font-size: 24rpx; color: var(--c-text-muted); line-height: 1.6; }
+
+/* 想找什么性别：四个按钮直接点 */
+.gender-chips { display: flex; flex-wrap: wrap; gap: 14rpx; }
+.gender-chip { font-size: 26rpx; color: #33566b; background: #f2f7f9; border: 2rpx solid #e2eef2; border-radius: 999rpx; padding: 12rpx 26rpx; }
+.gender-on { background: linear-gradient(135deg, #22b8d6, #0e8fb8); color: #fff; border-color: transparent; }
