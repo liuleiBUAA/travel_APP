@@ -57,6 +57,8 @@ Component({
     winText: '',
     todayStr: '',
     durationDays: '',    // 大概玩几天：选填（自己写路线用）
+    completeness: 0,     // 信息完整度（%）
+    missingTips: '',
     peopleMin: '',       // 找搭子人数：必填
     peopleMax: '',
     genderOptions: ['不限', '男', '女', '情侣'],
@@ -83,6 +85,29 @@ Component({
   },
 
   observers: {
+    // 信息完整度：填得越全，匹配越准（发布页底部提示还差哪几项）
+    'inputMode, travelDate, selectedCities, currentCountry, userMaleCount, userFemaleCount, peopleMin, peopleMax, genderIndex, durationDays, customText, customImages, transportIndex, accommodationIndex, paceIndex, photoIndex': function () {
+      const d = this.data
+      const items = [
+        ['出发日期', !!d.travelDate],
+        ['去哪', d.selectedCities.length > 0 || (d.inputMode === 'custom' && !!d.currentCountry)],
+        ['具体城市', d.selectedCities.length > 0],
+        ['你们的组成', d.userMaleCount !== '' || d.userFemaleCount !== ''],
+        ['想找几个人', d.peopleMin !== '' && d.peopleMax !== ''],
+        ['玩几天', d.inputMode !== 'custom' || !!d.durationDays],
+        ['一句话介绍', d.inputMode !== 'custom' || !!(d.customText || '').trim()],
+        ['照片', d.inputMode !== 'custom' || d.customImages.length > 0],
+        ['旅游节奏', d.paceIndex > 0],
+        ['住宿安排', d.accommodationIndex > 0],
+        ['交通方式', d.transportIndex > 0],
+        ['拍照技能', d.photoIndex > 0]
+      ]
+      const done = items.filter(x => x[1]).length
+      this.setData({
+        completeness: Math.round(done * 100 / items.length),
+        missingTips: items.filter(x => !x[1]).map(x => x[0]).slice(0, 4).join('、')
+      })
+    },
     // 城市或顺序一变，旧的攻略预览就作废
     'selectedCities, keepOrder, forceGateway, maxHoursIndex, routeTransportIndex, displayModeIndex': function () {
       if (this.data.previewRoute && this.data.previewKey !== this.routeKey()) {

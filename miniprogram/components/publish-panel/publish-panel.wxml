@@ -282,7 +282,7 @@
 
   <!-- 更多偏好（可选，默认收起） -->
   <view class="more-toggle" bindtap="toggleMorePrefs">
-    <text>更多偏好（交通、住宿、节奏、消费、拍照，选填）</text>
+    <text>更多偏好（交通、住宿、节奏、消费、拍照，选填，填了匹配更准）</text>
     <text class="more-arrow">{{showMorePrefs ? '收起 ▲' : '展开 ▼'}}</text>
   </view>
 
@@ -340,6 +340,12 @@
       </label>
     </checkbox-group>
     <view class="form-hint">未设置名片微信号时，发布成功后会私密保存，之后自动带入。每条行程仍需单独勾选授权。请勿在公开标题、文字或图片中留下微信号。</view>
+  </view>
+  <!-- 信息越全，找到的搭子越准 -->
+  <view class="cmp-box">
+    <view class="cmp-head"><text>信息完整度 {{completeness}}%</text><text class="cmp-sub">填得越全，找到的搭子越准</text></view>
+    <view class="cmp-bar"><view class="cmp-fill" style="width: {{completeness}}%;"></view></view>
+    <view wx:if="{{missingTips}}" class="cmp-tip">再填一下：{{missingTips}}</view>
   </view>
   <button class="btn-primary publish-btn" bindtap="publish">🚀 一键发布</button>
 

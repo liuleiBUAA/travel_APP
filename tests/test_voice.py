@@ -199,3 +199,28 @@ def test_detail_has_cover_for_share(env):
     cid = client.post('/api/companions/publish', json=body, headers=auth(2)).json()['companion_id']
     data = client.get(f'/api/companions/{cid}').json()['data']
     assert data['cover'] and data['cover_label'] == '布道石 · 斯塔万格'
+
+
+def test_voice_find_filters_by_composition_and_publish_card_prefilled(env, monkeypatch):
+    """语音里说了「我们两个女生、找女生」：找搭子按组成筛；发帖确认卡带上听到的组成和人数。"""
+    from datetime import date, timedelta
+    client, _, auth, _ = env
+    d = date.today() + timedelta(days=40)
+    def pub(uid, male, female, gender):
+        body = {'route_json': {'cities': ['福冈'], 'itinerary': []}, 'travel_date': d.isoformat(), 'duration_days': 5,
+                'user_male_count': male, 'user_female_count': female,
+                'seeking': {'people_min': 1, 'people_max': 2, 'gender': gender}, 'contact_wechat': 'wx', 'contact_consent': True}
+        return client.post('/api/companions/publish', json=body, headers=auth(uid)).json()['companion_id']
+    girls = pub(2, 0, 2, '女')
+    boys = pub(3, 2, 0, '男')
+    def say(intent, **slots):
+        base = {'cities': ['福冈'], 'travel_month': d.month, 'exclude': [], 'only': False}
+        monkeypatch.setattr(main, 'parse_intent', lambda msgs: {'intent': intent, 'need_more': False, 'reply': '好的', 'slots': {**base, **slots}})
+        return client.post('/api/voice/assistant', json={'messages': [{'role': 'user', 'content': 'x'}]}).json()
+    r = say('find_companion', male_count=0, female_count=2, gender='女')
+    assert [x['companion_id'] for x in r['data']['list']] == [girls]
+    r = say('find_companion')                                     # 没说组成：都出来，并建议补充
+    assert {x['companion_id'] for x in r['data']['list']} == {girls, boys} and '几男几女' in r['reply']
+    r = say('publish_route', male_count=1, female_count=1, people_min=1, people_max=2, gender='不限', travel_date='08-08')
+    assert r['action'] == 'confirm_publish'
+    assert (r['data']['male_count'], r['data']['female_count'], r['data']['people_max'], r['data']['travel_date']) == (1, 1, 2, '08-08')

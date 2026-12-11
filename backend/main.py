@@ -1704,8 +1704,20 @@ async def voice_assistant(request: VoiceAssistantRequest):
                           .order_by(Companion.travel_date).limit(500).all())
             if travel_month:
                 companions = [c for c in companions if c.travel_date and c.travel_date.month == travel_month]
+            my_m, my_f = slots.get("male_count"), slots.get("female_count")
+            want_gender = slots.get("gender") or "不限"
             scored = []
             for c in companions:
+                # 说了自己几男几女 / 想找什么性别：和发帖匹配一样双向筛（没说就不筛）
+                seek = json.loads(c.seeking or "{}")
+                if my_m is not None or my_f is not None:
+                    m, f = my_m or 0, my_f or 0
+                    if not _gender_ok(seek.get("gender", "不限"), m, f):
+                        continue
+                    if not ((seek.get("people_min") or 1) <= m + f <= (seek.get("people_max") or 10)):
+                        continue
+                if not _gender_ok(want_gender, c.user_male_count or 0, c.user_female_count or 0):
+                    continue
                 theirs = [x for x in (c.cities or "").split(",") if x]
                 score, reason = place_match(cities, theirs) if cities else (0.5, "")
                 if score > 0:
@@ -1742,6 +1754,8 @@ async def voice_assistant(request: VoiceAssistantRequest):
             when = f"{travel_month}月" if travel_month else ""
             base["reply"] = (f"找到{len(data)}个{when}去{where}附近的搭子，上下滑着看～" if data
                              else f"暂时没有{when}去{where}的搭子，要不要就用这句话发个帖，让别人来找你？")
+            if data and my_m is None and my_f is None and not slots.get("gender"):
+                base["reply"] += "想筛得更准的话，再告诉我你们几男几女、想找男生还是女生。"
             return base
         finally:
             db.close()
@@ -1788,6 +1802,11 @@ async def voice_assistant(request: VoiceAssistantRequest):
             "cities": cities,
             "travel_month": travel_month,
             "travel_date": slots.get("travel_date"),
+            "male_count": slots.get("male_count"),
+            "female_count": slots.get("female_count"),
+            "people_min": slots.get("people_min"),
+            "people_max": slots.get("people_max"),
+            "gender": slots.get("gender"),
             "duration_days": slots.get("duration_days"),
             "seeking": slots.get("seeking"),
         }

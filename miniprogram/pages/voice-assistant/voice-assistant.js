@@ -236,7 +236,13 @@ Page({
       const mmdd = card.travel_date || `${String(month).padStart(2, '0')}-01`
       this.setData({
         publishCard: card, publishIndex: this.data.messages.length, contactWechat: '', contactConsent: false,
-        pub: { date: `${year}-${mmdd}`, days: card.duration_days ? String(card.duration_days) : '', male: '', female: '', pmin: '', pmax: '', gender: 0 }
+        // 语音里听到的组成/人数/性别直接填进卡片，用户只需核对
+        pub: {
+          date: `${year}-${mmdd}`, days: card.duration_days ? String(card.duration_days) : '',
+          male: card.male_count == null ? '' : String(card.male_count), female: card.female_count == null ? '' : String(card.female_count),
+          pmin: card.people_min == null ? '' : String(card.people_min), pmax: card.people_max == null ? '' : String(card.people_max),
+          gender: Math.max(0, ['不限', '男', '女', '情侣'].indexOf(card.gender || '不限'))
+        }
       })
       this.pushMsg('assistant', '', 'confirm', card)
       this.prefillPublishWechat()

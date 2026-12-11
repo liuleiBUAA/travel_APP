@@ -406,3 +406,11 @@
 .gender-chips { display: flex; flex-wrap: wrap; gap: 14rpx; }
 .gender-chip { font-size: 26rpx; color: #33566b; background: #f2f7f9; border: 2rpx solid #e2eef2; border-radius: 999rpx; padding: 12rpx 26rpx; }
 .gender-on { background: linear-gradient(135deg, #22b8d6, #0e8fb8); color: #fff; border-color: transparent; }
+
+/* 信息完整度 */
+.cmp-box { background: #f3fafc; border: 2rpx solid #d9eef4; border-radius: 20rpx; padding: 20rpx 24rpx; margin: 10rpx 0 20rpx; }
+.cmp-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 27rpx; font-weight: 700; color: #0e8fb8; }
+.cmp-sub { font-size: 22rpx; font-weight: 400; color: #6b7c8c; }
+.cmp-bar { height: 12rpx; background: #e2eef2; border-radius: 999rpx; margin: 14rpx 0 10rpx; overflow: hidden; }
+.cmp-fill { height: 100%; background: linear-gradient(90deg, #22b8d6, #0e8fb8); border-radius: 999rpx; }
+.cmp-tip { font-size: 23rpx; color: #5b6b7b; }
