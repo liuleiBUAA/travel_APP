@@ -326,3 +326,15 @@ class FeedbackVote(Base):
     feedback_id = Column(Integer, nullable=False, index=True)
     user_id = Column(Integer, nullable=False, index=True)
     created_at = Column(DateTime, server_default=func.now())
+
+
+class Event(Base):
+    """运营埋点：搜索有没有结果、打开小程序。只记行为，不记内容以外的个人信息。"""
+    __tablename__ = "events"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, nullable=True, index=True, comment="没登录为空")
+    kind = Column(String(20), nullable=False, index=True, comment="search=关键词搜 / match=按路线匹配 / voice_find=语音找搭子 / open=打开小程序")
+    hit = Column(Integer, nullable=True, comment="搜索类：结果条数")
+    keyword = Column(String(100), nullable=True, comment="搜索词（看大家搜什么搜不到）")
+    created_at = Column(DateTime, server_default=func.now(), index=True)

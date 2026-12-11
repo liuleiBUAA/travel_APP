@@ -156,7 +156,10 @@
 <view wx:if="{{matchCount >= 0 && !loading}}" class="card">
   <view class="card-title">匹配结果（{{matchCount}}人）</view>
 
-  <view wx:if="{{matches.length === 0}}" class="hint-text">暂无匹配结果</view>
+  <view wx:if="{{matches.length === 0}}" class="sp-empty">
+    <view class="hint-text">这段时间还没人去，发个帖，有同路的人来了会提醒你</view>
+    <button class="btn-primary sp-empty-btn" bindtap="goPublish">发个帖找搭子</button>
+  </view>
 
   <view wx:for="{{matches}}" wx:key="companion_id" class="match-card" bindtap="goToDetail" data-id="{{item.companion_id}}">
     <view class="match-header">
