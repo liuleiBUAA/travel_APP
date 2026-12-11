@@ -187,3 +187,15 @@ def test_match_follows_edited_headcount(env):
     assert match(0, 2) == [] and match(0, 1) == [cid]
     client.put(f'/api/companions/{cid}/headcount', headers=auth(2), json={'male_count': 2, 'female_count': 2, 'team_size': 4})
     assert match(0, 1) == []
+
+
+def test_detail_has_cover_for_share(env):
+    """行程详情带封面图（分享卡片和海报用）：去斯塔万格的帖子 → 布道石。"""
+    from datetime import date, timedelta
+    client, _, auth, _ = env
+    d = (date.today() + timedelta(days=40)).isoformat()
+    body = {'route_json': {'cities': ['斯塔万格'], 'itinerary': []}, 'travel_date': d, 'duration_days': 5,
+            'contact_wechat': 'wx', 'contact_consent': True}
+    cid = client.post('/api/companions/publish', json=body, headers=auth(2)).json()['companion_id']
+    data = client.get(f'/api/companions/{cid}').json()['data']
+    assert data['cover'] and data['cover_label'] == '布道石 · 斯塔万格'

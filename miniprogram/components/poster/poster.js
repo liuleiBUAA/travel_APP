@@ -46,6 +46,22 @@ Component({
     close() { this.triggerEvent('close') },
     noop() {},
 
+    loadImage(canvas, url) {
+      return new Promise(resolve => {
+        wx.downloadFile({
+          url,
+          success: (r) => {
+            if (r.statusCode !== 200) return resolve(null)
+            const img = canvas.createImage()
+            img.onload = () => resolve(img)
+            img.onerror = () => resolve(null)
+            img.src = r.tempFilePath
+          },
+          fail: () => resolve(null)
+        })
+      })
+    },
+
     loadQr(canvas) {
       return new Promise(resolve => {
         wx.downloadFile({
@@ -76,12 +92,24 @@ Component({
         const route = this.data.route || {}
         const cities = Array.isArray(route.cities) ? route.cities : []
 
-        // 背景：上半青蓝渐变，下半白卡片
+        // 背景：上半是这条行程的封面照片（城市明信片 / 发帖人上传的），没有照片才用青蓝渐变
         const g = ctx.createLinearGradient(0, 0, W, 260)
         g.addColorStop(0, '#13c2c2')
         g.addColorStop(1, '#1677ff')
         ctx.fillStyle = g
         ctx.fillRect(0, 0, W, H)
+        const cover = d.cover ? await this.loadImage(canvas, api.imageUrl(d.cover)) : null
+        if (cover) {
+          const ch = 300, s = Math.max(W / cover.width, ch / cover.height)
+          const sw = W / s, sh = ch / s
+          ctx.drawImage(cover, (cover.width - sw) / 2, (cover.height - sh) / 2, sw, sh, 0, 0, W, ch)
+          const shade = ctx.createLinearGradient(0, 0, 0, ch)
+          shade.addColorStop(0, 'rgba(0,0,0,0.45)')
+          shade.addColorStop(0.6, 'rgba(0,0,0,0.15)')
+          shade.addColorStop(1, 'rgba(0,0,0,0.35)')
+          ctx.fillStyle = shade
+          ctx.fillRect(0, 0, W, ch)
+        }
         ctx.fillStyle = 'rgba(255,255,255,0.85)'
         ctx.font = '12px sans-serif'
         ctx.fillText('找搭子 · 结伴出境游', 24, 34)

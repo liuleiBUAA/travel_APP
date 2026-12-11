@@ -1232,10 +1232,15 @@ async def get_companion_detail(companion_id: int, current_user: Optional[User] =
         except (ValueError, TypeError):
             pass
 
+        from services.card_cover import card_cover
+        _route = json.loads(companion.route_json)
+        cover, cover_label = card_cover(_route, [x for x in (companion.cities or "").split(",") if x] or _route.get("cities") or [])
         return {
             "success": True,
             "data": {
                 "companion_id": companion.id,
+                "cover": cover,                 # 详情页头图 + 分享卡片图 + 海报背景
+                "cover_label": cover_label,
                 "user_id": companion.user_id,
                 "user_name": display_name,
                 "author": author,

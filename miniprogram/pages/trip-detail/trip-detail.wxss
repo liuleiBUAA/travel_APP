@@ -779,3 +779,7 @@
 .info-k { flex: 0 0 170rpx; color: #6b7c8c; }
 .info-v { flex: 1; color: #1f2d3d; font-weight: 500; }
 .info-edit { margin-top: 16rpx; padding-top: 18rpx; border-top: 2rpx solid #eef3f6; color: #0e8fb8; font-size: 27rpx; font-weight: 600; }
+
+.td-cover-wrap { position: relative; margin: -8rpx -8rpx 16rpx; border-radius: 28rpx; overflow: hidden; height: 360rpx; }
+.td-cover { width: 100%; height: 100%; }
+.td-cover-label { position: absolute; right: 16rpx; bottom: 16rpx; font-size: 20rpx; color: #fff; background: rgba(0,0,0,.4); border-radius: 999rpx; padding: 4rpx 14rpx; }

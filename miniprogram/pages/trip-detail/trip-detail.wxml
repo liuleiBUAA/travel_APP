@@ -3,6 +3,10 @@
 <view class="container">
   <view wx:if="{{loading}}" class="loading"><text>加载中...</text></view>
   <view wx:else class="detail-content">
+    <view wx:if="{{coverUrl}}" class="td-cover-wrap">
+      <image class="td-cover" src="{{coverUrl}}" mode="aspectFill" />
+      <view wx:if="{{detail.cover_label}}" class="td-cover-label">📷 {{detail.cover_label}}</view>
+    </view>
     <view class="card route-card">
       <view class="route-publisher" bindtap="goAuthorProfile">
         <image wx:if="{{detail.author.avatar_url}}" class="publisher-avatar-img" src="{{detail.author.avatar_url}}" mode="aspectFill" />
