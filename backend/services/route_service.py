@@ -45,6 +45,31 @@ class RouteService:
         self.city_mapping = load_city_mapping(base_dir=base_dir)
         print(f"✅ [RouteService] 已加载 {len(self.destinations)} 个目的地")
 
+    def _expand_countries(self, cities: List[str]) -> List[str]:
+        """只写了国家名（「斐济」「日本」）时，换成该国的经典路线城市；没有经典路线就用攻略里该国的全部目的地。
+        以前国家名会被当成一个城市，只排出一天「游览斐济核心景点」。"""
+        out = []
+        for c in cities:
+            if c in self.destinations or c not in self._country_dests():
+                out.append(c)
+                continue
+            dests = self._country_dests()[c]
+            classic = [r for r in json.loads((Path(__file__).resolve().parents[2] / "travel_guide/config/classic_routes_app.json")
+                                             .read_text(encoding="utf-8"))["routes"]
+                       if r["cities"] and all(x in dests for x in r["cities"])]
+            out.extend(classic[0]["cities"] if classic else dests)
+        return list(dict.fromkeys(out))
+
+    def _country_dests(self) -> Dict[str, List[str]]:
+        if not hasattr(self, "_country_dest_cache"):
+            import glob
+            m = {}
+            for f in sorted(glob.glob(str(Path(__file__).resolve().parents[2] / "travel_guide/data/*/guides/*_destinations.json"))):
+                country = Path(f).name.replace("_destinations.json", "")
+                m[country] = list(json.loads(Path(f).read_text(encoding="utf-8")).keys())
+            self._country_dest_cache = m
+        return self._country_dest_cache
+
     def _attach_images(self, itinerary: List[Dict[str, Any]], cities: List[str] = None) -> List[Dict[str, Any]]:
         """给每天的行程按 activity 文本匹配景点图片和玩法入口（无则不加字段）；
         有城市攻略的城市，在它停留的第一天挂 city_guide 入口。
@@ -280,6 +305,7 @@ class RouteService:
         """
         if not cities or len(cities) < 1:
             raise ValueError("至少需要1个城市才能生成路线")
+        cities = self._expand_countries(cities)
 
         try:
             # 确定区域：优先使用传入的region，否则根据城市名推断

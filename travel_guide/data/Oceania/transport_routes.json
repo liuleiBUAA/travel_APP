@@ -882,5 +882,17 @@
     "flight_time_hours": 0.9,
     "is_nonstop": true,
     "note": "惠灵顿飞基督城约50分钟；也可坐渡轮到皮克顿约3.5小时"
+  },
+  "楠迪->玛玛努卡群岛": {
+    "ferry_time_hours": 1.0,
+    "note": "丹娜努港坐快船约1小时"
+  },
+  "玛玛努卡群岛->亚萨瓦群岛": {
+    "ferry_time_hours": 2.0,
+    "note": "Yasawa Flyer 黄色快船沿途停靠"
+  },
+  "楠迪->亚萨瓦群岛": {
+    "ferry_time_hours": 2.5,
+    "note": "丹娜努港坐 Yasawa Flyer 约2~3小时"
   }
 }
