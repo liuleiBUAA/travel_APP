@@ -146,6 +146,16 @@ module.exports = {
   placeSuggest(q, country) {
     return request(`/places/suggest?q=${encodeURIComponent(q)}&country=${encodeURIComponent(country || '')}`)
   },
+  // 意见箱 / 留言板
+  listFeedback(kind) {
+    return request(`/feedback${kind ? '?kind=' + kind : ''}`)
+  },
+  createFeedback(data) {
+    return request('/feedback', 'POST', data)
+  },
+  voteFeedback(id) {
+    return request(`/feedback/${id}/vote`, 'POST')
+  },
   getClassicRoutes() {
     return cachedRequest('/classic-routes')
   },

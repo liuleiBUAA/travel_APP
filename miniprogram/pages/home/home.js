@@ -104,6 +104,10 @@ Page({
     wx.navigateTo({ url: '/pages/index/index' })
   },
 
+  goFeedback() {
+    wx.navigateTo({ url: '/pages/feedback/feedback' })
+  },
+
   goSearch() {
     wx.navigateTo({ url: '/pages/search/search' })
   },

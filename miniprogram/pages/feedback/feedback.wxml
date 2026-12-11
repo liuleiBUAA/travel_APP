@@ -1,0 +1,32 @@
+<view class="container">
+  <view class="fb-intro">想去的地方我们这里没有？想要什么功能？写下来，大家可以 +1，+1 多的我们优先加上。</view>
+
+  <view class="fb-tabs">
+    <view wx:for="{{TABS}}" wx:key="kind" class="fb-tab {{tab === item.kind ? 'fb-tab-on' : ''}}" bindtap="switchTab" data-k="{{item.kind}}">{{item.text}}</view>
+  </view>
+
+  <view class="card fb-form">
+    <input wx:if="{{tab === 'place'}}" class="form-input" value="{{place}}" maxlength="50" placeholder="想加哪个地方？如：葡萄牙" bindinput="onPlace" />
+    <textarea class="form-textarea fb-text" value="{{content}}" maxlength="300" bindinput="onContent"
+              placeholder="{{tab === 'place' ? '补充一句（选填）：比如想看哪些景点、几月去' : tab === 'feature' ? '想要什么功能？比如：能私信、能按预算筛搭子' : '想说点什么都可以'}}" />
+    <button class="btn-primary" loading="{{sending}}" disabled="{{sending}}" bindtap="send">提交</button>
+  </view>
+
+  <view class="fb-list-title">大家的意见（+1 多的在前）</view>
+  <view wx:if="{{loading}}" class="loading-text">加载中...</view>
+  <view wx:elif="{{!list.length}}" class="hint-text">还没有人提，来当第一个吧～</view>
+  <view wx:for="{{list}}" wx:key="id" class="card fb-item">
+    <view class="fb-main">
+      <view class="fb-head">
+        <text wx:if="{{item.place}}" class="fb-place">📍 {{item.place}}</text>
+        <text class="fb-status {{item.status === 'done' ? 'fb-done' : ''}}">{{item.status_text}}</text>
+      </view>
+      <view class="fb-content">{{item.content}}</view>
+      <view wx:if="{{item.reply}}" class="fb-reply">官方回复：{{item.reply}}</view>
+      <view class="fb-date">{{item.created_at}}</view>
+    </view>
+    <view class="fb-vote {{item.voted ? 'fb-voted' : ''}}" bindtap="vote" data-id="{{item.id}}">
+      <text class="fb-plus">+1</text><text class="fb-count">{{item.votes}}</text>
+    </view>
+  </view>
+</view>

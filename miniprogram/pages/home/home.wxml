@@ -49,6 +49,8 @@
     </view>
   </view>
 
+  <view class="fb-entry" bindtap="goFeedback">💡 想去的地方这里没有？想要什么功能？去意见箱告诉我们 ›</view>
+
   <!-- 最新搭子动态 -->
   <view class="recent-section" wx:if="{{recent.length > 0}}">
     <view class="section-header">

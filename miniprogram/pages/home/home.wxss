@@ -332,3 +332,4 @@
 .fz-card { border: 2rpx solid #e2eef2; transition: transform .15s; }
 .fz-title { color: #1f2d3d; }
 .fz-desc { color: #6b7c8c; }
+.fb-entry { margin: 4rpx 24rpx 8rpx; font-size: 24rpx; color: #0e8fb8; text-align: center; padding: 14rpx; }

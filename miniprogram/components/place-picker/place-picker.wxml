@@ -20,7 +20,7 @@
   <view wx:if="{{citySugs.length}}" class="pp-sugs">
     <view wx:for="{{citySugs}}" wx:key="zh" class="pp-sug" bindtap="pickSug" data-it="{{item}}">📍 {{item.zh}}<text class="pp-sub">{{item.sub}}</text></view>
   </view>
-  <view wx:elif="{{cityQuery}}" class="pp-none">没找到「{{cityQuery}}」，换个叫法试试（如：福冈 / 福岡）</view>
+  <view wx:elif="{{cityQuery}}" class="pp-none">没找到「{{cityQuery}}」，换个叫法试试（如：福冈 / 福岡），或 <text class="pp-link" bindtap="goFeedback">告诉我们加上 ›</text></view>
 
   <view class="pp-sel-label">已选城市（可以多选、跨国家选；别人按这些城市搜到你）</view>
   <view class="pp-chips">

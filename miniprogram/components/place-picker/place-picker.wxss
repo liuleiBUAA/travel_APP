@@ -14,3 +14,4 @@
 .pp-sel-label { font-size: 24rpx; color: #5b6b7b; margin: 24rpx 0 12rpx; }
 .pp-tag { font-size: 26rpx; color: #fff; background: #0ea5c6; border-radius: 999rpx; padding: 8rpx 20rpx; }
 .pp-x { margin-left: 10rpx; opacity: .85; }
+.pp-link { color: #0e8fb8; font-weight: 600; }

@@ -2225,6 +2225,64 @@ def report_reasons():
     return {"success": True, "data": safety_service.REPORT_REASONS}
 
 
+# ==================== 意见箱 / 留言板 ====================
+class FeedbackRequest(BaseModel):
+    kind: str = "place"          # place=想加的地方 / feature=功能建议 / other=其他
+    place: Optional[str] = None
+    content: Optional[str] = None
+
+
+@app.get("/api/feedback")
+def feedback_list(kind: Optional[str] = None, current_user: Optional[User] = Depends(get_optional_user), db=Depends(get_db)):
+    """大家提的意见，+1 多的在前，已加上的排后面。不登录也能看。"""
+    from services.feedback_service import list_feedback
+    return {"success": True, "data": list_feedback(db, current_user.id if current_user else None, kind)}
+
+
+@app.post("/api/feedback")
+def feedback_create(request: FeedbackRequest, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    """提意见（要登录，防刷）；同一个地方别人提过就直接 +1。"""
+    from services.feedback_service import create
+    text = " ".join(x for x in (request.place, request.content) if x)
+    if text:
+        _check_text(text, current_user)          # 留言板公开展示，先过微信内容安全
+    f, is_new = create(db, current_user.id, request.kind, request.place, request.content)
+    return {"success": True, "id": f.id, "new": is_new,
+            "message": "收到啦，谢谢你的建议！" if is_new else f"已经有人提过「{f.place}」，帮你 +1 了"}
+
+
+@app.post("/api/feedback/{feedback_id}/vote")
+def feedback_vote(feedback_id: int, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    """+1 / 取消 +1"""
+    from services.feedback_service import vote
+    return {"success": True, **vote(db, current_user.id, feedback_id)}
+
+
+class FeedbackStatusRequest(BaseModel):
+    status: str                  # open / done
+    reply: Optional[str] = None
+
+
+@app.put("/api/feedback/{feedback_id}")
+def feedback_update(feedback_id: int, request: FeedbackStatusRequest,
+                    current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    """运营标记「已加上」并回复。管理员 user_id 写在环境变量 ADMIN_USER_IDS（逗号分隔）。"""
+    from models import Feedback
+    admins = {x.strip() for x in os.environ.get("ADMIN_USER_IDS", "").split(",") if x.strip()}
+    if str(current_user.id) not in admins:
+        raise HTTPException(403, "只有管理员能处理意见")
+    f = db.get(Feedback, feedback_id)
+    if f is None:
+        raise HTTPException(404, "这条意见不存在")
+    if request.status not in ("open", "done"):
+        raise HTTPException(400, "status 只能是 open / done")
+    f.status = request.status
+    if request.reply is not None:
+        f.reply = request.reply.strip()[:200]
+    db.commit()
+    return {"success": True}
+
+
 @app.post("/api/reports")
 def create_report(request: ReportRequest, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
     safety_service.add_report(db, current_user.id, request.target_type, request.target_id, request.reason, request.detail)

@@ -130,6 +130,11 @@
         <text class="menu-text">设置</text>
         <text class="menu-arrow">›</text>
       </view>
+      <view class="menu-item" bindtap="goFeedback">
+        <text class="menu-icon">💡</text>
+        <text class="menu-text">意见箱（想加哪些地方）</text>
+        <text class="menu-arrow">›</text>
+      </view>
       <view class="menu-item" bindtap="goService">
         <text class="menu-icon">📄</text>
         <text class="menu-text">用户服务协议</text>

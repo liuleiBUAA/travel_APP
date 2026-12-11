@@ -57,6 +57,9 @@ Component({
       this.emit()
     },
     removeCity(e) { this.toggleCity(e) },
+    goFeedback() {
+      wx.navigateTo({ url: `/pages/feedback/feedback?place=${encodeURIComponent(this.data.cityQuery)}` })
+    },
 
     // 输入城市：选了国家就只在该国里找，没选就全球找
     onCityInput(e) {

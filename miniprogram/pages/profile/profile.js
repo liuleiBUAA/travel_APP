@@ -198,5 +198,9 @@ Page({
   goMembership() {
     wx.navigateTo({ url: '/pages/membership/membership' })
   },
+  goFeedback() {
+    wx.navigateTo({ url: '/pages/feedback/feedback' })
+  },
+
   goSettings() { wx.showToast({ title: '功能开发中', icon: 'none' }) },
 })

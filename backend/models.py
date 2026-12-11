@@ -300,3 +300,29 @@ class NotifyCredit(Base):
     user_id = Column(Integer, primary_key=True)
     credits = Column(Integer, nullable=False, default=0)
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+class Feedback(Base):
+    """意见箱 / 留言板：用户提「想加哪些地方」「想要什么功能」，大家可以 +1；运营把做完的标成 done"""
+    __tablename__ = "feedbacks"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, nullable=False, index=True)
+    kind = Column(String(20), nullable=False, index=True, comment="place=想加的地方 / feature=功能建议 / other=其他")
+    place = Column(String(50), nullable=True, comment="想加的地方名（kind=place 时）")
+    content = Column(String(300), nullable=False)
+    votes = Column(Integer, nullable=False, default=1, comment="+1 人数（含提的人自己）")
+    status = Column(String(20), nullable=False, default="open", index=True, comment="open=待处理 / done=已加上")
+    reply = Column(String(200), nullable=True, comment="官方回复")
+    created_at = Column(DateTime, server_default=func.now())
+
+
+class FeedbackVote(Base):
+    """意见 +1：一人一票"""
+    __tablename__ = "feedback_votes"
+    __table_args__ = (UniqueConstraint("feedback_id", "user_id", name="uq_feedback_vote"),)
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    feedback_id = Column(Integer, nullable=False, index=True)
+    user_id = Column(Integer, nullable=False, index=True)
+    created_at = Column(DateTime, server_default=func.now())
