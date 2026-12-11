@@ -99,14 +99,13 @@ Page({
   },
 
   // 找搭子（tab 页，switchTab 到找搭子选择页）
+  // 发布路线 / 搜搭子：各自独立页面，navigateTo 自带从右往左滑入的动画
   goPublish() {
-    app.globalData.companionTab = 'publish'
-    wx.switchTab({ url: '/pages/companion/companion' })
+    wx.navigateTo({ url: '/pages/index/index' })
   },
 
   goSearch() {
-    app.globalData.companionTab = 'search'
-    wx.switchTab({ url: '/pages/companion/companion' })
+    wx.navigateTo({ url: '/pages/search/search' })
   },
 
   // 浏览搭子（非 tab 页，navigateTo）

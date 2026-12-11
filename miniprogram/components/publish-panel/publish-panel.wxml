@@ -242,7 +242,8 @@
   <view class="req-hint">
     <text>📍 出行地点：</text>
     <text wx:if="{{selectedCities.length > 0}}" class="req-hint-ok">已选择（在上方修改）</text>
-    <text wx:else class="req-hint-warn">请先在上方选择{{isCN ? '地点' : '城市'}}</text>
+    <text wx:elif="{{inputMode === 'custom' && currentCountry}}" class="req-hint-ok">{{currentCountry}}（城市可不选）</text>
+    <text wx:else class="req-hint-warn">请先在上方选择{{inputMode === 'custom' ? '国家' : (isCN ? '地点' : '城市')}}</text>
   </view>
 
   <!-- 必填：你们的组成 / 想找几个人；性别选填（匹配时双向都要对上） -->

@@ -22,7 +22,7 @@
       <view class="fz-title">搜搭子</view>
       <view class="fz-desc">按目的地、日期、人数筛</view>
     </view>
-    <view class="fz-card fz-main" bindtap="goPublish" hover-class="fz-hover">
+    <view class="fz-card" bindtap="goPublish" hover-class="fz-hover">
       <view class="fz-emoji">📤</view>
       <view class="fz-title">发布路线</view>
       <view class="fz-desc">让同路的搭子来找我</view>

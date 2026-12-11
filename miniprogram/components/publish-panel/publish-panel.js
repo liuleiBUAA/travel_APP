@@ -635,11 +635,8 @@ Component({
             wx.showToast({ title: d.isCN ? '请先选择省份' : '请先选择国家', icon: 'none' })
             return
           }
-          if (d.selectedCities.length < 1) {
-            wx.hideLoading()
-            wx.showToast({ title: d.isCN ? '请至少选择一个地点' : '请至少选择一个城市', icon: 'none' })
-            return
-          }
+          // 城市选填：只选了国家也能发（别人搜这个国家或该国任何城市都能匹配到）
+          const postCities = d.selectedCities.length ? d.selectedCities : [d.currentCountry]
           const customText = (d.customText || '').trim()
           if (d.customUploading) {
             wx.hideLoading()
@@ -649,8 +646,8 @@ Component({
           route = {
             route_type: 'custom',
             custom_title: customTitle,
-            cities: d.selectedCities,
-            city_count: d.selectedCities.length,
+            cities: postCities,
+            city_count: postCities.length,
             custom_text: customText,
             custom_images: d.customImages,
             region: d.currentRegion,
@@ -659,7 +656,7 @@ Component({
           }
 
         } else {
-          // 智能选城模式
+          // 智能选城模式：要按城市排行程，至少选一个城市
           if (d.selectedCities.length < 1) {
             wx.hideLoading()
             wx.showToast({ title: d.isCN ? '请至少选择一个地点' : '请至少选择一个城市', icon: 'none' })

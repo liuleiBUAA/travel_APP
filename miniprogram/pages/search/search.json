@@ -1,0 +1,2 @@
+{ "navigationBarTitleText": "搜搭子", "navigationBarBackgroundColor": "#e8f5fb", "navigationBarTextStyle": "black",
+  "usingComponents": { "search-panel": "/components/search-panel/search-panel" } }

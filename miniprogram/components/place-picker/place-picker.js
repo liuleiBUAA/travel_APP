@@ -24,7 +24,7 @@ Component({
   methods: {
     emit() {
       const c = this.data.country || {}
-      this.triggerEvent('change', { cities: this.data.selected.slice(), country: c.zh || '', region: c.region || '' })
+      this.triggerEvent('change', { cities: this.data.selected.filter(x => x), country: c.zh || '', region: c.region || '' })
     },
 
     async pickCountry(e) {
@@ -36,10 +36,14 @@ Component({
         this.setData({ hotCities: (r && r.data) || [] })
       } catch (_) { this.setData({ hotCities: [] }) }
     },
-    async onCountryInput(e) {
+    // 注意：bindinput 的处理函数不能是 async —— 返回值会被当成输入框的新内容（返回 Promise 时框里就变成 undefined、还删不掉）
+    onCountryInput(e) {
       const q = e.detail.value.trim()
       this.setData({ countryQuery: q })
-      if (!q) return this.setData({ countrySugs: [] })
+      if (!q) { this.setData({ countrySugs: [] }); return }
+      this.searchCountry(q)
+    },
+    async searchCountry(q) {
       const r = await api.placeCountries(q)
       if (this.data.countryQuery === q) this.setData({ countrySugs: (r && r.data) || [] })
     },
@@ -55,10 +59,13 @@ Component({
     removeCity(e) { this.toggleCity(e) },
 
     // 输入城市：选了国家就只在该国里找，没选就全球找
-    async onCityInput(e) {
+    onCityInput(e) {
       const q = e.detail.value.trim()
       this.setData({ cityQuery: q })
-      if (!q) return this.setData({ citySugs: [] })
+      if (!q) { this.setData({ citySugs: [] }); return }
+      this.searchCity(q)
+    },
+    async searchCity(q) {
       const c = this.data.country
       let r = await api.placeSuggest(q, c ? c.zh : '')
       let list = ((r && r.data) || []).filter(x => x.sub !== '国家')
@@ -70,6 +77,7 @@ Component({
     },
     async pickSug(e) {
       const it = e.currentTarget.dataset.it
+      if (!it || !it.zh) return
       const s = this.data.selected.slice()
       if (s.indexOf(it.zh) === -1) s.push(it.zh)
       this.setData({ selected: s, cityQuery: '', citySugs: [] })

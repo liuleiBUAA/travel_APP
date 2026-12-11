@@ -24,7 +24,7 @@
 
   <view class="pp-sel-label">已选城市（可以多选、跨国家选；别人按这些城市搜到你）</view>
   <view class="pp-chips">
-    <view wx:if="{{!selected.length}}" class="pp-none">还没选城市</view>
+    <view wx:if="{{!selected.length}}" class="pp-none">{{country ? '还没选城市——只选了国家也能发，别人搜「' + country.zh + '」能找到你' : '还没选城市'}}</view>
     <view wx:for="{{selected}}" wx:key="*this" class="pp-tag">{{index + 1}}. {{item}}<text class="pp-x" catchtap="removeCity" data-name="{{item}}">×</text></view>
   </view>
 </view>

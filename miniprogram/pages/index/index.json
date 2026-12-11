@@ -1,6 +1,8 @@
 {
-  "navigationBarTitleText": "发布行程",
+  "navigationBarTitleText": "发布路线",
   "usingComponents": {
     "publish-panel": "/components/publish-panel/publish-panel"
-  }
+  },
+  "navigationBarBackgroundColor": "#e8f5fb",
+  "navigationBarTextStyle": "black"
 }
