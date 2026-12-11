@@ -37,7 +37,17 @@ Page({
     api.addView(id).catch(() => {})
   },
 
+  goEdit() {
+    wx.navigateTo({ url: `/pages/trip-edit/trip-edit?id=${this.data.companionId}` })
+  },
+
   onShow() {
+    const app = getApp()
+    if (app.globalData.tripEdited && String(app.globalData.tripEdited) === String(this.data.companionId)) {
+      app.globalData.tripEdited = null
+      this.loadDetail()                       // 从编辑页回来：刷新
+      return
+    }
     const token = this.syncContactIdentity()
     if (this._detailRequest && this._detailRequest.context !== this._detailContext) { this.loadDetail(); return }
     if (this.data.detail && token) this.loadContact()

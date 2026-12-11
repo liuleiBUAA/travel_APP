@@ -246,6 +246,11 @@
     <text wx:else class="req-hint-warn">请先在上方选择{{inputMode === 'custom' ? '国家' : (isCN ? '地点' : '城市')}}</text>
   </view>
 
+  <view wx:if="{{inputMode === 'custom'}}" class="form-group">
+    <view class="form-label">大概玩几天（选填）</view>
+    <input class="form-input" type="number" value="{{durationDays}}" bindinput="onInput" data-field="durationDays" placeholder="如 7" />
+  </view>
+
   <!-- 必填：你们的组成 / 想找几个人；性别选填（匹配时双向都要对上） -->
   <view class="form-group">
     <view class="form-label">你们的组成 <text class="req-mark">*必填</text></view>

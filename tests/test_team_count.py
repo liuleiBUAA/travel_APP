@@ -162,3 +162,28 @@ def test_date_windows_overlap_in_search_and_match(env):
     # 老帖（只有 flexibility_days=3）按 ±3 算
     old = client.post('/api/companions/publish', json={**body(base, None, None), 'flexibility_days': 3}, headers=auth(4)).json()['companion_id']
     assert client.get(f'/api/companions/{old}').json()['data']['flex_before_days'] == 3
+
+
+def test_owner_edits_all_fields(env):
+    """发帖人能改日期、天数、城市、标题、组成、找几人、性别、偏好；别人改不了；生成的路线不能改城市。"""
+    client, _, auth, _ = env
+    body = {'route_json': {'route_type': 'custom', 'cities': ['福冈'], 'custom_title': '福冈', 'custom_text': '泡汤',
+                           'itinerary': []}, 'travel_date': FUTURE, 'duration_days': 5,
+            'user_male_count': 0, 'user_female_count': 2, 'seeking': {'people_min': 1, 'people_max': 2, 'gender': '女'},
+            'contact_wechat': 'wx', 'contact_consent': True}
+    cid = client.post('/api/companions/publish', json=body, headers=auth(2)).json()['companion_id']
+    new_date = (date.today() + timedelta(days=50)).isoformat()
+    r = client.put(f'/api/companions/{cid}', headers=auth(2), json={
+        'travel_date': new_date, 'duration_days': 7, 'cities': ['福冈', '由布院'], 'custom_title': '福冈+由布院',
+        'user_male_count': 1, 'user_female_count': 1, 'people_min': 2, 'people_max': 3, 'gender': '不限',
+        'flex_before_days': 1, 'flex_after_days': 5, 'travel_pace': '慢悠悠'})
+    assert r.status_code == 200, r.text
+    d = _detail(client, cid)
+    assert d['travel_date'] == new_date and d['duration_days'] == 7
+    assert d['route']['cities'] == ['福冈', '由布院'] and d['route']['custom_title'] == '福冈+由布院'
+    assert d['seeking']['people_max'] == 3 and d['seeking']['gender'] == '不限'
+    assert (d['current_count'], d['team_size']) == (2, 5) and (d['flex_before_days'], d['flex_after_days']) == (1, 5)
+    assert client.put(f'/api/companions/{cid}', headers=auth(3), json={'duration_days': 3}).status_code == 403
+    assert client.put(f'/api/companions/{cid}', headers=auth(2), json={'people_min': 3, 'people_max': 2}).status_code == 400
+    gen = _publish(client, auth, uid=4)
+    assert client.put(f'/api/companions/{gen}', headers=auth(4), json={'cities': ['东京']}).status_code == 400

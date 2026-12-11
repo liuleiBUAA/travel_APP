@@ -1,0 +1,3 @@
+.te-chips { display: flex; flex-wrap: wrap; gap: 14rpx; }
+.te-chip { font-size: 26rpx; color: #33566b; background: #f2f7f9; border: 2rpx solid #e2eef2; border-radius: 999rpx; padding: 12rpx 26rpx; }
+.te-on { background: linear-gradient(135deg, #22b8d6, #0e8fb8); color: #fff; border-color: transparent; }

@@ -33,6 +33,7 @@ INTENT_SYSTEM_PROMPT = """你是旅行小程序「找搭子」的语音助手。
 【要抽取的槽位 slots】
 - cities：城市/国家/目的地名数组，如 ["日本"]、["瑞士","法国"]
 - travel_month：旅行月份，必须是数字 1-12（用户说"7月"→输出 7；说不清就 null）
+- travel_date：用户说了具体哪天出发时给 "MM-DD"（"7月8号走"→"07-08"）；只说月份就 null
 - duration_days：天数，数字（说"10天"→10；没说→null）
 - only：用户明确说"只去/只要/就去这几个"时为 true，否则 false
 - exclude：用户明确说不去的城市/地点数组（"不要采尔马特"→["采尔马特"]；没说→[]）
@@ -47,7 +48,7 @@ INTENT_SYSTEM_PROMPT = """你是旅行小程序「找搭子」的语音助手。
 【输出 JSON（只输出 JSON，不要多余文字）】
 {
   "intent": "find_companion|publish_route|search_guide|make_guide|recommend|unknown",
-  "slots": {"cities": [], "only": false, "exclude": [], "travel_month": null, "duration_days": null, "seeking": null},
+  "slots": {"cities": [], "only": false, "exclude": [], "travel_month": null, "travel_date": null, "duration_days": null, "seeking": null},
   "need_more": true/false,
   "missing": ["地点"或"时间"等中文],
   "reply": "口语化回话：need_more时是追问，否则是确认正在执行的话"
@@ -152,6 +153,12 @@ def parse_intent(dialog_messages):
     slots["only"] = slots.get("only") is True
     slots["exclude"] = [x for x in (slots.get("exclude") or []) if isinstance(x, str) and x]
     slots["travel_month"] = _clean_month(slots.get("travel_month"))
+    td = slots.get("travel_date")
+    import re as _re
+    m = _re.match(r"^(?:\d{4}-)?(\d{1,2})-(\d{1,2})$", td) if isinstance(td, str) else None
+    slots["travel_date"] = f"{int(m.group(1)):02d}-{int(m.group(2)):02d}" if m and 1 <= int(m.group(1)) <= 12 else None
+    if slots["travel_date"] and not slots["travel_month"]:
+        slots["travel_month"] = int(slots["travel_date"][:2])
     slots.setdefault("duration_days", None)
     slots.setdefault("seeking", None)
     result.setdefault("need_more", False)

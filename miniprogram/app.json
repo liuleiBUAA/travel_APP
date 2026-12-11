@@ -25,7 +25,8 @@
     "pages/classic/classic",
     "pages/classic-detail/classic-detail",
     "pages/buddy-swipe/buddy-swipe",
-    "pages/search/search"
+    "pages/search/search",
+    "pages/trip-edit/trip-edit"
   ],
   "plugins": {
     "WechatSI": {

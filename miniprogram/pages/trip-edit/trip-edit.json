@@ -1,0 +1,2 @@
+{ "navigationBarTitleText": "编辑行程", "navigationBarBackgroundColor": "#e8f5fb", "navigationBarTextStyle": "black",
+  "usingComponents": { "place-picker": "/components/place-picker/place-picker" } }

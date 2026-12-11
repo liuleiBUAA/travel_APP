@@ -168,6 +168,10 @@ module.exports = {
   getCompanionDetail(id) {
     return request(`/companions/${id}`)
   },
+  // 发帖人改自己的行程（只传要改的字段）
+  editCompanion(id, data) {
+    return request(`/companions/${id}`, 'PUT', data)
+  },
   deleteCompanion(id) {
     return request(`/companions/${id}`, 'DELETE')
   },

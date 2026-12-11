@@ -1782,6 +1782,7 @@ async def voice_assistant(request: VoiceAssistantRequest):
         base["data"] = {
             "cities": cities,
             "travel_month": travel_month,
+            "travel_date": slots.get("travel_date"),
             "duration_days": slots.get("duration_days"),
             "seeking": slots.get("seeking"),
         }
@@ -1963,6 +1964,110 @@ def update_companion_team(
         db.rollback()
         raise HTTPException(500, "保存失败，请稍后重试") from None
     return {"success": True, "data": team_info(companion)}
+
+
+class CompanionEditRequest(BaseModel):
+    """发帖人修改自己的行程：只传要改的字段。"""
+    travel_date: Optional[str] = None
+    duration_days: Optional[int] = None
+    flex_before_days: Optional[int] = None
+    flex_after_days: Optional[int] = None
+    cities: Optional[List[str]] = None          # 只有「自己写路线」的帖子能改城市（生成的路线改城市要重新排行程）
+    country: Optional[str] = None
+    custom_title: Optional[str] = None
+    custom_text: Optional[str] = None
+    user_male_count: Optional[int] = None
+    user_female_count: Optional[int] = None
+    people_min: Optional[int] = None
+    people_max: Optional[int] = None
+    gender: Optional[str] = None
+    transport_mode: Optional[str] = None
+    accommodation: Optional[str] = None
+    budget_level: Optional[str] = None
+    travel_pace: Optional[str] = None
+    good_at_photo: Optional[str] = None
+
+
+@app.put("/api/companions/{companion_id}")
+def edit_companion(
+    companion_id: int,
+    request: CompanionEditRequest,
+    current_user: User = Depends(get_current_user_from_token),
+    db=Depends(get_db),
+):
+    """发帖人修改行程的所有选项（日期、天数、城市、文字、组成、找几人、性别、偏好）。微信号走 /contact。"""
+    from models import Companion
+
+    c = db.get(Companion, companion_id)
+    if c is None:
+        raise HTTPException(404, "行程不存在")
+    if c.user_id != str(current_user.id):
+        raise HTTPException(403, "只能修改自己发布的行程")
+    r = request
+    route = json.loads(c.route_json or "{}")
+    seeking = json.loads(c.seeking or "{}")
+
+    if r.travel_date is not None:
+        try:
+            c.travel_date = datetime.strptime(r.travel_date, "%Y-%m-%d").date()
+        except ValueError:
+            raise HTTPException(400, "出发日期格式应为 YYYY-MM-DD")
+    if r.duration_days is not None:
+        if not 1 <= r.duration_days <= 90:
+            raise HTTPException(400, "天数需在 1~90 之间")
+        c.duration_days = r.duration_days
+    if r.flex_before_days is not None:
+        c.flex_before_days = _clamp_flex(r.flex_before_days, 3)
+    if r.flex_after_days is not None:
+        c.flex_after_days = _clamp_flex(r.flex_after_days, 3)
+
+    if r.cities is not None or r.custom_title is not None or r.custom_text is not None:
+        if route.get("route_type") != "custom" and r.cities is not None:
+            raise HTTPException(400, "系统生成的路线不能直接改城市，请重新发布；可以改日期、人数等其他选项")
+        if r.cities is not None:
+            cities = [x for x in r.cities if isinstance(x, str) and x.strip()]
+            if not cities:
+                raise HTTPException(400, "至少要有一个城市或国家")
+            route["cities"], route["city_count"] = cities, len(cities)
+            if r.country:
+                route["country"] = r.country
+            norm = normalize_cities(cities)
+            c.cities = ",".join(list(cities) + [x for x in norm if x not in cities])
+        if r.custom_title is not None:
+            if not r.custom_title.strip():
+                raise HTTPException(400, "标题不能为空")
+            route["custom_title"] = route["description"] = r.custom_title.strip()[:30]
+        if r.custom_text is not None:
+            route["custom_text"] = r.custom_text.strip()[:300]
+        c.route_json = json.dumps(route, ensure_ascii=False)
+
+    male = r.user_male_count if r.user_male_count is not None else (c.user_male_count or 0)
+    female = r.user_female_count if r.user_female_count is not None else (c.user_female_count or 0)
+    if male < 0 or female < 0 or male + female < 1 or male + female > 20:
+        raise HTTPException(400, "你们的组成至少 1 人、最多 20 人")
+    c.user_male_count, c.user_female_count = male, female
+    if r.people_min is not None or r.people_max is not None:
+        pmin = r.people_min if r.people_min is not None else seeking.get("people_min", 1)
+        pmax = r.people_max if r.people_max is not None else seeking.get("people_max", 2)
+        if not (1 <= pmin <= pmax <= 20):
+            raise HTTPException(400, "想找几个人：最少 1 人，最多不超过 20 人，且最少不能大于最多")
+        seeking["people_min"], seeking["people_max"] = pmin, pmax
+        c.team_size = male + female + pmax            # 目标人数跟着改
+    if r.gender is not None:
+        if r.gender not in ("不限", "男", "女", "情侣"):
+            raise HTTPException(400, "性别只能是 不限/男/女/情侣")
+        seeking["gender"] = r.gender
+    c.seeking = json.dumps(seeking, ensure_ascii=False)
+    for f in ("transport_mode", "accommodation", "budget_level", "travel_pace", "good_at_photo"):
+        v = getattr(r, f)
+        if v is not None:
+            setattr(c, f, v)
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise HTTPException(500, "保存失败，请稍后重试") from None
+    return {"success": True}
 
 
 # ==================== AA 记账本 ====================

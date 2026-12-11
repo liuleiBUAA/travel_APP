@@ -56,6 +56,7 @@ Component({
     flexAfter: 3,             // 最多推后几天出发（滑块）
     winText: '',
     todayStr: '',
+    durationDays: '',    // 大概玩几天：选填（自己写路线用）
     peopleMin: '',       // 找搭子人数：必填
     peopleMax: '',
     genderOptions: ['不限', '男', '女', '情侣'],
@@ -689,7 +690,7 @@ Component({
           contact_consent: true,
           route_json: route,
           travel_date: d.travelDate,
-          duration_days: (d.inputMode === 'custom' || route.route_type === 'cities_only') ? (route.total_days || null) : (route.total_days || 10),
+          duration_days: parseInt(d.durationDays) || ((d.inputMode === 'custom' || route.route_type === 'cities_only') ? (route.total_days || null) : (route.total_days || 10)),
           flexibility_days: Math.max(d.flexBefore, d.flexAfter),
           flex_before_days: d.flexBefore,
           flex_after_days: d.flexAfter,
