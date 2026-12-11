@@ -27,8 +27,7 @@
     "pages/buddy-swipe/buddy-swipe",
     "pages/search/search",
     "pages/trip-edit/trip-edit",
-    "pages/feedback/feedback",
-    "pages/admin/admin"
+    "pages/feedback/feedback"
   ],
   "plugins": {
     "WechatSI": {

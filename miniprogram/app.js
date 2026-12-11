@@ -15,11 +15,6 @@ App({
     this.wxLogin = this.wxLogin.bind(this)
   },
 
-  onShow() {
-    // 打开/切回小程序记一次，用来算活跃和回访率；失败无所谓
-    api.logOpen().catch(() => {})
-  },
-
   // 退出登录后回首页（不强制登录）
   logout() {
     wx.removeStorageSync('token')

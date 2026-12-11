@@ -746,18 +746,6 @@ async def publish_companion(request: CompanionPublishRequest, current_user: User
         db.close()
 
 
-def _log_event(kind, user, hit=None, keyword=None):
-    """运营埋点（搜得到率/回访率用）；失败只打日志，不影响业务。"""
-    from services import stats_service
-    db = next(get_db())
-    try:
-        stats_service.log(db, kind, user.id if user else None, hit, keyword)
-    except Exception as e:
-        print(f"⚠️ 埋点失败: {e}")
-    finally:
-        db.close()
-
-
 @app.post("/api/companions/match")
 @harness.api_guard  # Harness 守卫
 async def match_companions(request: CompanionMatchRequest,
@@ -961,7 +949,6 @@ async def match_companions(request: CompanionMatchRequest,
         # 按匹配度排序
         matches.sort(key=lambda x: x["match_score"], reverse=True)
 
-        _log_event("match", current_user, len(matches), ",".join((request.route_json or {}).get("cities") or []))
         return {
             "success": True,
             "count": len(matches),
@@ -1095,7 +1082,6 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
                 "created_at": c.created_at.strftime("%Y-%m-%d %H:%M")
             })
 
-        _log_event("search", current_user, len(result), keyword)
         return {
             "success": True,
             "keyword": keyword,
@@ -1770,7 +1756,6 @@ async def voice_assistant(request: VoiceAssistantRequest):
                     **date_info(c),
                     "created_at": c.created_at.strftime("%Y-%m-%d %H:%M"),
                 })
-            _log_event("voice_find", None, len(data), ",".join(cities))
             base["action"] = "show_companions"
             base["data"] = {"count": len(data), "list": data,
                             "query": {"cities": cities, "travel_month": travel_month}}
@@ -2306,36 +2291,6 @@ def feedback_update(feedback_id: int, request: FeedbackStatusRequest,
         f.reply = request.reply.strip()[:200]
     db.commit()
     return {"success": True}
-
-
-@app.post("/api/events/open")
-def event_open(current_user: Optional[User] = Depends(get_optional_user)):
-    """小程序 onShow 打一次，算活跃和回访率"""
-    _log_event("open", current_user)
-    return {"success": True}
-
-
-def _require_admin(user):
-    admins = {x.strip() for x in os.environ.get("ADMIN_USER_IDS", "").split(",") if x.strip()}
-    if str(user.id) not in admins:
-        raise HTTPException(403, "只有管理员能看")
-
-
-@app.get("/api/admin/me")
-def admin_me(current_user: User = Depends(get_current_user_from_token)):
-    try:
-        _require_admin(current_user)
-        return {"is_admin": True}
-    except HTTPException:
-        return {"is_admin": False}
-
-
-@app.get("/api/admin/stats")
-def admin_stats(days: int = 7, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
-    """运营数据看板：搜得到率、发帖数、交换微信、回访率。管理员 user_id 写在 ADMIN_USER_IDS。"""
-    _require_admin(current_user)
-    from services import stats_service
-    return {"success": True, **stats_service.stats(db, max(1, min(days, 90)))}
 
 
 @app.post("/api/reports")

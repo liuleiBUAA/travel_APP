@@ -159,15 +159,6 @@ module.exports = {
   updateFeedback(id, data) {
     return request(`/feedback/${id}`, 'PUT', data)
   },
-  logOpen() {
-    return request('/events/open', 'POST')
-  },
-  adminMe() {
-    return request('/admin/me')
-  },
-  adminStats(days) {
-    return request(`/admin/stats?days=${days || 7}`)
-  },
   getClassicRoutes() {
     return cachedRequest('/classic-routes')
   },

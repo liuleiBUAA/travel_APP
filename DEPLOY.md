@@ -7,11 +7,10 @@
 
 本版本包含：首页改成语音找搭子/发布路线、全球地名库选城市（国家+城市多选、可手写搜）、
 匹配按「日期重叠 + 至少一个城市对上（同城/附近/同国家）」+ 组成和人数双向必须对上、行程可编辑全部字段、
-明信片封面、意见箱、新搭子提醒、运营数据看板；经典路线 33 条。
+明信片封面、意见箱、新搭子提醒；经典路线 33 条。
 
-- **新表**（events / feedbacks / feedback_votes）和老帖子城市名统一，都在后端启动时自动完成，无需手动迁移。
+- **新表**（feedbacks / feedback_votes）和老帖子城市名统一，都在后端启动时自动完成，无需手动迁移。
 - **新环境变量**（写进 /opt/travel_companion_miniapp/backend/.env）：
-  - `ADMIN_USER_IDS=你的user_id`（逗号分隔）：「我的」页出现「运营数据」，可处理意见箱
   - `WX_SUBSCRIBE_TEMPLATE_ID`：已有就不用动；没填时新搭子提醒发不出去，但不影响发帖
 - 按第 1 节拉代码 + 同步 **backend 和 travel_guide 两个目录**（地名库在 travel_guide/data/geo），第 3 节重启。
 
@@ -22,11 +21,9 @@
 curl -s "https://awesometravelpartner.cn/api/places/suggest?q=福" | head -c 300; echo
 # 经典路线数量（期望 33）
 curl -s "https://awesometravelpartner.cn/api/classic-routes" | python3 -c "import sys,json;print(len(json.load(sys.stdin)['data']))"
-# 管理员变量（期望 1）
-grep -c ADMIN_USER_IDS /opt/travel_companion_miniapp/backend/.env
 ```
 
-小程序里：首页按住说「春节去北海道找搭子」→ 滑卡片；「发布路线」选 日本→札幌 发帖；「我的」→「运营数据」能看到刚才那次搜索。
+小程序里：首页按住说「春节去北海道找搭子」→ 滑卡片；「发布路线」选 日本→札幌 发帖。
 
 ## 1. 服务器上拉代码 + 迁移
 
