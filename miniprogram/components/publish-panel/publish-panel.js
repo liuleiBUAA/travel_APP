@@ -10,7 +10,7 @@ Component({
   },
 
   data: {
-    inputMode: 'smart',  // 'smart'=帮我生成路线 | 'custom'=自己写路线
+    inputMode: 'custom',  // 'custom'=自己写路线（默认，攻略库有限）| 'smart'=帮我生成路线
     regions: ['国内', '欧洲', '东南亚', '北美', '大洋洲'],
     regionIcons: { '国内': '🇨🇳', '欧洲': '🇪🇺', '东南亚': '🌴', '北美': '🇺🇸', '大洋洲': '🦘' },
     currentRegion: '欧洲',
@@ -56,10 +56,13 @@ Component({
     flexAfter: 3,             // 最多推后几天出发（滑块）
     winText: '',
     todayStr: '',
-    peopleMin: '1',
-    peopleMax: '2',
+    durationDays: '',    // 大概玩几天：选填（自己写路线用）
+    completeness: 0,     // 信息完整度（%）
+    missingTips: '',
+    peopleMin: '',       // 找搭子人数：必填
+    peopleMax: '',
     genderOptions: ['不限', '男', '女', '情侣'],
-    genderIndex: 0,
+    genderIndex: 0,      // 找什么性别：选填，默认男女不限
     transportOptions: ['不限', '公共交通为主', '自驾为主', '混合'],
     transportIndex: 0,
     accommodationOptions: ['不限', '可拼房', '各住各的'],
@@ -70,8 +73,8 @@ Component({
     budgetSelected: ['经济'],
     photoOptions: ['不限', '一般', '擅长', '大师'],
     photoIndex: 0,
-    userMaleCount: '0',
-    userFemaleCount: '1',
+    userMaleCount: '',   // 我们的组成：必填
+    userFemaleCount: '',
     publishMsg: '',
     publishOk: false,
     showMorePrefs: false,  // 更多偏好折叠（默认收起，可选项）
@@ -82,6 +85,29 @@ Component({
   },
 
   observers: {
+    // 信息完整度：填得越全，匹配越准（发布页底部提示还差哪几项）
+    'inputMode, travelDate, selectedCities, currentCountry, userMaleCount, userFemaleCount, peopleMin, peopleMax, genderIndex, durationDays, customText, customImages, transportIndex, accommodationIndex, paceIndex, photoIndex': function () {
+      const d = this.data
+      const items = [
+        ['出发日期', !!d.travelDate],
+        ['去哪', d.selectedCities.length > 0 || (d.inputMode === 'custom' && !!d.currentCountry)],
+        ['具体城市', d.selectedCities.length > 0],
+        ['你们的组成', d.userMaleCount !== '' || d.userFemaleCount !== ''],
+        ['想找几个人', d.peopleMin !== '' && d.peopleMax !== ''],
+        ['玩几天', d.inputMode !== 'custom' || !!d.durationDays],
+        ['一句话介绍', d.inputMode !== 'custom' || !!(d.customText || '').trim()],
+        ['照片', d.inputMode !== 'custom' || d.customImages.length > 0],
+        ['旅游节奏', d.paceIndex > 0],
+        ['住宿安排', d.accommodationIndex > 0],
+        ['交通方式', d.transportIndex > 0],
+        ['拍照技能', d.photoIndex > 0]
+      ]
+      const done = items.filter(x => x[1]).length
+      this.setData({
+        completeness: Math.round(done * 100 / items.length),
+        missingTips: items.filter(x => !x[1]).map(x => x[0]).slice(0, 4).join('、')
+      })
+    },
     // 城市或顺序一变，旧的攻略预览就作废
     'selectedCities, keepOrder, forceGateway, maxHoursIndex, routeTransportIndex, displayModeIndex': function () {
       if (this.data.previewRoute && this.data.previewKey !== this.routeKey()) {
@@ -234,6 +260,17 @@ Component({
         // 自写路线复用「生成路线」的地区/国家/城市选择器
         this.loadCountries(this.data.currentRegion)
       }
+    },
+
+    // 自己写路线：地点选择器回传 城市 + 国家 + 区域
+    onPlaceChange(e) {
+      const { cities, country, region } = e.detail
+      this.setData({ selectedCities: cities, currentCountry: country, currentRegion: region || this.data.currentRegion, isCN: region === '国内' })
+      app.globalData.selectedCities = cities
+    },
+
+    pickGender(e) {
+      this.setData({ genderIndex: Number(e.currentTarget.dataset.i) })
     },
 
     // ---- 自定义模式 ----
@@ -586,6 +623,16 @@ Component({
         return
       }
 
+      // 组成 / 找几个人 必填（性别选填，默认不限）：匹配时双向都要对上
+      const male = parseInt(d.userMaleCount || '0'), female = parseInt(d.userFemaleCount || '0')
+      const pMin = parseInt(d.peopleMin), pMax = parseInt(d.peopleMax)
+      if (d.userMaleCount === '' && d.userFemaleCount === '' || !(male + female >= 1)) {
+        wx.showToast({ title: '请填写你们几男几女', icon: 'none' }); return
+      }
+      if (!(pMin >= 1) || !(pMax >= pMin) || pMax > 20) {
+        wx.showToast({ title: '请填写想找几个人（如 1 - 2）', icon: 'none' }); return
+      }
+
       const contactWechat = (d.contactWechat || '').trim()
       if (!contactWechat) {
         wx.showToast({ title: '请填写微信号', icon: 'none' })
@@ -614,11 +661,8 @@ Component({
             wx.showToast({ title: d.isCN ? '请先选择省份' : '请先选择国家', icon: 'none' })
             return
           }
-          if (d.selectedCities.length < 1) {
-            wx.hideLoading()
-            wx.showToast({ title: d.isCN ? '请至少选择一个地点' : '请至少选择一个城市', icon: 'none' })
-            return
-          }
+          // 城市选填：只选了国家也能发（别人搜这个国家或该国任何城市都能匹配到）
+          const postCities = d.selectedCities.length ? d.selectedCities : [d.currentCountry]
           const customText = (d.customText || '').trim()
           if (d.customUploading) {
             wx.hideLoading()
@@ -628,8 +672,8 @@ Component({
           route = {
             route_type: 'custom',
             custom_title: customTitle,
-            cities: d.selectedCities,
-            city_count: d.selectedCities.length,
+            cities: postCities,
+            city_count: postCities.length,
             custom_text: customText,
             custom_images: d.customImages,
             region: d.currentRegion,
@@ -638,7 +682,7 @@ Component({
           }
 
         } else {
-          // 智能选城模式
+          // 智能选城模式：要按城市排行程，至少选一个城市
           if (d.selectedCities.length < 1) {
             wx.hideLoading()
             wx.showToast({ title: d.isCN ? '请至少选择一个地点' : '请至少选择一个城市', icon: 'none' })
@@ -671,7 +715,7 @@ Component({
           contact_consent: true,
           route_json: route,
           travel_date: d.travelDate,
-          duration_days: (d.inputMode === 'custom' || route.route_type === 'cities_only') ? (route.total_days || null) : (route.total_days || 10),
+          duration_days: parseInt(d.durationDays) || ((d.inputMode === 'custom' || route.route_type === 'cities_only') ? (route.total_days || null) : (route.total_days || 10)),
           flexibility_days: Math.max(d.flexBefore, d.flexAfter),
           flex_before_days: d.flexBefore,
           flex_after_days: d.flexAfter,
@@ -685,8 +729,8 @@ Component({
           budget_level: d.budgetSelected.join(','),
           travel_pace: d.paceOptions[d.paceIndex],
           good_at_photo: d.photoOptions[d.photoIndex],
-          user_male_count: parseInt(d.userMaleCount),
-          user_female_count: parseInt(d.userFemaleCount)
+          user_male_count: parseInt(d.userMaleCount || '0'),
+          user_female_count: parseInt(d.userFemaleCount || '0')
         })
 
         if (!pubRes || !pubRes.success) throw new Error(api.errorMessage(pubRes, '发布失败'))
@@ -709,8 +753,8 @@ Component({
             budget_level: d.budgetSelected.join(','),
             travel_pace: d.paceOptions[d.paceIndex],
             good_at_photo: d.photoOptions[d.photoIndex],
-            user_male_count: parseInt(d.userMaleCount),
-            user_female_count: parseInt(d.userFemaleCount)
+            user_male_count: parseInt(d.userMaleCount || '0'),
+            user_female_count: parseInt(d.userFemaleCount || '0')
           }
 
           const matchRes = await api.matchCompanions(matchParams)
@@ -724,7 +768,13 @@ Component({
               cancelText: '稍后',
               success: (res) => {
                 if (res.confirm) {
-                  wx.navigateTo({ url: '/pages/match/match' })
+                  // 和语音找搭子同一个界面：全屏卡片上下滑
+                  const month = d.travelDate ? parseInt(d.travelDate.slice(5, 7)) : null
+                  app.globalData.swipe = {
+                    text: '', history: [],
+                    res: { action: 'show_companions', reply: '', data: { list: matchRes.matches, query: { cities: route.cities || [], travel_month: month } } }
+                  }
+                  wx.navigateTo({ url: '/pages/buddy-swipe/buddy-swipe' })
                 } else {
                   notify.askAfterPublish()
                 }

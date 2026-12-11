@@ -669,6 +669,8 @@ async def publish_companion(request: CompanionPublishRequest, current_user: User
         norm_cities = normalize_cities(cities_list)
         search_names = list(cities_list) + [c for c in norm_cities if c not in cities_list]
         cities_str = ','.join(search_names) if search_names else ''
+        from migrate_place_names import standardize
+        cities_str = standardize(cities_str, '')     # 追加地名库标准名（福岡→福冈），匹配更稳
 
         # 自定义帖校验：必须有地点，且文字/图片至少填一个
         if route_type == 'custom':
@@ -721,6 +723,13 @@ async def publish_companion(request: CompanionPublishRequest, current_user: User
         db.commit()
         db.refresh(companion)
 
+        # 新搭子提醒：通知同期同城（或附近）的帖子主人。提醒失败不影响发帖，只记日志
+        try:
+            from services.buddy_alert import alert_matching_owners
+            alert_matching_owners(db, companion)
+        except Exception as e:
+            print(f"⚠️ 新搭子提醒失败（帖子已发布成功）: {e}")
+
         return {
             "success": True,
             "companion_id": companion.id,
@@ -733,6 +742,18 @@ async def publish_companion(request: CompanionPublishRequest, current_user: User
     except Exception:
         db.rollback()
         raise HTTPException(500, "发布失败，请稍后重试") from None
+    finally:
+        db.close()
+
+
+def _log_event(kind, user, hit=None, keyword=None):
+    """运营埋点（搜得到率/回访率用）；失败只打日志，不影响业务。"""
+    from services import stats_service
+    db = next(get_db())
+    try:
+        stats_service.log(db, kind, user.id if user else None, hit, keyword)
+    except Exception as e:
+        print(f"⚠️ 埋点失败: {e}")
     finally:
         db.close()
 
@@ -768,6 +789,8 @@ async def match_companions(request: CompanionMatchRequest,
         companions = [c for c in q.all() if windows_overlap(c, date_start, date_end)]
 
         # 计算匹配度
+        from services.place_service import match as place_match
+        from services.card_cover import card_cover
         is_precise = (request.match_mode == "precise")  # 精确模式才叠加偏好筛选
         matches = []
         for companion in companions:
@@ -777,70 +800,33 @@ async def match_companions(request: CompanionMatchRequest,
             seeking = json.loads(companion.seeking)
             seeking_gender = seeking.get("gender", "不限")
 
-            # 计算用户的性别组成
-            user_has_male = request.user_male_count > 0
-            user_has_female = request.user_female_count > 0
-
-            # 用户是否为情侣：正好一男一女
-            user_is_couple = (request.user_male_count == 1 and request.user_female_count == 1)
-
-            # 性别匹配逻辑（仅精确模式生效）：
-            # 1. 对方要求"不限" → 任何组成都可以
-            # 2. 对方要求"男" → 用户必须有男生（可以有女生）
-            # 3. 对方要求"女" → 用户必须有女生（可以有男生）
-            # 4. 对方要求"情侣" → 用户必须是一男一女
-            if is_precise:
-                if seeking_gender == "男":
-                    if not user_has_male:
-                        continue  # 用户没有男生，不匹配
-                elif seeking_gender == "女":
-                    if not user_has_female:
-                        continue  # 用户没有女生，不匹配
-                elif seeking_gender == "情侣":
-                    if not user_is_couple:
-                        continue  # 用户不是一男一女，不匹配
-
-            # ========== 用户的找搭子筛选条件（仅精确模式生效）==========
-            if is_precise:
-                # 1. 用户的找搭子人数要求
-                if request.people_min is not None or request.people_max is not None:
-                    # 对方目前的人数
-                    companion_current = (getattr(companion, "user_male_count", 0) +
-                                       getattr(companion, "user_female_count", 1))
-                    # 对方找的人数范围
-                    seeking_people_min = seeking.get("people_min", 1)
-                    seeking_people_max = seeking.get("people_max", 2)
-
-                    # 检查是否兼容：用户要找的人数 和 对方要找的人数 有交集
-                    user_min = request.people_min if request.people_min is not None else 1
-                    user_max = request.people_max if request.people_max is not None else 10
-
-                    # 人数范围无交集则跳过
-                    if user_max < seeking_people_min or user_min > seeking_people_max:
-                        continue
-
-                # 2. 用户的性别要求
-                if request.gender and request.gender != "不限":
-                    # 对方的男女组成
-                    companion_male = getattr(companion, "user_male_count", 0)
-                    companion_female = getattr(companion, "user_female_count", 1)
-                    companion_has_male = companion_male > 0
-                    companion_has_female = companion_female > 0
-                    # 对方是否为情侣：正好一男一女
-                    companion_is_couple = (companion_male == 1 and companion_female == 1)
-
-                    # 用户要求"男" → 对方必须有男生
-                    if request.gender == "男":
-                        if not companion_has_male:
-                            continue
-                    # 用户要求"女" → 对方必须有女生
-                    elif request.gender == "女":
-                        if not companion_has_female:
-                            continue
-                    # 用户要求"情侣" → 对方必须是一男一女
-                    elif request.gender == "情侣":
-                        if not companion_is_couple:
-                            continue
+            # ========== 组成 / 人数 / 性别：必填项，双向都要对上（模糊、精确两档都生效）==========
+            my_size = (request.user_male_count or 0) + (request.user_female_count or 0)
+            c_male = getattr(companion, "user_male_count", 0) or 0
+            c_female = getattr(companion, "user_female_count", 0) or 0
+            c_size = c_male + c_female
+            # 1. 对方想找的性别 → 我们的组成要符合（不限 / 有男生 / 有女生 / 一男一女情侣）
+            if not _gender_ok(seeking_gender, request.user_male_count or 0, request.user_female_count or 0):
+                continue
+            # 2. 我想找的性别 → 对方的组成要符合
+            if not _gender_ok(request.gender or "不限", c_male, c_female):
+                continue
+            # 3. 人数：我们几个人要在对方想找的人数范围里；对方几个人要在我想找的人数范围里
+            their_min, their_max = seeking.get("people_min") or 1, seeking.get("people_max") or 10
+            # 队长改过人数（已经招到人了）：还差几个人，就最多再收几个
+            info = team_info(companion)
+            if info["team_status"] == "formed":
+                continue                     # 已成团的不再推荐
+            if info["team_status"] == "recruiting":
+                their_max = min(their_max, info["missing_count"])
+                their_min = min(their_min, their_max)
+            if my_size and not (their_min <= my_size <= their_max):
+                continue
+            if request.people_min is not None or request.people_max is not None:
+                my_min = request.people_min if request.people_min is not None else 1
+                my_max = request.people_max if request.people_max is not None else 10
+                if c_size and not (my_min <= c_size <= my_max):
+                    continue
 
             # 计算路线相似度
             similarity = match_service.calculate_route_similarity(
@@ -848,7 +834,13 @@ async def match_companions(request: CompanionMatchRequest,
                 companion_route
             )
 
-            # ⭐ 关键：必须有城市重合才继续（模糊/精确两档都要地点重合）
+            # 🌍 城市名不完全一样时，按地名库对远近（福冈 vs 别府 算附近，福冈 vs 东京 算同国家）
+            want_cities = (request.route_json or {}).get("cities") or []
+            their_cities = [x for x in (companion.cities or "").split(",") if x] or companion_route.get("cities") or []
+            place_score, place_reason = place_match(want_cities, their_cities)
+            similarity = max(similarity, place_score)
+
+            # ⭐ 关键：时间对上之外，城市至少要对上一个（同城/附近/同国家）
             if similarity == 0:
                 continue
 
@@ -936,8 +928,13 @@ async def match_companions(request: CompanionMatchRequest,
 
             # 所有硬性条件已通过，加入结果
             if True:  # 改为始终通过（硬性条件已在前面筛选）
+                cover, cover_label = card_cover(companion_route, their_cities, want_cities)
                 matches.append({
                     "companion_id": companion.id,
+                    "match_reason": place_reason,
+                    "cities": their_cities,
+                    "cover": cover,
+                    "cover_label": cover_label,
                     "like_count": getattr(companion, "like_count", 0) or 0,
                     "user_name": _get_display_name(db, companion.user_id, companion.user_name),
                     "route": companion_route,
@@ -964,6 +961,7 @@ async def match_companions(request: CompanionMatchRequest,
         # 按匹配度排序
         matches.sort(key=lambda x: x["match_score"], reverse=True)
 
+        _log_event("match", current_user, len(matches), ",".join((request.route_json or {}).get("cities") or []))
         return {
             "success": True,
             "count": len(matches),
@@ -972,6 +970,18 @@ async def match_companions(request: CompanionMatchRequest,
 
     except Exception as e:
         raise HTTPException(500, f"匹配失败: {str(e)}")
+
+
+def _gender_ok(want: str, male: int, female: int) -> bool:
+    """want=想找的性别；male/female=对方队伍的男女人数。
+    找「女」= 对方全是女生；找「男」= 全是男生；找「情侣」= 正好一男一女；「不限」都行。"""
+    if want == "男":
+        return male > 0 and female == 0
+    if want == "女":
+        return female > 0 and male == 0
+    if want == "情侣":
+        return male == 1 and female == 1
+    return True
 
 
 def _team_sort_key(Companion):
@@ -1013,7 +1023,10 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
         if norm_kw and norm_kw != keyword:
             kws.append(norm_kw)
         query = db.query(Companion)
-        if keyword:
+        # 🌍 关键词能在全球地名库里对上时，按远近匹配（同城 > 附近/同一大区 > 同国家），不再只认字面包含
+        from services.place_service import resolve as place_resolve, match as place_match
+        place = place_resolve(keyword) if keyword else None
+        if keyword and not place:
             conds = []
             for kw in kws:
                 conds.append(Companion.cities.like(f"%{kw}%"))
@@ -1038,7 +1051,20 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
             if hidden:
                 query = query.filter(Companion.user_id.notin_(hidden))
         query = query.order_by(_team_sort_key(Companion), Companion.created_at.desc())
-        if date_center:
+        reasons = {}
+        if place:
+            pool = [c for c in query.all() if not date_center or windows_overlap(c, win_start, win_end)]
+            scored = []
+            for c in pool:
+                score, reason = place_match([keyword], [x for x in (c.cities or "").split(",") if x])
+                if not score and any(k in (c.cities or "") or k in (c.route_json or "") for k in kws):
+                    score = 1.0          # 老帖字面包含关键词（如国家名写在 route_json 里）也算
+                if score:
+                    scored.append((score, c))
+                    reasons[c.id] = reason
+            scored.sort(key=lambda t: -t[0])  # 稳定排序：同分时保留组队中优先、新帖优先
+            companions = [c for _, c in scored][offset:offset + limit]
+        elif date_center:
             companions = [c for c in query.all() if windows_overlap(c, win_start, win_end)][offset:offset + limit]
         else:
             companions = query.limit(limit).offset(offset).all()
@@ -1049,6 +1075,7 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
             display_name = _get_display_name(db, c.user_id, c.user_name)
             result.append({
                 "companion_id": c.id,
+                "match_reason": reasons.get(c.id, ""),
                 "like_count": getattr(c, "like_count", 0) or 0,
                 "user_name": display_name,
                 "route": json.loads(c.route_json),
@@ -1068,6 +1095,7 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
                 "created_at": c.created_at.strftime("%Y-%m-%d %H:%M")
             })
 
+        _log_event("search", current_user, len(result), keyword)
         return {
             "success": True,
             "keyword": keyword,
@@ -1227,10 +1255,15 @@ async def get_companion_detail(companion_id: int, current_user: Optional[User] =
         except (ValueError, TypeError):
             pass
 
+        from services.card_cover import card_cover
+        _route = json.loads(companion.route_json)
+        cover, cover_label = card_cover(_route, [x for x in (companion.cities or "").split(",") if x] or _route.get("cities") or [])
         return {
             "success": True,
             "data": {
                 "companion_id": companion.id,
+                "cover": cover,                 # 详情页头图 + 分享卡片图 + 海报背景
+                "cover_label": cover_label,
                 "user_id": companion.user_id,
                 "user_name": display_name,
                 "author": author,
@@ -1593,6 +1626,27 @@ async def search_attractions(q: str, limit: int = 30):
     return {"success": True, "query": q, "count": len(results), "results": results}
 
 
+@app.get("/api/places/suggest")
+async def places_suggest(q: str = "", limit: int = 8, country: str = ""):
+    """地名输入补全（全球地名库，含小众城镇）；带 country 时只在该国里找。"""
+    from services.place_service import suggest
+    return {"success": True, "data": suggest(q, limit=min(max(limit, 1), 20), country=country or None)}
+
+
+@app.get("/api/places/countries")
+async def places_countries(q: str = ""):
+    """发帖选国家：不传 q 给热门国家，传了按名字搜全部国家。"""
+    from services.place_service import countries
+    return {"success": True, "data": countries(q)}
+
+
+@app.get("/api/places/hot")
+async def places_hot(country: str):
+    """某国热门城市（攻略里有的在前，再按人口补）。"""
+    from services.place_service import hot_cities
+    return {"success": True, "data": hot_cities(country)}
+
+
 @app.post("/api/voice/assistant")
 async def voice_assistant(request: VoiceAssistantRequest):
     """语音对话式意图路由：
@@ -1664,47 +1718,68 @@ async def voice_assistant(request: VoiceAssistantRequest):
 
     # 3) 按意图分发
     if intent == "find_companion":
-        # 找搭子：按城市搜，再用抽出的月份精筛（用户没说月份就不筛；没说人数就不筛人数）
+        # 找搭子：按全球地名库对地点（同城 > 离得近 > 同国家），再按月份筛；全是代码规则，不靠大模型
+        from services.place_service import match as place_match
         db = next(get_db())
         try:
             from models import Companion
-            kw = cities[0] if cities else ""
-            query = db.query(Companion)
-            if kw:
-                # 🇨🇳 国内粒度：说「故宫」这类地标时按折算出的城市（北京）一起搜
-                from sqlalchemy import or_ as _or
-                kws = [kw]
-                nkw = normalize_place(kw)
-                if nkw and nkw != kw:
-                    kws.append(nkw)
-                query = query.filter(_or(*[Companion.cities.like(f"%{k}%") for k in kws]))
-            companions = query.order_by(Companion.created_at.desc()).limit(60).all()
-
-            # 月份精筛在 Python 侧做（避开 SQLite/其它库的 SQL 方言差异）。
-            # 用户没说月份就不筛；没说人数本就不涉及人数过滤。
+            companions = (db.query(Companion).filter(Companion.travel_date >= date.today())
+                          .order_by(Companion.travel_date).limit(500).all())
             if travel_month:
                 companions = [c for c in companions if c.travel_date and c.travel_date.month == travel_month]
-            companions = companions[:20]
-
-            data = []
+            my_m, my_f = slots.get("male_count"), slots.get("female_count")
+            want_gender = slots.get("gender") or "不限"
+            scored = []
             for c in companions:
+                # 说了自己几男几女 / 想找什么性别：和发帖匹配一样双向筛（没说就不筛）
+                seek = json.loads(c.seeking or "{}")
+                if my_m is not None or my_f is not None:
+                    m, f = my_m or 0, my_f or 0
+                    if not _gender_ok(seek.get("gender", "不限"), m, f):
+                        continue
+                    if not ((seek.get("people_min") or 1) <= m + f <= (seek.get("people_max") or 10)):
+                        continue
+                if not _gender_ok(want_gender, c.user_male_count or 0, c.user_female_count or 0):
+                    continue
+                theirs = [x for x in (c.cities or "").split(",") if x]
+                score, reason = place_match(cities, theirs) if cities else (0.5, "")
+                if score > 0:
+                    scored.append((score, reason, c))
+            scored.sort(key=lambda t: (-t[0], t[2].travel_date))
+            from services.card_cover import card_cover
+            data = []
+            for score, reason, c in scored[:30]:
                 display_name = _get_display_name(db, c.user_id, c.user_name)
+                route = json.loads(c.route_json)
+                cs = [x for x in (c.cities or "").split(",") if x]
+                cover, cover_label = card_cover(route, cs, cities)
                 data.append({
+                    "cover": cover,
+                    "cover_label": cover_label,
                     "companion_id": c.id,
                     "user_name": display_name,
                     "route": json.loads(c.route_json),
+                    "cities": [x for x in (c.cities or "").split(",") if x],
                     "travel_date": c.travel_date.strftime("%Y-%m-%d"),
                     "duration_days": c.duration_days,
                     "seeking": json.loads(c.seeking),
                     "current_people": f"{getattr(c, 'user_male_count', 0)}男{getattr(c, 'user_female_count', 1)}女",
+                    "match_score": score,
+                    "match_reason": reason,
                     **team_info(c),
                     **date_info(c),
                     "created_at": c.created_at.strftime("%Y-%m-%d %H:%M"),
                 })
+            _log_event("voice_find", None, len(data), ",".join(cities))
             base["action"] = "show_companions"
-            base["data"] = {"count": len(data), "list": data}
-            if not data:
-                base["reply"] = (reply + " 暂时没找到合适的搭子，要不要换个时间或目的地？").strip()
+            base["data"] = {"count": len(data), "list": data,
+                            "query": {"cities": cities, "travel_month": travel_month}}
+            where = "、".join(cities) if cities else "各地"
+            when = f"{travel_month}月" if travel_month else ""
+            base["reply"] = (f"找到{len(data)}个{when}去{where}附近的搭子，上下滑着看～" if data
+                             else f"暂时没有{when}去{where}的搭子，要不要就用这句话发个帖，让别人来找你？")
+            if data and my_m is None and my_f is None and not slots.get("gender"):
+                base["reply"] += "想筛得更准的话，再告诉我你们几男几女、想找男生还是女生。"
             return base
         finally:
             db.close()
@@ -1750,6 +1825,12 @@ async def voice_assistant(request: VoiceAssistantRequest):
         base["data"] = {
             "cities": cities,
             "travel_month": travel_month,
+            "travel_date": slots.get("travel_date"),
+            "male_count": slots.get("male_count"),
+            "female_count": slots.get("female_count"),
+            "people_min": slots.get("people_min"),
+            "people_max": slots.get("people_max"),
+            "gender": slots.get("gender"),
             "duration_days": slots.get("duration_days"),
             "seeking": slots.get("seeking"),
         }
@@ -1933,6 +2014,111 @@ def update_companion_team(
     return {"success": True, "data": team_info(companion)}
 
 
+class CompanionEditRequest(BaseModel):
+    """发帖人修改自己的行程：只传要改的字段。"""
+    travel_date: Optional[str] = None
+    duration_days: Optional[int] = None
+    flex_before_days: Optional[int] = None
+    flex_after_days: Optional[int] = None
+    cities: Optional[List[str]] = None          # 只有「自己写路线」的帖子能改城市（生成的路线改城市要重新排行程）
+    country: Optional[str] = None
+    custom_title: Optional[str] = None
+    custom_text: Optional[str] = None
+    user_male_count: Optional[int] = None
+    user_female_count: Optional[int] = None
+    people_min: Optional[int] = None
+    people_max: Optional[int] = None
+    gender: Optional[str] = None
+    transport_mode: Optional[str] = None
+    accommodation: Optional[str] = None
+    budget_level: Optional[str] = None
+    travel_pace: Optional[str] = None
+    good_at_photo: Optional[str] = None
+
+
+@app.put("/api/companions/{companion_id}")
+def edit_companion(
+    companion_id: int,
+    request: CompanionEditRequest,
+    current_user: User = Depends(get_current_user_from_token),
+    db=Depends(get_db),
+):
+    """发帖人修改行程的所有选项（日期、天数、城市、文字、组成、找几人、性别、偏好）。微信号走 /contact。"""
+    from models import Companion
+
+    c = db.get(Companion, companion_id)
+    if c is None:
+        raise HTTPException(404, "行程不存在")
+    if c.user_id != str(current_user.id):
+        raise HTTPException(403, "只能修改自己发布的行程")
+    r = request
+    route = json.loads(c.route_json or "{}")
+    seeking = json.loads(c.seeking or "{}")
+
+    if r.travel_date is not None:
+        try:
+            c.travel_date = datetime.strptime(r.travel_date, "%Y-%m-%d").date()
+        except ValueError:
+            raise HTTPException(400, "出发日期格式应为 YYYY-MM-DD")
+    if r.duration_days is not None:
+        if not 1 <= r.duration_days <= 90:
+            raise HTTPException(400, "天数需在 1~90 之间")
+        c.duration_days = r.duration_days
+    if r.flex_before_days is not None:
+        c.flex_before_days = _clamp_flex(r.flex_before_days, 3)
+    if r.flex_after_days is not None:
+        c.flex_after_days = _clamp_flex(r.flex_after_days, 3)
+
+    if r.cities is not None or r.custom_title is not None or r.custom_text is not None:
+        if route.get("route_type") != "custom" and r.cities is not None:
+            raise HTTPException(400, "系统生成的路线不能直接改城市，请重新发布；可以改日期、人数等其他选项")
+        if r.cities is not None:
+            cities = [x for x in r.cities if isinstance(x, str) and x.strip()]
+            if not cities:
+                raise HTTPException(400, "至少要有一个城市或国家")
+            route["cities"], route["city_count"] = cities, len(cities)
+            if r.country:
+                route["country"] = r.country
+            norm = normalize_cities(cities)
+            from migrate_place_names import standardize
+            c.cities = standardize(",".join(list(cities) + [x for x in norm if x not in cities]), "")
+        if r.custom_title is not None:
+            if not r.custom_title.strip():
+                raise HTTPException(400, "标题不能为空")
+            route["custom_title"] = route["description"] = r.custom_title.strip()[:30]
+        if r.custom_text is not None:
+            route["custom_text"] = r.custom_text.strip()[:300]
+        c.route_json = json.dumps(route, ensure_ascii=False)
+
+    male = r.user_male_count if r.user_male_count is not None else (c.user_male_count or 0)
+    female = r.user_female_count if r.user_female_count is not None else (c.user_female_count or 0)
+    if male < 0 or female < 0 or male + female < 1 or male + female > 20:
+        raise HTTPException(400, "你们的组成至少 1 人、最多 20 人")
+    c.user_male_count, c.user_female_count = male, female
+    if r.people_min is not None or r.people_max is not None:
+        pmin = r.people_min if r.people_min is not None else seeking.get("people_min", 1)
+        pmax = r.people_max if r.people_max is not None else seeking.get("people_max", 2)
+        if not (1 <= pmin <= pmax <= 20):
+            raise HTTPException(400, "想找几个人：最少 1 人，最多不超过 20 人，且最少不能大于最多")
+        seeking["people_min"], seeking["people_max"] = pmin, pmax
+        c.team_size = male + female + pmax            # 目标人数跟着改
+    if r.gender is not None:
+        if r.gender not in ("不限", "男", "女", "情侣"):
+            raise HTTPException(400, "性别只能是 不限/男/女/情侣")
+        seeking["gender"] = r.gender
+    c.seeking = json.dumps(seeking, ensure_ascii=False)
+    for f in ("transport_mode", "accommodation", "budget_level", "travel_pace", "good_at_photo"):
+        v = getattr(r, f)
+        if v is not None:
+            setattr(c, f, v)
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise HTTPException(500, "保存失败，请稍后重试") from None
+    return {"success": True}
+
+
 # ==================== AA 记账本 ====================
 from services import ledger_service as ls
 
@@ -2062,6 +2248,94 @@ class ReportRequest(BaseModel):
 @app.get("/api/reports/reasons")
 def report_reasons():
     return {"success": True, "data": safety_service.REPORT_REASONS}
+
+
+# ==================== 意见箱 / 留言板 ====================
+class FeedbackRequest(BaseModel):
+    kind: str = "place"          # place=想加的地方 / feature=功能建议 / other=其他
+    place: Optional[str] = None
+    content: Optional[str] = None
+
+
+@app.get("/api/feedback")
+def feedback_list(kind: Optional[str] = None, current_user: Optional[User] = Depends(get_optional_user), db=Depends(get_db)):
+    """大家提的意见，+1 多的在前，已加上的排后面。不登录也能看。"""
+    from services.feedback_service import list_feedback
+    return {"success": True, "data": list_feedback(db, current_user.id if current_user else None, kind)}
+
+
+@app.post("/api/feedback")
+def feedback_create(request: FeedbackRequest, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    """提意见（要登录，防刷）；同一个地方别人提过就直接 +1。"""
+    from services.feedback_service import create
+    text = " ".join(x for x in (request.place, request.content) if x)
+    if text:
+        _check_text(text, current_user)          # 留言板公开展示，先过微信内容安全
+    f, is_new = create(db, current_user.id, request.kind, request.place, request.content)
+    return {"success": True, "id": f.id, "new": is_new,
+            "message": "收到啦，谢谢你的建议！" if is_new else f"已经有人提过「{f.place}」，帮你 +1 了"}
+
+
+@app.post("/api/feedback/{feedback_id}/vote")
+def feedback_vote(feedback_id: int, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    """+1 / 取消 +1"""
+    from services.feedback_service import vote
+    return {"success": True, **vote(db, current_user.id, feedback_id)}
+
+
+class FeedbackStatusRequest(BaseModel):
+    status: str                  # open / done
+    reply: Optional[str] = None
+
+
+@app.put("/api/feedback/{feedback_id}")
+def feedback_update(feedback_id: int, request: FeedbackStatusRequest,
+                    current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    """运营标记「已加上」并回复。管理员 user_id 写在环境变量 ADMIN_USER_IDS（逗号分隔）。"""
+    from models import Feedback
+    admins = {x.strip() for x in os.environ.get("ADMIN_USER_IDS", "").split(",") if x.strip()}
+    if str(current_user.id) not in admins:
+        raise HTTPException(403, "只有管理员能处理意见")
+    f = db.get(Feedback, feedback_id)
+    if f is None:
+        raise HTTPException(404, "这条意见不存在")
+    if request.status not in ("open", "done"):
+        raise HTTPException(400, "status 只能是 open / done")
+    f.status = request.status
+    if request.reply is not None:
+        f.reply = request.reply.strip()[:200]
+    db.commit()
+    return {"success": True}
+
+
+@app.post("/api/events/open")
+def event_open(current_user: Optional[User] = Depends(get_optional_user)):
+    """小程序 onShow 打一次，算活跃和回访率"""
+    _log_event("open", current_user)
+    return {"success": True}
+
+
+def _require_admin(user):
+    admins = {x.strip() for x in os.environ.get("ADMIN_USER_IDS", "").split(",") if x.strip()}
+    if str(user.id) not in admins:
+        raise HTTPException(403, "只有管理员能看")
+
+
+@app.get("/api/admin/me")
+def admin_me(current_user: User = Depends(get_current_user_from_token)):
+    try:
+        _require_admin(current_user)
+        return {"is_admin": True}
+    except HTTPException:
+        return {"is_admin": False}
+
+
+@app.get("/api/admin/stats")
+def admin_stats(days: int = 7, current_user: User = Depends(get_current_user_from_token), db=Depends(get_db)):
+    """运营数据看板：搜得到率、发帖数、交换微信、回访率。管理员 user_id 写在 ADMIN_USER_IDS。"""
+    _require_admin(current_user)
+    from services import stats_service
+    return {"success": True, **stats_service.stats(db, max(1, min(days, 90)))}
 
 
 @app.post("/api/reports")

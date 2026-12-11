@@ -1,0 +1,7 @@
+<view wx:if="{{show}}" class="tk-mask">
+  <view class="tk-panel {{cancel ? 'tk-cancel' : ''}}">
+    <view class="tk-wave"><view class="tk-bar"></view><view class="tk-bar"></view><view class="tk-bar"></view><view class="tk-bar"></view><view class="tk-bar"></view></view>
+    <view class="tk-text">{{text || '正在听…'}}</view>
+    <view class="tk-tip">{{cancel ? '松开手指，取消' : '松开就搜，上滑取消'}}</view>
+  </view>
+</view>

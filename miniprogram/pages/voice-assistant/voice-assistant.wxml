@@ -57,8 +57,29 @@
         <view wx:if="{{item.type === 'confirm'}}" class="confirm-card">
           <view class="cc-title">📋 确认发布行程</view>
           <view class="cc-row">目的地：{{item.data.cities}}</view>
-          <view class="cc-row">月份：{{item.data.travel_month}}月</view>
-          <view class="cc-row" wx:if="{{item.data.duration_days}}">天数：{{item.data.duration_days}}天</view>
+          <block wx:if="{{index === publishIndex}}">
+            <view class="cc-row">出发日期（可改）</view>
+            <picker mode="date" value="{{pub.date}}" bindchange="onPubDate"><view class="form-input">{{pub.date}}</view></picker>
+            <view class="cc-row">大概玩几天（选填）</view>
+            <input class="form-input" type="number" value="{{pub.days}}" bindinput="onPubInput" data-k="days" placeholder="如 7" />
+            <view class="cc-row">你们的组成（必填）</view>
+            <view class="cc-inline">
+              <input class="form-input cc-num" type="number" value="{{pub.male}}" bindinput="onPubInput" data-k="male" placeholder="0" /><text>男</text>
+              <input class="form-input cc-num" type="number" value="{{pub.female}}" bindinput="onPubInput" data-k="female" placeholder="0" /><text>女</text>
+            </view>
+            <view class="cc-row">想找几个人（必填）</view>
+            <view class="cc-inline">
+              <input class="form-input cc-num" type="number" value="{{pub.pmin}}" bindinput="onPubInput" data-k="pmin" placeholder="1" /><text>到</text>
+              <input class="form-input cc-num" type="number" value="{{pub.pmax}}" bindinput="onPubInput" data-k="pmax" placeholder="2" /><text>人</text>
+            </view>
+            <view class="cc-row">想找什么性别（选填）</view>
+            <view class="cc-inline">
+              <view wx:for="{{['男女不限','只找男生','只找女生','找情侣']}}" wx:for-item="g" wx:for-index="gi" wx:key="gi" class="cc-chip {{pub.gender === gi ? 'cc-chip-on' : ''}}" bindtap="onPubGender" data-i="{{gi}}">{{g}}</view>
+            </view>
+          </block>
+          <block wx:else>
+            <view class="cc-row">月份：{{item.data.travel_month}}月</view>
+          </block>
           <view class="cc-row" wx:if="{{item.data.seeking}}">想找：{{item.data.seeking}}</view>
           <block wx:if="{{index === publishIndex}}">
             <view class="cc-row">本条行程联系微信（必填）</view>

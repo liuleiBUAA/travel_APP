@@ -23,7 +23,12 @@
     "pages/blocklist/blocklist",
     "pages/hot/hot",
     "pages/classic/classic",
-    "pages/classic-detail/classic-detail"
+    "pages/classic-detail/classic-detail",
+    "pages/buddy-swipe/buddy-swipe",
+    "pages/search/search",
+    "pages/trip-edit/trip-edit",
+    "pages/feedback/feedback",
+    "pages/admin/admin"
   ],
   "plugins": {
     "WechatSI": {

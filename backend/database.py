@@ -32,6 +32,8 @@ def init_db():
     migrate_team_count(engine)
     from migrate_date_window import migrate as migrate_date_window
     migrate_date_window(engine)
+    from migrate_place_names import migrate as migrate_place_names
+    migrate_place_names(engine)
     print(f"✅ 数据库初始化完成: {DATABASE_PATH}")
 
 

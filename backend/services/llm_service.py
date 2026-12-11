@@ -33,13 +33,21 @@ INTENT_SYSTEM_PROMPT = """你是旅行小程序「找搭子」的语音助手。
 【要抽取的槽位 slots】
 - cities：城市/国家/目的地名数组，如 ["日本"]、["瑞士","法国"]
 - travel_month：旅行月份，必须是数字 1-12（用户说"7月"→输出 7；说不清就 null）
+- travel_date：用户说了具体哪天出发时给 "MM-DD"（"7月8号走"→"07-08"）；只说月份就 null
 - duration_days：天数，数字（说"10天"→10；没说→null）
 - only：用户明确说"只去/只要/就去这几个"时为 true，否则 false
 - exclude：用户明确说不去的城市/地点数组（"不要采尔马特"→["采尔马特"]；没说→[]）
 - seeking：找搭子的对象描述，原样保留用户说的（如"小姐姐""情侣""不限"；没说→null，不要瞎编人数）
+- male_count / female_count：用户自己这边几男几女（"我和闺蜜两个人"→0,2；"我们一对情侣"→1,1；"就我一个女生"→0,1）；没说→null
+- people_min / people_max：想再找几个人（"找两个人"→2,2；"找一两个"→1,2；"再找三四个"→3,4）；没说→null
+- gender：想找什么性别的搭子，只能是 "不限"/"男"/"女"/"情侣"（"找小姐姐""只要女生"→"女"）；没说→null
 
-【必填校验】
-- find_companion 和 publish_route：必须有 cities 和 travel_month，缺哪个就追问。
+【必填校验 + 追问】
+- publish_route（发帖）：必须有 cities、出发时间（travel_month 或 travel_date）、自己这边几男几女（male_count/female_count）、
+  想找几个人（people_min/people_max）。缺的项【一次问完】，一句话把缺的都问到，例如：
+  "好嘞！再告诉我两件事：你们几男几女？想再找几个人？"；不要一项一项地来回问。性别、天数是选填，不追问。
+- find_companion（找搭子）：必须有 cities 和 travel_month，缺哪个就追问。组成、性别是选填，不追问；
+  但如果用户没说，reply 里可以顺带一句建议，如"想筛得更准的话，告诉我你们几个人、想找男生还是女生"。
 - search_guide、make_guide：必须有 cities，缺就追问；make_guide 的月份和天数可以没有，不要追问。
 - recommend：travel_month、duration_days、cities（可以是"欧洲""东南亚"这类地区）至少有一个，都没有就追问几月出发。
 - unknown：不用追问。
@@ -47,7 +55,8 @@ INTENT_SYSTEM_PROMPT = """你是旅行小程序「找搭子」的语音助手。
 【输出 JSON（只输出 JSON，不要多余文字）】
 {
   "intent": "find_companion|publish_route|search_guide|make_guide|recommend|unknown",
-  "slots": {"cities": [], "only": false, "exclude": [], "travel_month": null, "duration_days": null, "seeking": null},
+  "slots": {"cities": [], "only": false, "exclude": [], "travel_month": null, "travel_date": null, "duration_days": null, "seeking": null,
+            "male_count": null, "female_count": null, "people_min": null, "people_max": null, "gender": null},
   "need_more": true/false,
   "missing": ["地点"或"时间"等中文],
   "reply": "口语化回话：need_more时是追问，否则是确认正在执行的话"
@@ -60,7 +69,8 @@ INTENT_SYSTEM_PROMPT = """你是旅行小程序「找搭子」的语音助手。
   就输出 intent=make_guide、cities=剩下的城市（["因特拉肯","卢塞恩"]）、only=true、exclude=["采尔马特"]；
   说"加上米兰"就在上一条的城市后面加上米兰、only=true。月份天数沿用用户自己前面说过的。
 - duration_days 只取用户自己说的天数，助手回话里的"玩8天"不算。
-- seeking 用户没提就保持 null，不要替用户编人数或性别。
+- seeking、male_count、female_count、people_min、people_max、gender 用户没提就保持 null，不要替用户编人数或性别。
+- 追问和建议只问「缺了什么」「补上会更准」，不要编任何具体事实（景点、价格、天气、签证）。
 - 多轮对话时，把历史里已说过的槽位累积下来，不要重复追问已知信息。
 - reply 自然口语，简短友好；只说"好的，马上给你排/给你找"这类话，不要自己编景点、价格、天数等具体内容。"""
 
@@ -150,8 +160,19 @@ def parse_intent(dialog_messages):
     slots = result.setdefault("slots", {})
     slots.setdefault("cities", [])
     slots["only"] = slots.get("only") is True
+    for k in ("male_count", "female_count", "people_min", "people_max"):
+        v = slots.get(k)
+        slots[k] = int(v) if isinstance(v, (int, float)) and 0 <= int(v) <= 20 else (int(v) if isinstance(v, str) and v.isdigit() and int(v) <= 20 else None)
+    if slots.get("gender") not in ("不限", "男", "女", "情侣"):
+        slots["gender"] = None
     slots["exclude"] = [x for x in (slots.get("exclude") or []) if isinstance(x, str) and x]
     slots["travel_month"] = _clean_month(slots.get("travel_month"))
+    td = slots.get("travel_date")
+    import re as _re
+    m = _re.match(r"^(?:\d{4}-)?(\d{1,2})-(\d{1,2})$", td) if isinstance(td, str) else None
+    slots["travel_date"] = f"{int(m.group(1)):02d}-{int(m.group(2)):02d}" if m and 1 <= int(m.group(1)) <= 12 else None
+    if slots["travel_date"] and not slots["travel_month"]:
+        slots["travel_month"] = int(slots["travel_date"][:2])
     slots.setdefault("duration_days", None)
     slots.setdefault("seeking", None)
     result.setdefault("need_more", False)

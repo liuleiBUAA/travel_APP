@@ -22,15 +22,15 @@
   <view class="card-title">选择发布方式</view>
   <view class="mode-list">
     <view
+      class="mode-btn {{inputMode === 'custom' ? 'active' : ''}}"
+      bindtap="switchInputMode"
+      data-mode="custom"
+    >自己写路线</view>
+    <view
       class="mode-btn {{inputMode === 'smart' ? 'active' : ''}}"
       bindtap="switchInputMode"
       data-mode="smart"
     >帮我生成路线</view>
-    <view
-      class="mode-btn mode-btn-new {{inputMode === 'custom' ? 'active' : ''}}"
-      bindtap="switchInputMode"
-      data-mode="custom"
-    >自己写路线</view>
   </view>
 </view>
 
@@ -80,8 +80,11 @@
   </view>
 </block>
 
-<!-- 智能选城 / 自定义模式：共用地区-国家-城市选择器 -->
-<block wx:if="{{inputMode === 'smart' || inputMode === 'custom'}}">
+<!-- 自己写路线：国家 → 城市，城市从全球地名库里选（存标准名，匹配搭子才对得上） -->
+<place-picker wx:if="{{inputMode === 'custom'}}" init-cities="{{selectedCities}}" bind:change="onPlaceChange" />
+
+<!-- 帮我生成路线：只能选攻略库里的城市（要按攻略排每天行程） -->
+<block wx:if="{{inputMode === 'smart'}}">
   <!-- 搜索直达 -->
   <view class="card">
     <view class="card-title">🔍 想去哪？</view>
@@ -239,32 +242,51 @@
   <view class="req-hint">
     <text>📍 出行地点：</text>
     <text wx:if="{{selectedCities.length > 0}}" class="req-hint-ok">已选择（在上方修改）</text>
-    <text wx:else class="req-hint-warn">请先在上方选择{{isCN ? '地点' : '城市'}}</text>
+    <text wx:elif="{{inputMode === 'custom' && currentCountry}}" class="req-hint-ok">{{currentCountry}}（城市可不选）</text>
+    <text wx:else class="req-hint-warn">请先在上方选择{{inputMode === 'custom' ? '国家' : (isCN ? '地点' : '城市')}}</text>
+  </view>
+
+  <view wx:if="{{inputMode === 'custom'}}" class="form-group">
+    <view class="form-label">大概玩几天（选填）</view>
+    <input class="form-input" type="number" value="{{durationDays}}" bindinput="onInput" data-field="durationDays" placeholder="如 7" />
+  </view>
+
+  <!-- 必填：你们的组成 / 想找几个人；性别选填（匹配时双向都要对上） -->
+  <view class="form-group">
+    <view class="form-label">你们的组成 <text class="req-mark">*必填</text></view>
+    <view class="row">
+      <input class="form-input" style="width: 40%;" type="number" value="{{userMaleCount}}" bindinput="onInput" data-field="userMaleCount" placeholder="男生几人" />
+      <text style="padding: 0 10rpx;">男</text>
+      <input class="form-input" style="width: 40%;" type="number" value="{{userFemaleCount}}" bindinput="onInput" data-field="userFemaleCount" placeholder="女生几人" />
+      <text style="padding: 0 10rpx;">女</text>
+    </view>
+    <view class="form-hint">算上你自己，比如你和闺蜜两个人就填 0 男 2 女</view>
+  </view>
+
+  <view class="form-group">
+    <view class="form-label">想找几个人 <text class="req-mark">*必填</text></view>
+    <view class="row">
+      <input class="form-input" style="width: 40%;" type="number" value="{{peopleMin}}" bindinput="onInput" data-field="peopleMin" placeholder="最少" />
+      <text style="padding: 0 10rpx;">到</text>
+      <input class="form-input" style="width: 40%;" type="number" value="{{peopleMax}}" bindinput="onInput" data-field="peopleMax" placeholder="最多" />
+      <text style="padding: 0 10rpx;">人</text>
+    </view>
+  </view>
+
+  <view class="form-group">
+    <view class="form-label">想找什么性别（选填，默认男女不限）</view>
+    <view class="gender-chips">
+      <view wx:for="{{genderOptions}}" wx:key="*this" class="gender-chip {{genderIndex === index ? 'gender-on' : ''}}" bindtap="pickGender" data-i="{{index}}">{{item === '男' ? '只找男生' : item === '女' ? '只找女生' : item === '情侣' ? '找情侣' : '男女不限'}}</view>
+    </view>
   </view>
 
   <!-- 更多偏好（可选，默认收起） -->
   <view class="more-toggle" bindtap="toggleMorePrefs">
-    <text>更多偏好（选填，不填也能发）</text>
+    <text>更多偏好（交通、住宿、节奏、消费、拍照，选填，填了匹配更准）</text>
     <text class="more-arrow">{{showMorePrefs ? '收起 ▲' : '展开 ▼'}}</text>
   </view>
 
   <view wx:if="{{showMorePrefs}}" class="more-panel">
-    <view class="form-group">
-      <view class="form-label">找搭子人数</view>
-      <view class="row">
-        <input class="form-input" style="width: 45%;" type="number" value="{{peopleMin}}" bindinput="onInput" data-field="peopleMin" placeholder="最少" />
-        <text style="padding: 0 10rpx;">-</text>
-        <input class="form-input" style="width: 45%;" type="number" value="{{peopleMax}}" bindinput="onInput" data-field="peopleMax" placeholder="最多" />
-      </view>
-    </view>
-
-    <view class="form-group">
-      <view class="form-label">找什么性别的搭子</view>
-      <picker range="{{genderOptions}}" value="{{genderIndex}}" bindchange="onPickerChange" data-field="genderIndex">
-        <view class="form-input">{{genderOptions[genderIndex]}}</view>
-      </picker>
-    </view>
-
     <view class="form-group">
       <view class="form-label">交通方式</view>
       <picker range="{{transportOptions}}" value="{{transportIndex}}" bindchange="onPickerChange" data-field="transportIndex">
@@ -306,15 +328,6 @@
       </picker>
     </view>
 
-    <view class="form-group">
-      <view class="form-label">你们的组成</view>
-      <view class="row">
-        <input class="form-input" style="width: 45%;" type="number" value="{{userMaleCount}}" bindinput="onInput" data-field="userMaleCount" placeholder="男生人数" />
-        <text style="padding: 0 10rpx;">男</text>
-        <input class="form-input" style="width: 45%;" type="number" value="{{userFemaleCount}}" bindinput="onInput" data-field="userFemaleCount" placeholder="女生人数" />
-        <text>女</text>
-      </view>
-    </view>
   </view>
 
   <view class="form-group contact-publish">
@@ -327,6 +340,12 @@
       </label>
     </checkbox-group>
     <view class="form-hint">未设置名片微信号时，发布成功后会私密保存，之后自动带入。每条行程仍需单独勾选授权。请勿在公开标题、文字或图片中留下微信号。</view>
+  </view>
+  <!-- 信息越全，找到的搭子越准 -->
+  <view class="cmp-box">
+    <view class="cmp-head"><text>信息完整度 {{completeness}}%</text><text class="cmp-sub">填得越全，找到的搭子越准</text></view>
+    <view class="cmp-bar"><view class="cmp-fill" style="width: {{completeness}}%;"></view></view>
+    <view wx:if="{{missingTips}}" class="cmp-tip">再填一下：{{missingTips}}</view>
   </view>
   <button class="btn-primary publish-btn" bindtap="publish">🚀 一键发布</button>
 

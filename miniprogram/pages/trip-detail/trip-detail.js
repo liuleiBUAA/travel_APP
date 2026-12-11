@@ -37,7 +37,17 @@ Page({
     api.addView(id).catch(() => {})
   },
 
+  goEdit() {
+    wx.navigateTo({ url: `/pages/trip-edit/trip-edit?id=${this.data.companionId}` })
+  },
+
   onShow() {
+    const app = getApp()
+    if (app.globalData.tripEdited && String(app.globalData.tripEdited) === String(this.data.companionId)) {
+      app.globalData.tripEdited = null
+      this.loadDetail()                       // 从编辑页回来：刷新
+      return
+    }
     const token = this.syncContactIdentity()
     if (this._detailRequest && this._detailRequest.context !== this._detailContext) { this.loadDetail(); return }
     if (this.data.detail && token) this.loadContact()
@@ -87,10 +97,13 @@ Page({
     const d = this.data.detail || {}
     const route = this.data.route || {}
     const cities = Array.isArray(route.cities) ? route.cities.join('·') : ''
-    return {
+    const share = {
       title: `${d.user_name || '旅行者'}的${cities}之旅，找搭子中`,
       path: `/pages/trip-detail/trip-detail?id=${this.data.companionId}`
     }
+    // 分享卡片用这条行程的封面图（发帖人上传的 > 城市明信片），没有就让微信截当前页面
+    if (this.data.shareImage) share.imageUrl = this.data.shareImage
+    return share
   },
 
   onShareTimeline() {
@@ -119,7 +132,10 @@ Page({
         const isCustom = route.route_type === 'custom'
         const customImagesDisplay = isCustom && Array.isArray(route.custom_images)
           ? route.custom_images.map(u => api.imageUrl(u)) : []
+        const shareImage = detail.cover ? api.imageUrl(detail.cover) : ''
         this.setData({
+          // 头图：发帖人自己传了图就不再放（下面已经展示），否则放城市明信片
+          coverUrl: customImagesDisplay.length ? '' : shareImage, shareImage,
           loading: false, detail, route, isCustom, customImagesDisplay, seeking, preferences,
           detailIsMine: !!token && detail.is_mine === true,
           liked: !!detail.liked_by_me, favorited: !!detail.favorited_by_me, likeCount: detail.like_count || 0, viewCount: detail.view_count || 0

@@ -1,0 +1,78 @@
+<view class="container">
+  <view wx:if="{{loading}}" class="loading-text">加载中...</view>
+  <block wx:else>
+    <view class="card">
+      <view class="card-title">🗓 时间</view>
+      <view class="form-group">
+        <view class="form-label">出发日期</view>
+        <picker mode="date" value="{{f.travel_date}}" start="{{today}}" bindchange="onDate">
+          <view class="form-input">{{f.travel_date}}</view>
+        </picker>
+      </view>
+      <view class="form-group">
+        <view class="form-label">最多提前 {{f.flex_before_days}} 天 · 最多推后 {{f.flex_after_days}} 天</view>
+        <slider min="0" max="15" value="{{f.flex_before_days}}" show-value bindchange="onSlider" data-k="flex_before_days" activeColor="#0ea5c6" />
+        <slider min="0" max="15" value="{{f.flex_after_days}}" show-value bindchange="onSlider" data-k="flex_after_days" activeColor="#0ea5c6" />
+      </view>
+      <view class="form-group">
+        <view class="form-label">大概玩几天（选填）</view>
+        <input class="form-input" type="number" value="{{f.duration_days}}" bindinput="onInput" data-k="duration_days" placeholder="如 7" />
+      </view>
+    </view>
+
+    <block wx:if="{{isCustom}}">
+      <view class="card">
+        <view class="card-title">📝 说点啥</view>
+        <view class="form-group">
+          <view class="form-label">标题</view>
+          <input class="form-input" value="{{f.custom_title}}" maxlength="30" bindinput="onInput" data-k="custom_title" />
+        </view>
+        <view class="form-group">
+          <view class="form-label">一句话</view>
+          <textarea class="form-textarea" value="{{f.custom_text}}" maxlength="300" bindinput="onInput" data-k="custom_text" style="height:140rpx;" />
+        </view>
+      </view>
+      <place-picker init-cities="{{f.cities}}" bind:change="onPlaceChange" />
+    </block>
+    <view wx:else class="card"><view class="hint-text">📍 {{f.cities.join(' → ')}}（系统生成的路线不能直接改城市，想换城市请重新发布）</view></view>
+
+    <view class="card">
+      <view class="card-title">👥 人数</view>
+      <view class="form-group">
+        <view class="form-label">你们的组成</view>
+        <view class="row">
+          <input class="form-input" style="width:40%;" type="number" value="{{f.user_male_count}}" bindinput="onInput" data-k="user_male_count" /><text style="padding:0 10rpx;">男</text>
+          <input class="form-input" style="width:40%;" type="number" value="{{f.user_female_count}}" bindinput="onInput" data-k="user_female_count" /><text style="padding:0 10rpx;">女</text>
+        </view>
+      </view>
+      <view class="form-group">
+        <view class="form-label">想找几个人</view>
+        <view class="row">
+          <input class="form-input" style="width:40%;" type="number" value="{{f.people_min}}" bindinput="onInput" data-k="people_min" /><text style="padding:0 10rpx;">到</text>
+          <input class="form-input" style="width:40%;" type="number" value="{{f.people_max}}" bindinput="onInput" data-k="people_max" /><text style="padding:0 10rpx;">人</text>
+        </view>
+      </view>
+      <view class="form-group">
+        <view class="form-label">想找什么性别</view>
+        <view class="te-chips">
+          <view wx:for="{{GENDERS}}" wx:key="*this" class="te-chip {{f.genderIndex === index ? 'te-on' : ''}}" bindtap="pickGender" data-i="{{index}}">{{item === '男' ? '只找男生' : item === '女' ? '只找女生' : item === '情侣' ? '找情侣' : '男女不限'}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">✨ 更多偏好</view>
+      <view class="form-group"><view class="form-label">交通方式</view>
+        <picker range="{{OPTS.transport}}" value="{{f.transportIndex}}" bindchange="onPick" data-k="transportIndex"><view class="form-input">{{OPTS.transport[f.transportIndex]}}</view></picker></view>
+      <view class="form-group"><view class="form-label">住宿安排</view>
+        <picker range="{{OPTS.accommodation}}" value="{{f.accommodationIndex}}" bindchange="onPick" data-k="accommodationIndex"><view class="form-input">{{OPTS.accommodation[f.accommodationIndex]}}</view></picker></view>
+      <view class="form-group"><view class="form-label">旅游节奏</view>
+        <picker range="{{OPTS.pace}}" value="{{f.paceIndex}}" bindchange="onPick" data-k="paceIndex"><view class="form-input">{{OPTS.pace[f.paceIndex]}}</view></picker></view>
+      <view class="form-group"><view class="form-label">拍照技能</view>
+        <picker range="{{OPTS.photo}}" value="{{f.photoIndex}}" bindchange="onPick" data-k="photoIndex"><view class="form-input">{{OPTS.photo[f.photoIndex]}}</view></picker></view>
+    </view>
+
+    <button class="btn-primary" loading="{{saving}}" disabled="{{saving}}" bindtap="save">保存修改</button>
+    <view class="hint-text" style="text-align:center;margin:16rpx 0 40rpx;">微信号在行程详情页「联系方式」里改</view>
+  </block>
+</view>

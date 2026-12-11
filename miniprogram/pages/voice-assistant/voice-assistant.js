@@ -13,6 +13,7 @@ Page({
     liveText: '',        // 边说边出的识别文字
     loading: false,      // 是否在等后端
     publishCard: null,
+    pub: { date: '', days: '', male: '', female: '', pmin: '', pmax: '', gender: 0 },  // 确认卡上要填的
     publishIndex: -1,
     publishing: false,
     contactWechat: '',
@@ -25,6 +26,16 @@ Page({
     this.initRecord()
     // 开场白
     this.pushMsg('assistant', '你好呀！说一句话就行，比如「7月去瑞士玩10天」「12月去哪玩好」「找7月去日本的搭子」「圣托里尼有什么好玩的」～', 'text')
+    // 首页/滑动页说的话不是找搭子（做攻略、问去哪、发帖）时带过来接着处理
+    const init = getApp().globalData.voiceInit
+    getApp().globalData.voiceInit = null
+    if (init && init.res) {
+      this.pushMsg('user', init.text, 'text')
+      if (init.res.reply) this.pushMsg('assistant', init.res.reply, 'text')
+      this.renderAction(init.res)
+    } else if (init && init.text) {
+      this.handleUserText(init.text)
+    }
   },
 
   onShow() {
@@ -218,7 +229,21 @@ Page({
       if (list.length) this.pushMsg('assistant', '', 'classics', list)
     } else if (action === 'confirm_publish') {
       const card = res.data || {}
-      this.setData({ publishCard: card, publishIndex: this.data.messages.length, contactWechat: '', contactConsent: false })
+      // 出发日期：说了具体哪天就用那天，只说月份就先放当月 1 号，卡片上可以改
+      const now = new Date()
+      const month = card.travel_month || (now.getMonth() + 1)
+      const year = month < now.getMonth() + 1 ? now.getFullYear() + 1 : now.getFullYear()
+      const mmdd = card.travel_date || `${String(month).padStart(2, '0')}-01`
+      this.setData({
+        publishCard: card, publishIndex: this.data.messages.length, contactWechat: '', contactConsent: false,
+        // 语音里听到的组成/人数/性别直接填进卡片，用户只需核对
+        pub: {
+          date: `${year}-${mmdd}`, days: card.duration_days ? String(card.duration_days) : '',
+          male: card.male_count == null ? '' : String(card.male_count), female: card.female_count == null ? '' : String(card.female_count),
+          pmin: card.people_min == null ? '' : String(card.people_min), pmax: card.people_max == null ? '' : String(card.people_max),
+          gender: Math.max(0, ['不限', '男', '女', '情侣'].indexOf(card.gender || '不限'))
+        }
+      })
       this.pushMsg('assistant', '', 'confirm', card)
       this.prefillPublishWechat()
     }
@@ -274,31 +299,32 @@ Page({
       return
     }
     const cities = card.cities || []
-    const month = card.travel_month
-    const days = card.duration_days || 7
-    if (!cities.length || !month) {
+    const p = this.data.pub || {}
+    const male = parseInt(p.male || '0'), female = parseInt(p.female || '0')
+    const pmin = parseInt(p.pmin), pmax = parseInt(p.pmax)
+    if (!cities.length || !p.date) {
       wx.showToast({ title: '信息不全，无法发布', icon: 'none' })
       return
     }
+    if (!(male + female >= 1)) return wx.showToast({ title: '请填写你们几男几女', icon: 'none' })
+    if (!(pmin >= 1 && pmax >= pmin)) return wx.showToast({ title: '请填写想找几个人（如 1 - 2）', icon: 'none' })
+    const days = parseInt(p.days) || card.duration_days || null
     this.setData({ publishing: true })
     wx.showLoading({ title: '正在发布...' })
     try {
       const r = await api.generateRoute({ mode: 'destination', cities })
       if (!isCurrent() || this.data.contactConsent !== true || this.data.contactWechat.trim() !== contactWechat) return
       const route = (r && r.route) || { cities }
-      // 2) 拼出发日期：当年(或明年)该月1号
-      const now = new Date()
-      let year = now.getFullYear()
-      if (month < now.getMonth() + 1) year += 1  // 月份已过则明年
-      const travelDate = `${year}-${String(month).padStart(2, '0')}-01`
-      // 3) 发布
+      const travelDate = p.date
+      // 发布
       const pr = await api.publishCompanion({
         contact_wechat: contactWechat,
         contact_consent: true,
         route_json: route,
         travel_date: travelDate,
         duration_days: days,
-        seeking: { description: card.seeking || '不限', gender: '不限', people_min: 1, people_max: 4 }
+        user_male_count: male, user_female_count: female,
+        seeking: { description: card.seeking || '不限', gender: ['不限', '男', '女', '情侣'][p.gender || 0], people_min: pmin, people_max: pmax }
       })
       if (!isCurrent()) return
       if (pr && pr.success) {
@@ -314,6 +340,11 @@ Page({
       if (!this._publishUnloaded) this.setData({ publishing: false })
     }
   },
+
+  // 确认卡上的日期 / 天数 / 人数 / 性别
+  onPubDate(e) { this.setData({ 'pub.date': e.detail.value }) },
+  onPubInput(e) { this.setData({ [`pub.${e.currentTarget.dataset.k}`]: e.detail.value }) },
+  onPubGender(e) { this.setData({ 'pub.gender': Number(e.currentTarget.dataset.i) }) },
 
   // 取消发布
   onCancelPublish() {

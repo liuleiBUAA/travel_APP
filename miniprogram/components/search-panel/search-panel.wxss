@@ -204,3 +204,6 @@
 .sf-row { display: flex; align-items: center; }
 .sf-date { flex: 1; color: var(--c-text); }
 .sf-clear { margin-left: 20rpx; font-size: 26rpx; color: var(--c-text-sub); }
+
+.sp-empty { text-align: center; padding: 10rpx 0 6rpx; }
+.sp-empty-btn { margin-top: 16rpx; }

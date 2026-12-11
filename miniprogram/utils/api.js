@@ -136,6 +136,38 @@ module.exports = {
   listCompanions(limit) {
     return request(`/companions/list?limit=${limit || 20}`)
   },
+  // 全球地名库：选国家 / 某国热门城市 / 输入补全（country 限定在该国）
+  placeCountries(q) {
+    return request(`/places/countries?q=${encodeURIComponent(q || '')}`)
+  },
+  placeHot(country) {
+    return request(`/places/hot?country=${encodeURIComponent(country)}`)
+  },
+  placeSuggest(q, country) {
+    return request(`/places/suggest?q=${encodeURIComponent(q)}&country=${encodeURIComponent(country || '')}`)
+  },
+  // 意见箱 / 留言板
+  listFeedback(kind) {
+    return request(`/feedback${kind ? '?kind=' + kind : ''}`)
+  },
+  createFeedback(data) {
+    return request('/feedback', 'POST', data)
+  },
+  voteFeedback(id) {
+    return request(`/feedback/${id}/vote`, 'POST')
+  },
+  updateFeedback(id, data) {
+    return request(`/feedback/${id}`, 'PUT', data)
+  },
+  logOpen() {
+    return request('/events/open', 'POST')
+  },
+  adminMe() {
+    return request('/admin/me')
+  },
+  adminStats(days) {
+    return request(`/admin/stats?days=${days || 7}`)
+  },
   getClassicRoutes() {
     return cachedRequest('/classic-routes')
   },
@@ -157,6 +189,10 @@ module.exports = {
   },
   getCompanionDetail(id) {
     return request(`/companions/${id}`)
+  },
+  // 发帖人改自己的行程（只传要改的字段）
+  editCompanion(id, data) {
+    return request(`/companions/${id}`, 'PUT', data)
   },
   deleteCompanion(id) {
     return request(`/companions/${id}`, 'DELETE')

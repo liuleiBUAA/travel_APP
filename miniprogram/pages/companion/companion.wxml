@@ -1,13 +1,8 @@
 <view class="container">
-  <!-- 模式切换（与做攻略一致：上方两个药丸 tab，同页切换） -->
-  <view class="card">
-    <view class="card-title">找搭子</view>
-    <view class="mode-list">
-      <view class="mode-btn {{tab === 'publish' ? 'active' : ''}}" bindtap="switchTab" data-tab="publish">📤 发布路线</view>
-      <view class="mode-btn {{tab === 'search' ? 'active' : ''}}" bindtap="switchTab" data-tab="search">🔍 搜搭子</view>
-    </view>
+  <!-- 底部「找搭子」页签：直接是搜搭子；发布单独一页（点下面按钮滑进去），不再左右两个页签挤在一起 -->
+  <view class="cp-publish" bindtap="goPublish" hover-class="cp-hover">
+    <text class="cp-publish-title">📤 发布路线</text>
+    <text class="cp-publish-sub">让同路的搭子来找我 ›</text>
   </view>
-
-  <publish-panel wx:if="{{tab === 'publish'}}" />
-  <search-panel wx:if="{{tab === 'search'}}" />
+  <search-panel />
 </view>

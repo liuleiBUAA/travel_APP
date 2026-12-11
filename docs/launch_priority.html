@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>找搭子 · 推广优先级 + 上线前检查</title>
+<style>
+body{margin:0;background:#f4f8fb;font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;color:#1f2d3d}
+.wrap{width:1080px;margin:0 auto;padding:28px 24px 48px}
+h1{font-size:28px;margin:0 0 8px}h2{font-size:21px;margin:32px 0 12px;padding-left:10px;border-left:5px solid #0ea5c6}
+.ans{background:#fff;border:2px solid #0ea5c6;border-radius:14px;padding:16px 20px;font-size:15.5px;line-height:1.85}
+.ans b{color:#0e8fb8}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:12px;overflow:hidden;font-size:14.5px;box-shadow:0 2px 10px rgba(14,165,198,.08)}
+th{background:#1f3a5f;color:#fff;text-align:left;padding:10px 12px}
+td{padding:11px 12px;border-top:1px solid #eef3f6;vertical-align:top;line-height:1.65}
+.p1 td:first-child{border-left:6px solid #e64a3b}.p2 td:first-child{border-left:6px solid #f59e0b}.p3 td:first-child{border-left:6px solid #0ea5c6}
+.who{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.me{background:#eafaf2;color:#17824f}.you{background:#fff1e6;color:#b25a00}.done{background:#e8eefc;color:#2f55c8}
+.rank{font-size:26px;font-weight:800;color:#0e8fb8;text-align:center}
+.small{font-size:12.5px;color:#7a8a99;margin-top:14px}
+</style></head><body><div class="wrap">
+
+<h1>找搭子 · 先打磨再推，推就集中推一次</h1>
+
+<div class="ans">
+<b>「一击致命」对一半</b>：大面积推广（旅游群红包、小红书、广告）只能推一次——第一次进来的人搜不到搭子、或者看到错图，就不会再来了。<br>
+<b>但不能等到完美</b>：先拿朋友+1–2 个熟群小范围试 1 周，专门找毛病，改完再集中推。<br>
+<b>推的时间点</b>：2027 春节是 2 月 6 日（北京时间），大家提前 4–6 周找搭子 → <b>集中推广定在 2026-12-28 ~ 2027-01-10</b>，之前两周打磨+铺帖。
+</div>
+
+<svg width="1032" height="120" viewBox="0 0 1032 120" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8aa0b4"/></marker></defs>
+<g font-size="15">
+<rect x="0" y="15" width="230" height="90" rx="12" fill="#fdecea" stroke="#e64a3b" stroke-width="2"/><text x="115" y="48" text-anchor="middle" font-weight="700">① 打磨 + 铺帖</text><text x="115" y="72" text-anchor="middle" font-size="13" fill="#556">12-11 ~ 12-20</text><text x="115" y="92" text-anchor="middle" font-size="13" fill="#556">下面检查表全打勾</text>
+<line x1="230" y1="60" x2="266" y2="60" stroke="#8aa0b4" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="270" y="15" width="230" height="90" rx="12" fill="#fff6e6" stroke="#f59e0b" stroke-width="2"/><text x="385" y="48" text-anchor="middle" font-weight="700">② 小范围试用</text><text x="385" y="72" text-anchor="middle" font-size="13" fill="#556">12-21 ~ 12-27</text><text x="385" y="92" text-anchor="middle" font-size="13" fill="#556">朋友 + 1–2 个熟群，只收毛病</text>
+<line x1="500" y1="60" x2="536" y2="60" stroke="#8aa0b4" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="540" y="15" width="230" height="90" rx="12" fill="#e6f6fb" stroke="#0ea5c6" stroke-width="2"/><text x="655" y="48" text-anchor="middle" font-weight="700">③ 春节集中推</text><text x="655" y="72" text-anchor="middle" font-size="13" fill="#556">12-28 ~ 01-10</text><text x="655" y="92" text-anchor="middle" font-size="13" fill="#556">群红包 + 小红书 + 群主</text>
+<line x1="770" y1="60" x2="806" y2="60" stroke="#8aa0b4" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="810" y="15" width="222" height="90" rx="12" fill="#eafaf2" stroke="#2bb673" stroke-width="2"/><text x="921" y="48" text-anchor="middle" font-weight="700">④ 看数加码</text><text x="921" y="72" text-anchor="middle" font-size="13" fill="#556">01-11 起</text><text x="921" y="92" text-anchor="middle" font-size="13" fill="#556">哪个渠道发帖多就加钱</text>
+</g></svg>
+
+<h2>上线前检查表（全打勾才集中推）</h2>
+<table>
+<tr><th style="width:36px">#</th><th style="width:260px">要过的关</th><th>为什么 / 怎么验</th><th style="width:90px">谁做</th></tr>
+<tr class="p1"><td>1</td><td><b>新后端部署 + 新版小程序过审</b></td><td>voice-first 分支已合进 main；不部署后端，选城市、语音找搭子都是坏的</td><td><span class="who you">你</span></td></tr>
+<tr class="p1"><td>2</td><td><b>主推 3 个目的地各 ≥ 20 条真帖</b></td><td>建议 春节 日本 / 泰国 / 新西兰。新人第一次搜「春节 日本」必须刷出一屏人——这是最致命的一条</td><td><span class="who you">你+朋友</span></td></tr>
+<tr class="p1"><td>3</td><td><b>真机走一遍 3 条核心路径</b></td><td>语音说「春节去北海道找搭子」→ 滑卡片；自己写路线发帖；和别人交换微信。任何一步卡住都先别推</td><td><span class="who you">你</span></td></tr>
+<tr class="p1"><td>4</td><td><b>微信后台：类目 + 隐私指引</b></td><td>隐私指引要写上麦克风（语音）、相册（头像/海报）；不写审核会拒或功能被禁用</td><td><span class="who you">你</span></td></tr>
+<tr class="p2"><td>5</td><td><b>订阅消息模板</b>（新搭子提醒）</td><td>后台申请模板，把 ID 填进服务器环境变量 WX_SUBSCRIBE_TEMPLATE_ID；没填提醒发不出去，但不影响发帖</td><td><span class="who you">你</span></td></tr>
+<tr class="p2"><td>6</td><td><b>搜不到时别空白</b></td><td>搜不到时显示「这段时间还没人去，发个帖，有同路的人来了会提醒你」+ 发帖按钮；语音找搭子滑到底也有「用这句话发帖」</td><td><span class="who done">已完成</span></td></tr>
+<tr class="p2"><td>7</td><td><b>管理员账号</b></td><td>服务器环境变量 ADMIN_USER_IDS 填你的 user_id，「我的」页才会出现「运营数据」</td><td><span class="who you">你</span></td></tr>
+<tr class="p3"><td>8</td><td>封面图、城市名、提醒、数据统计</td><td>明信片封面按城市对上；老帖子城市名已统一；新搭子提醒、数据看板已做</td><td><span class="who done">已完成</span></td></tr>
+</table>
+
+<h2>推广优先级（只做前 5 个就够）</h2>
+<table>
+<tr><th style="width:50px">顺序</th><th style="width:200px">做什么</th><th>怎么做</th><th style="width:130px">花费</th></tr>
+<tr class="p1"><td class="rank">1</td><td><b>自己+朋友铺帖</b></td><td>就是检查表第 2 条。真日期真人数，宁少勿假</td><td>0 元</td></tr>
+<tr class="p1"><td class="rank">2</td><td><b>旅游群「发帖红包」</b></td><td>5–10 个出境群发：「春节去日本/泰国的，发个真实行程找搭子，前 100 个发帖的每人一个小红包」。你个人在群里发红包，看截图确认</td><td>几百元</td></tr>
+<tr class="p1"><td class="rank">3</td><td><b>小红书每天 1 篇</b></td><td>「春节北海道 5 天 + 同期找搭子」，配明信片封面和经典路线截图；结尾写「微信搜『小程序名』」，别放二维码</td><td>0 元</td></tr>
+<tr class="p2"><td class="rank">4</td><td><b>按目的地建群</b></td><td>「2027 春节日本搭子群」：群里聊，找人去小程序发帖匹配</td><td>0 元</td></tr>
+<tr class="p2"><td class="rank">5</td><td><b>合作群主</b></td><td>留学生会、滑雪群、潜水群、户外俱乐部：请群主推一次，送会员或小报酬</td><td>几百元/群</td></tr>
+<tr class="p3"><td class="rank">6+</td><td>博主、广告、视频号…</td><td>等主推目的地帖子 ≥ 50 条、看板上搜得到率 ≥ 60% 再做，详见 growth_playbook.html</td><td>—</td></tr>
+</table>
+
+<h2>推完每天看「运营数据」页的 3 个数</h2>
+<table>
+<tr><th style="width:160px">数</th><th>及格线</th><th>不及格怎么办</th></tr>
+<tr class="p1"><td><b>搜得到率</b></td><td>≥ 60%（搜/语音找搭子有结果的次数 ÷ 总次数）</td><td>看「搜了但搜不到」的地名，去那里铺帖</td></tr>
+<tr class="p1"><td><b>交换微信成功</b></td><td>每天都有</td><td>帖子在但没人联系 → 看帖子信息是否太少</td></tr>
+<tr class="p2"><td><b>回访率</b></td><td>≥ 20%（上周来过、这周又来的人 ÷ 上周来过的人）</td><td>哪个渠道来的人不回来，就停那个渠道</td></tr>
+</table>
+<p class="small">红包只奖励「发真实行程」，不奖励「分享」——微信《小程序运营规范》2.5.1 禁止利益诱导分享（2026-12 查阅）。时间均为北京时间。</p>
+</div></body></html>

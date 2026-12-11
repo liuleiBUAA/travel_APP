@@ -21,3 +21,7 @@
   color: #fff;
   border-color: var(--c-primary);
 }
+.cp-publish { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 2rpx solid #e2eef2; border-radius: 24rpx; padding: 26rpx 28rpx; margin-bottom: 20rpx; }
+.cp-hover { opacity: .85; }
+.cp-publish-title { font-size: 30rpx; font-weight: 700; color: #1f2d3d; }
+.cp-publish-sub { font-size: 24rpx; color: #0e8fb8; }

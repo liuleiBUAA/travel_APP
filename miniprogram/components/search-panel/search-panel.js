@@ -277,6 +277,10 @@ Component({
       }
     },
 
+    goPublish() {
+      wx.navigateTo({ url: '/pages/index/index' })
+    },
+
     goToDetail(e) {
       const id = e.currentTarget.dataset.id
       if (id) {

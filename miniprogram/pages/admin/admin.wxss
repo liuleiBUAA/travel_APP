@@ -1,0 +1,15 @@
+.ad-tabs { display: flex; gap: 14rpx; margin-bottom: 20rpx; }
+.ad-tab { font-size: 26rpx; color: #33566b; background: #fff; border: 2rpx solid #e2eef2; border-radius: 999rpx; padding: 10rpx 26rpx; }
+.ad-tab-on { background: linear-gradient(135deg, #22b8d6, #0e8fb8); color: #fff; border-color: transparent; }
+.ad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18rpx; }
+.ad-box { background: #fff; border-radius: 20rpx; padding: 24rpx; box-shadow: 0 4rpx 16rpx rgba(14,165,198,.08); }
+.ad-num { font-size: 48rpx; font-weight: 800; color: #0e8fb8; }
+.ad-label { font-size: 27rpx; font-weight: 600; color: #1f2d3d; margin-top: 4rpx; }
+.ad-sub { font-size: 22rpx; color: #7a8a99; margin-top: 4rpx; }
+.ad-title { font-size: 28rpx; font-weight: 700; color: #1f2d3d; margin: 30rpx 4rpx 14rpx; }
+.ad-row { display: flex; justify-content: space-between; align-items: center; gap: 16rpx; font-size: 26rpx; color: #33566b; padding: 14rpx 0; border-bottom: 1rpx solid #eef3f6; }
+.ad-row:last-child { border-bottom: none; }
+.ad-hint { font-size: 25rpx; color: #7a8a99; padding: 20rpx 0; text-align: center; }
+.ad-fb { flex: 1; min-width: 0; }
+.ad-fb-kind { font-size: 22rpx; color: #0e8fb8; background: #eef6f9; border-radius: 8rpx; padding: 2rpx 10rpx; }
+.ad-btn { font-size: 24rpx; color: #fff; background: #2bb673; border-radius: 999rpx; padding: 8rpx 22rpx; flex-shrink: 0; }

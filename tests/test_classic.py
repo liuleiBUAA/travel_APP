@@ -26,3 +26,10 @@ def test_classic_routes_all_generate(env):
     assert img.status_code == 200 and 'max-age=2592000' in img.headers.get('cache-control', '')   # 图片让手机缓存 30 天
     assert 'max-age' not in client.get('/api/classic-routes').headers.get('cache-control', '')     # 接口数据不加
     assert client.get('/api/classic-routes/nope').status_code == 404
+
+
+def test_country_name_expands_to_classic_route(env):
+    """只写国家名「斐济」时按斐济经典路线排（楠迪+玛玛努卡+亚萨瓦），不再只给一天「游览斐济核心景点」。"""
+    r = main.route_service.generate_from_cities(['斐济'], force_gateway_departure=False)
+    play = [d for d in r['itinerary'] if not d['activity'].startswith(('【到达日】', '【离开日】'))]
+    assert len(play) >= 7 and not any('核心景点' in d['activity'] for d in play)

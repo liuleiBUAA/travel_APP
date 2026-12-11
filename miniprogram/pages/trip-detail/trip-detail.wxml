@@ -3,13 +3,17 @@
 <view class="container">
   <view wx:if="{{loading}}" class="loading"><text>加载中...</text></view>
   <view wx:else class="detail-content">
+    <view wx:if="{{coverUrl}}" class="td-cover-wrap">
+      <image class="td-cover" src="{{coverUrl}}" mode="aspectFill" />
+      <view wx:if="{{detail.cover_label}}" class="td-cover-label">📷 {{detail.cover_label}}</view>
+    </view>
     <view class="card route-card">
       <view class="route-publisher" bindtap="goAuthorProfile">
         <image wx:if="{{detail.author.avatar_url}}" class="publisher-avatar-img" src="{{detail.author.avatar_url}}" mode="aspectFill" />
         <view wx:else class="publisher-avatar">{{detail.user_name ? detail.user_name[0] : '旅'}}</view>
         <view class="publisher-info">
           <view class="publisher-name">{{detail.user_name}} <text wx:if="{{detail.author}}" class="publisher-arrow">›</text></view>
-          <view class="publisher-meta">{{detail.date_window || detail.travel_date}} 出发 · {{detail.duration_days}}天</view>
+          <view class="publisher-meta">{{detail.travel_date}} 出发{{detail.duration_days ? ' · ' + detail.duration_days + '天' : ''}}</view>
           <view wx:if="{{detail.author && (detail.author.budget_level || detail.author.driving || detail.author.good_at_photo || detail.author.accommodation_pref)}}" class="publisher-card-tags">
             <text wx:if="{{detail.author.budget_level}}" class="publisher-card-tag">💰{{detail.author.budget_level}}</text>
             <text wx:if="{{detail.author.good_at_photo}}" class="publisher-card-tag">📷{{detail.author.good_at_photo}}</text>
@@ -36,6 +40,17 @@
         <view class="stat-item"><view class="stat-num">{{route.city_count || route.cities.length}}</view><view class="stat-label">城市</view></view>
         <view wx:if="{{!isCustom}}" class="stat-item"><view class="stat-num">{{detail.duration_days}}</view><view class="stat-label">天数</view></view>
       </view>
+    </view>
+
+    <!-- 行程信息：出发日期等一眼能看到；自己的帖子可以编辑所有选项 -->
+    <view class="card info-card">
+      <view class="info-row"><text class="info-k">🗓 出发日期</text><text class="info-v">{{detail.travel_date}}</text></view>
+      <view wx:if="{{detail.date_window}}" class="info-row"><text class="info-k">↔️ 可出发</text><text class="info-v">{{detail.date_window}}（和别人的时间有重叠就能匹配）</text></view>
+      <view wx:if="{{detail.duration_days}}" class="info-row"><text class="info-k">⏳ 玩几天</text><text class="info-v">{{detail.duration_days}} 天</text></view>
+      <view class="info-row"><text class="info-k">👥 我们</text><text class="info-v">{{detail.user_male_count}} 男 {{detail.user_female_count}} 女</text></view>
+      <view class="info-row"><text class="info-k">🔍 想找</text><text class="info-v">{{detail.seeking.people_min || 1}}-{{detail.seeking.people_max || 2}} 人 · {{detail.seeking.gender === '男' ? '只找男生' : detail.seeking.gender === '女' ? '只找女生' : detail.seeking.gender === '情侣' ? '找情侣' : '男女不限'}}</text></view>
+      <view wx:if="{{detail.travel_pace && detail.travel_pace !== '不限' || detail.transport_mode && detail.transport_mode !== '不限' || detail.accommodation && detail.accommodation !== '不限'}}" class="info-row"><text class="info-k">✨ 偏好</text><text class="info-v">{{detail.travel_pace !== '不限' ? detail.travel_pace + ' ' : ''}}{{detail.transport_mode !== '不限' ? detail.transport_mode + ' ' : ''}}{{detail.accommodation !== '不限' ? detail.accommodation : ''}}</text></view>
+      <view wx:if="{{detailIsMine}}" class="info-edit" bindtap="goEdit">✏️ 编辑行程（日期、人数、城市、偏好都能改）›</view>
     </view>
 
     <view class="card team-card">

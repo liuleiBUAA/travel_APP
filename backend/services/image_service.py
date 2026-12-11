@@ -39,6 +39,13 @@ class ImageIndex:
                         "_folder": country,
                     }))
         self._entries.sort(key=lambda e: -len(e[0]))
+        # 城市封面（明信片机位，如 盖朗厄尔=七姐妹瀑布、斯塔万格=布道石）：搭子卡片背景用
+        self._city_covers = {}
+        cover_manifest = IMAGES_DIR / "城市封面" / "manifest.json"
+        if cover_manifest.exists():
+            for m in json.load(open(cover_manifest, encoding="utf-8")):
+                if m.get("status") == "ok":
+                    self._city_covers[m["city"]] = {"url": f"{URL_PREFIX}/城市封面/{m['local']}", "spot": m.get("spot", "")}
         print(f"✅ [ImageIndex] 已加载 {len(self._entries)} 张景点图片")
 
     def images_for(self, name: str, limit: int = 6) -> List[Dict]:
@@ -53,6 +60,10 @@ class ImageIndex:
                 if len(result) >= limit:
                     break
         return result
+
+    def city_cover(self, city: str):
+        """城市明信片封面 {url, spot}；没有返回 None。"""
+        return self._city_covers.get(city)
 
     def first_image(self, name: str):
         """取该景点的首图（城市页景点目录缩略图用），无则返回 None。"""

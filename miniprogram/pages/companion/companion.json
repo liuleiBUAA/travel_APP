@@ -3,7 +3,6 @@
   "navigationBarBackgroundColor": "#e8f5fb",
   "navigationBarTextStyle": "black",
   "usingComponents": {
-    "publish-panel": "/components/publish-panel/publish-panel",
     "search-panel": "/components/search-panel/search-panel"
   }
 }

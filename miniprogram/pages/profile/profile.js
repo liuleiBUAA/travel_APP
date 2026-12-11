@@ -29,6 +29,7 @@ Page({
       const u = app.globalData.userInfo
       this.setData({ isLoggedIn: true, userInfo: u, userId: u.user_id || '' })
       this.loadCard()
+      this.checkAdmin()
       return
     }
     const token = wx.getStorageSync('token')
@@ -198,5 +199,19 @@ Page({
   goMembership() {
     wx.navigateTo({ url: '/pages/membership/membership' })
   },
+  goAdmin() {
+    wx.navigateTo({ url: '/pages/admin/admin' })
+  },
+
+  checkAdmin() {
+    if (this._adminChecked) return
+    this._adminChecked = true
+    api.adminMe().then(r => this.setData({ isAdmin: !!(r && r.is_admin) })).catch(() => {})
+  },
+
+  goFeedback() {
+    wx.navigateTo({ url: '/pages/feedback/feedback' })
+  },
+
   goSettings() { wx.showToast({ title: '功能开发中', icon: 'none' }) },
 })

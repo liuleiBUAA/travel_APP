@@ -1,0 +1,30 @@
+<view class="card">
+  <view class="card-title">🌍 去哪个国家？</view>
+  <view class="pp-chips">
+    <view wx:for="{{hotCountries}}" wx:key="cc" class="pp-chip {{country && country.zh === item.zh ? 'pp-on' : ''}}" bindtap="pickCountry" data-c="{{item}}">{{item.zh}}</view>
+  </view>
+  <input class="form-input pp-input" placeholder="🔍 搜其他国家，如：葡萄牙" value="{{countryQuery}}" bindinput="onCountryInput" />
+  <view wx:if="{{countrySugs.length}}" class="pp-sugs">
+    <view wx:for="{{countrySugs}}" wx:key="cc" class="pp-sug" bindtap="pickCountry" data-c="{{item}}">🌍 {{item.zh}}<text class="pp-sub">{{item.region}}</text></view>
+  </view>
+  <view wx:elif="{{countryQuery}}" class="pp-none">没找到「{{countryQuery}}」这个国家</view>
+  <view wx:if="{{country}}" class="pp-picked">已选国家：<text class="pp-picked-name">{{country.zh}}</text></view>
+</view>
+
+<view class="card">
+  <view class="card-title">📍 去哪些城市？<text class="pp-title-sub">{{country ? country.zh + '热门，可多选' : '不选国家也行，直接输入城市'}}</text></view>
+  <view wx:if="{{hotCities.length}}" class="pp-chips">
+    <view wx:for="{{hotCities}}" wx:key="zh" class="pp-chip {{selected.indexOf(item.zh) > -1 ? 'pp-on' : ''}}" bindtap="toggleCity" data-name="{{item.zh}}">{{item.zh}}</view>
+  </view>
+  <input class="form-input pp-input" placeholder="🔍 {{country ? '搜' + country.zh + '的其他城市，如：福冈' : '输入城市，如：福冈、由布院'}}" value="{{cityQuery}}" bindinput="onCityInput" />
+  <view wx:if="{{citySugs.length}}" class="pp-sugs">
+    <view wx:for="{{citySugs}}" wx:key="zh" class="pp-sug" bindtap="pickSug" data-it="{{item}}">📍 {{item.zh}}<text class="pp-sub">{{item.sub}}</text></view>
+  </view>
+  <view wx:elif="{{cityQuery}}" class="pp-none">没找到「{{cityQuery}}」，换个叫法试试（如：福冈 / 福岡），或 <text class="pp-link" bindtap="goFeedback">告诉我们加上 ›</text></view>
+
+  <view class="pp-sel-label">已选城市（可以多选、跨国家选；别人按这些城市搜到你）</view>
+  <view class="pp-chips">
+    <view wx:if="{{!selected.length}}" class="pp-none">{{country ? '还没选城市——只选了国家也能发，别人搜「' + country.zh + '」能找到你' : '还没选城市'}}</view>
+    <view wx:for="{{selected}}" wx:key="*this" class="pp-tag">{{index + 1}}. {{item}}<text class="pp-x" catchtap="removeCity" data-name="{{item}}">×</text></view>
+  </view>
+</view>
