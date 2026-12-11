@@ -723,6 +723,13 @@ async def publish_companion(request: CompanionPublishRequest, current_user: User
         db.commit()
         db.refresh(companion)
 
+        # 新搭子提醒：通知同期同城（或附近）的帖子主人。提醒失败不影响发帖，只记日志
+        try:
+            from services.buddy_alert import alert_matching_owners
+            alert_matching_owners(db, companion)
+        except Exception as e:
+            print(f"⚠️ 新搭子提醒失败（帖子已发布成功）: {e}")
+
         return {
             "success": True,
             "companion_id": companion.id,

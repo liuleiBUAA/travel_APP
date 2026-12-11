@@ -239,3 +239,30 @@ def test_backfill_old_post_city_names(env):
     assert migrate(database.engine) == 1 and migrate(database.engine) == 0      # 幂等
     with factory() as db:
         assert db.query(models.Companion).first().cities == '福岡,福冈'
+
+
+def test_new_post_alerts_matching_owners(env, monkeypatch):
+    """有人发了同期去别府（离福冈近）的帖 → 给发福冈帖、点过允许的人推提醒；去巴黎的、时间对不上的不推。"""
+    from datetime import date, timedelta
+    from services import notify_service
+    client, _, auth, _ = env
+    sent = []
+    monkeypatch.setenv('WX_SUBSCRIBE_TEMPLATE_ID', 'tmpl')
+    monkeypatch.setattr(notify_service, '_send', lambda openid, tmpl, text, page: sent.append((openid, text, page)))
+    monkeypatch.setattr(notify_service.threading, 'Thread',
+                        lambda target, args, daemon: type('T', (), {'start': lambda self: target(*args)})())
+    d = date.today() + timedelta(days=40)
+    def pub(uid, cities, when):
+        body = {'route_json': {'cities': cities, 'itinerary': []}, 'travel_date': when.isoformat(), 'duration_days': 5,
+                'contact_wechat': 'wx', 'contact_consent': True}
+        return client.post('/api/companions/publish', json=body, headers=auth(uid)).json()['companion_id']
+    pub(2, ['福冈'], d); pub(3, ['巴黎'], d); pub(4, ['福冈'], d + timedelta(days=60))
+    import database, models
+    with database.SessionLocal() as db:
+        for uid in (2, 3, 4):
+            notify_service.add_credit(db, uid)
+            u = db.get(models.User, uid)
+            u.openid = u.openid or f'openid{uid}'
+        db.commit()
+    new_id = pub(5, ['别府'], d)
+    assert len(sent) == 1 and sent[0][0] == 'test2' and '别府' in sent[0][1] and str(new_id) in sent[0][2]
