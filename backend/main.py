@@ -669,6 +669,8 @@ async def publish_companion(request: CompanionPublishRequest, current_user: User
         norm_cities = normalize_cities(cities_list)
         search_names = list(cities_list) + [c for c in norm_cities if c not in cities_list]
         cities_str = ','.join(search_names) if search_names else ''
+        from migrate_place_names import standardize
+        cities_str = standardize(cities_str, '')     # 追加地名库标准名（福岡→福冈），匹配更稳
 
         # 自定义帖校验：必须有地点，且文字/图片至少填一个
         if route_type == 'custom':
@@ -2056,7 +2058,8 @@ def edit_companion(
             if r.country:
                 route["country"] = r.country
             norm = normalize_cities(cities)
-            c.cities = ",".join(list(cities) + [x for x in norm if x not in cities])
+            from migrate_place_names import standardize
+            c.cities = standardize(",".join(list(cities) + [x for x in norm if x not in cities]), "")
         if r.custom_title is not None:
             if not r.custom_title.strip():
                 raise HTTPException(400, "标题不能为空")

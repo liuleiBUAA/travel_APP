@@ -224,3 +224,18 @@ def test_voice_find_filters_by_composition_and_publish_card_prefilled(env, monke
     r = say('publish_route', male_count=1, female_count=1, people_min=1, people_max=2, gender='不限', travel_date='08-08')
     assert r['action'] == 'confirm_publish'
     assert (r['data']['male_count'], r['data']['female_count'], r['data']['people_max'], r['data']['travel_date']) == (1, 1, 2, '08-08')
+
+
+def test_backfill_old_post_city_names(env):
+    """老帖子城市写成「福岡」「🔄 黄石大提顿环线」：启动迁移后补上标准名，搜「福冈」「黄石」都能搜到。"""
+    from datetime import date, timedelta
+    import database, models
+    from migrate_place_names import migrate
+    _, factory, _, _ = env
+    with factory() as db:
+        db.add(models.Companion(user_id='2', user_name='u', route_json='{"cities":["福岡"]}', cities='福岡',
+                                travel_date=date.today() + timedelta(days=30), duration_days=3, seeking='{}'))
+        db.commit()
+    assert migrate(database.engine) == 1 and migrate(database.engine) == 0      # 幂等
+    with factory() as db:
+        assert db.query(models.Companion).first().cities == '福岡,福冈'
