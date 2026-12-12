@@ -402,6 +402,11 @@ class TravelEngine:
         best_score, best_total = 99.0, 99.0
         best_leg1, best_leg2, best_hub = None, None, None
 
+        # 有到枢纽交通数据的优先；没数据的那段按 0 小时算会选出「索伦托→罗马(0.00h)」这种绕路
+        has_e1 = [h for h in hubs1 if self._lookup_edge(c1, h) or self._lookup_edge(raw_c1, h)]
+        if any(self._lookup_edge(h, c2) for h in has_e1):
+            hubs1 = has_e1
+
         for hub in hubs1:
             e1 = self._lookup_edge(c1, hub) or self._lookup_edge(raw_c1, hub)
             e2 = self._lookup_edge(hub, c2)

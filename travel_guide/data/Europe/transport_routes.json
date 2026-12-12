@@ -5785,7 +5785,8 @@
     "train_time_hours": null,
     "flight_time_hours": 0.89,
     "flight_frequency_per_day": 8,
-    "is_nonstop": true
+    "is_nonstop": true,
+    "note": "那不勒斯直飞巴勒莫约1小时；也可坐夜班渡轮约10小时"
   },
   "巴勒莫->那不勒斯": {
     "distance_km": 314.5,
@@ -7334,5 +7335,14 @@
     "flight_time_hours": 1.0,
     "drive_time_hours": 7.0,
     "note": "特罗姆瑟飞斯沃尔韦尔/经博德转约1~2小时；自驾约7小时（冬季雪路）"
+  },
+  "索伦托->那不勒斯": {
+    "distance_km": 48,
+    "drive_time_hours": 1.2,
+    "train_time_hours": 1.1,
+    "flight_time_hours": null,
+    "flight_frequency_per_day": null,
+    "is_nonstop": true,
+    "note": "环维苏威火车约1小时5分，或SITA大巴"
   }
 }
