@@ -1,28 +1,30 @@
-<!-- 搜索搭子 -->
+<!-- 搜索搭子：选一个城市（必须是城市库里的）+ 出发日期 -->
 <view class="card">
   <view class="card-title">搜索搭子</view>
   <view class="form-group">
-    <view class="form-label">输入目的地关键词（城市/国家）</view>
-    <view class="search-bar">
-      <input class="form-input search-input" placeholder="例如：日本、巴黎、意大利" value="{{searchKeyword}}" bindinput="onSearchInput" bindconfirm="doSearch" />
-      <button class="btn-search" bindtap="doSearch">搜索</button>
-    </view>
+    <view class="form-label">去哪个城市</view>
+    <view wx:if="{{searchCity}}" class="sp-city-chip">📍 {{searchCity}}<text wx:if="{{searchCitySub}}" class="sp-city-sub">{{searchCitySub}}</text><text class="sp-city-x" bindtap="clearCity">✕</text></view>
+    <block wx:else>
+      <input class="form-input" placeholder="输入城市名，从下拉里选一个，如：大阪" value="{{cityQuery}}" bindinput="onCityInput" />
+      <view wx:if="{{citySugs.length}}" class="sp-sugs">
+        <view wx:for="{{citySugs}}" wx:key="zh" class="sp-sug" bindtap="pickCity" data-it="{{item}}">{{item.zh}}<text class="sp-city-sub">{{item.sub}}</text></view>
+      </view>
+      <view wx:elif="{{cityQuery && sugDone}}" class="form-hint">城市库里没找到「{{cityQuery}}」，换个写法试试</view>
+    </block>
   </view>
   <view class="form-group">
-    <view class="form-label">出发日期（可选）</view>
-    <view class="sf-row">
-      <picker mode="date" value="{{searchDate}}" start="{{todayStr}}" bindchange="onSearchDate">
-        <view class="form-input sf-date">{{searchDate || '不限日期'}}</view>
-      </picker>
-      <view wx:if="{{searchDate}}" class="sf-clear" bindtap="clearSearchDate">清除</view>
-    </view>
+    <view class="form-label">出发日期</view>
+    <picker mode="date" value="{{searchDate}}" start="{{todayStr}}" bindchange="onSearchDate">
+      <view class="form-input sf-date">{{searchDate || '选择出发日期'}}</view>
+    </picker>
     <view wx:if="{{searchDate}}" class="win-box">
       <view class="win-row"><text class="win-label">最多提前 {{searchBefore}} 天</text><slider min="0" max="30" value="{{searchBefore}}" block-size="20" activeColor="#0ea5c6" bindchanging="onWinSlide" bindchange="onWinSlideSearch" data-field="searchBefore" /></view>
       <view class="win-row"><text class="win-label">最多推后 {{searchAfter}} 天</text><slider min="0" max="30" value="{{searchAfter}}" block-size="20" activeColor="#0ea5c6" bindchanging="onWinSlide" bindchange="onWinSlideSearch" data-field="searchAfter" /></view>
       <view class="win-sum">我能出发：{{searchWinText}}（和帖子的时间有重叠就显示）</view>
     </view>
-    <view class="form-hint">只显示还缺人的行程，已成团和已出发的不显示</view>
+    <view class="form-hint">同城、附近城市的帖子都会搜出来；只显示还缺人的行程</view>
   </view>
+  <button class="btn-primary" bindtap="doSearch">搜索</button>
   <view wx:if="{{searchLoading}}" class="loading-text">搜索中...</view>
   <view wx:if="{{searchResults.length > 0}}" class="search-result-hint">找到 {{searchResults.length}} 条相关路线</view>
   <view wx:for="{{searchResults}}" wx:key="companion_id" class="match-card" bindtap="goToDetail" data-id="{{item.companion_id}}">
@@ -34,167 +36,15 @@
     <view class="match-cities">
       <view wx:for="{{item.route.cities}}" wx:for-item="city" wx:key="*this" class="city-badge">{{city}}</view>
     </view>
+    <view wx:if="{{item.match_reason}}" class="match-info"><text>{{item.match_reason}}</text></view>
     <view class="match-info">
       <text>{{item.current_people || '未知'}} · {{item.transport_mode || '不限'}} · {{item.budget_level || '经济'}}</text>
     </view>
     <view wx:if="{{item.like_count}}" class="social-summary">❤️{{item.like_count}}</view>
   </view>
-  <view wx:if="{{searchDone && searchResults.length === 0}}" class="hint-text">未找到相关路线，换个关键词试试</view>
-</view>
-
-<!-- 匹配条件 -->
-<view class="card">
-  <!-- 模糊/精确 切换 -->
-  <view class="match-seg">
-    <view class="match-seg-item {{matchMode === 'fuzzy' ? 'active' : ''}}" bindtap="switchMatchMode" data-mode="fuzzy">🔍 模糊匹配</view>
-    <view class="match-seg-item {{matchMode === 'precise' ? 'active' : ''}}" bindtap="switchMatchMode" data-mode="precise">🎯 精确匹配</view>
-  </view>
-  <view wx:if="{{matchMode === 'fuzzy'}}" class="match-seg-hint">只按「时间 + 地点」找，宽松快速。先看看有谁同期同地。</view>
-  <view wx:else class="pay-banner">💎 精确匹配可叠加消费习惯、是否会拍照、是否开车等偏好，找到更合拍的搭子。（未来付费功能，现阶段免费体验）</view>
-
-  <view class="form-group">
-    <view class="form-label">你的路线</view>
-    <view class="tags-wrap">
-      <view wx:if="{{selectedCities.length === 0}}" class="hint-text">请先在「发布行程」页选择城市</view>
-      <view wx:for="{{selectedCities}}" wx:key="*this" class="tag">{{item}}</view>
-    </view>
-  </view>
-
-  <view class="form-group">
-    <view class="form-label">出发日期</view>
-    <picker mode="date" value="{{matchDate}}" start="{{todayStr}}" bindchange="onDateChange">
-      <view class="form-input">{{matchDate}}</view>
-    </picker>
-  </view>
-
-  <view class="form-group">
-    <view class="form-label">出发时间可以浮动</view>
-    <view class="win-box">
-      <view class="win-row"><text class="win-label">最多提前 {{matchBefore}} 天</text><slider min="0" max="30" value="{{matchBefore}}" block-size="20" activeColor="#0ea5c6" bindchanging="onWinSlide" bindchange="onWinSlide" data-field="matchBefore" /></view>
-      <view class="win-row"><text class="win-label">最多推后 {{matchAfter}} 天</text><slider min="0" max="30" value="{{matchAfter}}" block-size="20" activeColor="#0ea5c6" bindchanging="onWinSlide" bindchange="onWinSlide" data-field="matchAfter" /></view>
-      <view class="win-sum">我能出发：{{matchWinText}}</view>
-    </view>
-  </view>
-
-  <!-- 偏好筛选：仅精确匹配模式展开 -->
-  <block wx:if="{{matchMode === 'precise'}}">
-  <view class="form-group">
-    <view class="form-label">找搭子人数（可选）</view>
-    <view class="row" style="display:flex;align-items:center;gap:8rpx;">
-      <input class="form-input" style="width:35%;" type="number" value="{{peopleMin}}" bindinput="onMatchInput" data-field="peopleMin" placeholder="最少" />
-      <text>-</text>
-      <input class="form-input" style="width:35%;" type="number" value="{{peopleMax}}" bindinput="onMatchInput" data-field="peopleMax" placeholder="最多" />
-      <text>人</text>
-    </view>
-  </view>
-
-  <view class="form-group">
-    <view class="form-label">性别要求（可选）</view>
-    <picker range="{{genderOptions}}" value="{{genderIndex}}" bindchange="onPickerChange" data-field="genderIndex">
-      <view class="form-input">{{genderOptions[genderIndex]}}</view>
-    </picker>
-  </view>
-
-  <view class="form-group">
-    <view class="form-label">交通方式（可选）</view>
-    <picker range="{{transportOptions}}" value="{{transportIndex}}" bindchange="onPickerChange" data-field="transportIndex">
-      <view class="form-input">{{transportOptions[transportIndex]}}</view>
-    </picker>
-  </view>
-
-  <view class="form-group">
-    <view class="form-label">住宿安排（可选）</view>
-    <picker range="{{accommodationOptions}}" value="{{accommodationIndex}}" bindchange="onPickerChange" data-field="accommodationIndex">
-      <view class="form-input">{{accommodationOptions[accommodationIndex]}}</view>
-    </picker>
-  </view>
-
-  <view class="form-group">
-    <view class="form-label">旅游节奏（可选）</view>
-    <picker range="{{paceOptions}}" value="{{paceIndex}}" bindchange="onPickerChange" data-field="paceIndex">
-      <view class="form-input">{{paceOptions[paceIndex]}}</view>
-    </picker>
-  </view>
-
-  <view class="form-group">
-    <view class="form-label">消费水平（可选，多选）</view>
-    <view class="checkbox-group">
-      <checkbox-group wx:for="{{budgetOptions}}" wx:key="*this" bindchange="toggleBudget" data-value="{{item}}">
-        <label class="checkbox-item">
-          <checkbox value="{{item}}" />
-          <text>{{item}}</text>
-        </label>
-      </checkbox-group>
-    </view>
-  </view>
-
-  <view class="form-group">
-    <view class="form-label">拍照技能（可选）</view>
-    <picker range="{{photoOptions}}" value="{{photoIndex}}" bindchange="onPickerChange" data-field="photoIndex">
-      <view class="form-input">{{photoOptions[photoIndex]}}</view>
-    </picker>
-  </view>
-
-  <view class="form-group">
-    <view class="form-label">你们的组成（可选）</view>
-    <view class="row" style="display:flex;align-items:center;gap:8rpx;">
-      <input class="form-input" style="width:35%;" type="number" value="{{userMaleCount}}" bindinput="onMatchInput" data-field="userMaleCount" placeholder="男生" />
-      <text>男</text>
-      <input class="form-input" style="width:35%;" type="number" value="{{userFemaleCount}}" bindinput="onMatchInput" data-field="userFemaleCount" placeholder="女生" />
-      <text>女</text>
-    </view>
-  </view>
-  </block>
-
-  <button class="btn-secondary" bindtap="startMatch">{{matchMode === 'precise' ? '开始精确匹配' : '开始匹配'}}</button>
-</view>
-
-<!-- 加载中 -->
-<view wx:if="{{loading}}" class="loading-text">正在匹配...</view>
-
-<!-- 匹配结果 -->
-<view wx:if="{{matchCount >= 0 && !loading}}" class="card">
-  <view class="card-title">匹配结果（{{matchCount}}人）</view>
-
-  <view wx:if="{{matches.length === 0}}" class="sp-empty">
-    <view class="hint-text">这段时间还没人去，发个帖，有同路的人来了会提醒你</view>
+  <view wx:if="{{searchDone && searchResults.length === 0}}" class="sp-empty">
+    <view class="hint-text">这段时间还没人去{{searchCity}}，发个帖，有同路的人来了会提醒你</view>
     <button class="btn-primary sp-empty-btn" bindtap="goPublish">发个帖找搭子</button>
-  </view>
-
-  <view wx:for="{{matches}}" wx:key="companion_id" class="match-card" bindtap="goToDetail" data-id="{{item.companion_id}}">
-    <view class="match-header">
-      <view class="match-user">{{item.user_name || '匿名'}}</view>
-      <view class="match-score">{{item.match_score_pct || 0}}%</view>
-    </view>
-    <view class="match-team-row"><text class="team-tag team-{{item.team_status}}">{{item.team_status_text}}{{item.team_status === 'recruiting' ? ' · 缺' + item.missing_count + '人' : ''}}</text><text wx:if="{{item.is_hot}}" class="hot-tag">🔥热门</text></view>
-
-    <view class="match-date">{{item.travel_date || '待定'}} · {{item.duration_days || 0}}天</view>
-
-    <view class="match-cities">
-      <view wx:for="{{item.route.cities}}" wx:for-item="city" wx:key="*this" class="city-badge">{{city}}</view>
-    </view>
-
-    <view class="match-info">
-      <text>{{item.user_male_count || 0}}男{{item.user_female_count || 0}}女 · 找{{item.seeking.people_min || 1}}-{{item.seeking.people_max || 2}}人 · {{item.seeking.gender || '不限'}}</text>
-      <view class="match-info-text">{{item.transport_mode || '不限'}} · {{item.accommodation || '不限'}} · {{item.budget_level || '经济'}} · ⏱{{item.travel_pace || '不限'}}</view>
-    </view>
-
-    <view class="match-scores">
-      <view class="score-item">
-        <view class="score-bar" style="width: {{(item.similarity_score || 0) * 100}}%"></view>
-        <text>路线 {{item.similarity_score_pct || 0}}%</text>
-      </view>
-      <view class="score-item">
-        <view class="score-bar time" style="width: {{(item.time_score || 0) * 100}}%"></view>
-        <text>时间 {{item.time_score_pct || 0}}%</text>
-      </view>
-      <view class="score-item">
-        <view class="score-bar pref" style="width: {{(item.preference_score || 0) * 100}}%"></view>
-        <text>偏好 {{item.preference_score_pct || 0}}%</text>
-      </view>
-    </view>
-
-    <view wx:if="{{item.like_count}}" class="social-summary">❤️{{item.like_count}}</view>
   </view>
 </view>
 
