@@ -33,19 +33,19 @@
     "itinerary": [
       {
         "day": "Day 1",
-        "activity": "Bad Ischl → 戈绍湖、哈尔施塔特游览",
+        "activity": "巴德伊舍 → 戈绍湖、哈尔施塔特游览",
         "stay": "Bad Ischl",
         "transport": "🚗 自驾"
       },
       {
         "day": "Day 2",
-        "activity": "Bad Ischl → 圣沃尔夫冈（1h自驾）→ 游船、小镇漫步 → 返回 Bad Ischl",
+        "activity": "巴德伊舍 → 圣沃尔夫冈（1h自驾）→ 游船、小镇漫步 → 返回 巴德伊舍",
         "stay": "Bad Ischl",
         "transport": "🚗 自驾"
       },
       {
         "day": "Day 3",
-        "activity": "Bad Ischl 查漏补缺，根据下一站选择出发方向",
+        "activity": "巴德伊舍 查漏补缺，根据下一站选择出发方向",
         "stay": "Bad Ischl",
         "transport": "🚗 自驾",
         "options": [
