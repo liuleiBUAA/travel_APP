@@ -35,15 +35,9 @@
       },
       {
         "day": "Day 6",
-        "activity": "盖朗厄尔峡湾缩影：奥勒松、盖朗厄尔峡湾、精灵之路",
+        "activity": "盖朗厄尔峡湾缩影：盖朗厄尔峡湾游船、精灵之路，傍晚到奥勒松",
         "transport": "🚌 巴士+游船",
-        "stay": "盖朗厄尔"
-      },
-      {
-        "day": "Day 7",
-        "activity": "飞奥斯陆，返程",
-        "transport": "✈️ 飞机",
-        "stay": "奥斯陆"
+        "stay": "奥勒松"
       }
     ],
     "tags": {
@@ -58,27 +52,21 @@
     "itinerary": [
       {
         "day": "Day 1",
-        "activity": "抵达罗弗敦群岛，入住渔村小屋（Rorbuer）",
-        "transport": "✈️ 飞机/🚗 自驾",
-        "stay": "罗弗敦"
+        "activity": "南部：雷纳Reine、Hamnøy桥头、O村，徒步Reinebringen",
+        "transport": "🚗 自驾",
+        "stay": "雷纳"
       },
       {
         "day": "Day 2",
-        "activity": "南部：雷纳Reine、Hamnøy桥头、O村，徒步Reinebringen",
+        "activity": "北部：斯沃尔韦尔、特罗洛峡湾、Ramberg海滩",
         "transport": "🚗 自驾",
-        "stay": "罗弗敦"
+        "stay": "斯沃尔韦尔"
       },
       {
         "day": "Day 3",
-        "activity": "北部：斯沃尔韦尔、特罗洛峡湾、Ramberg海滩",
-        "transport": "🚗 自驾",
-        "stay": "罗弗敦"
-      },
-      {
-        "day": "Day 4",
         "activity": "午夜阳光摄影/查漏补缺，离开",
         "transport": "🚗 自驾",
-        "stay": "罗弗敦"
+        "stay": "斯沃尔韦尔"
       }
     ],
     "tags": {
@@ -293,31 +281,31 @@
         "day": "Day 1",
         "activity": "斯沃尔韦尔港口、亨宁斯韦尔渔村和海上足球场，入住渔村小屋（Rorbuer）",
         "transport": "🚗 自驾",
-        "stay": "罗弗敦"
+        "stay": "斯沃尔韦尔"
       },
       {
         "day": "Day 2",
         "activity": "南部：雷纳Reine、Hamnøy桥头、Sakrisøy黄房子拍雪山渔村，冬天不爬Reinebringen（结冰危险）",
         "transport": "🚗 自驾",
-        "stay": "罗弗敦"
+        "stay": "雷纳"
       },
       {
         "day": "Day 3",
         "activity": "Uttakleiv、Haukland海滩、Ramberg白沙滩，晚上在海边等极光",
         "transport": "🚗 自驾",
-        "stay": "罗弗敦"
+        "stay": "雷纳"
       },
       {
         "day": "Day 4",
         "activity": "维京博物馆（Lofotr）、Å村鳕鱼干架子，晚上追极光",
         "transport": "🚗 自驾",
-        "stay": "罗弗敦"
+        "stay": "雷纳"
       },
       {
         "day": "Day 5",
         "activity": "查漏补缺，离开",
         "transport": "🚗 自驾",
-        "stay": "罗弗敦"
+        "stay": "雷纳"
       }
     ],
     "tags": {

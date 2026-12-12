@@ -7344,5 +7344,15 @@
     "flight_frequency_per_day": null,
     "is_nonstop": true,
     "note": "环维苏威火车约1小时5分，或SITA大巴"
+  },
+  "奥勒松->挪威·罗弗敦群岛自驾": {
+    "distance_km": 900,
+    "drive_time_hours": null,
+    "train_time_hours": null,
+    "flight_time_hours": 2.5,
+    "flight_frequency_per_day": 3,
+    "is_nonstop": false,
+    "same_day": true,
+    "note": "盖朗厄尔开车到奥勒松机场约2.5小时；奥勒松飞莱克内斯或斯沃尔韦尔，一般在博德转机，飞行约2.5小时"
   }
 }

@@ -4134,5 +4134,19 @@
     "distance_km": 2300,
     "flight_time_hours": 3.5,
     "note": "西雅图—安克雷奇直飞约3.5小时"
+  },
+  "瀑布城->多伦多": {
+    "distance_km": 130,
+    "drive_time_hours": 1.5,
+    "train_time_hours": null,
+    "flight_time_hours": null,
+    "note": "尼亚加拉瀑布城开车回多伦多约1.5小时"
+  },
+  "班夫->卡尔加里": {
+    "distance_km": 128,
+    "drive_time_hours": 1.5,
+    "train_time_hours": null,
+    "flight_time_hours": null,
+    "note": "班夫开车到卡尔加里机场约1.5小时"
   }
 }

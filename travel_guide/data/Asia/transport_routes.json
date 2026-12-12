@@ -147,11 +147,13 @@
   },
   "新加坡->马六甲": {
     "drive_time_hours": 3.8,
-    "note": "大巴约3.5-4小时"
+    "note": "大巴约3.5-4小时",
+    "bus": true
   },
   "吉隆坡->马六甲": {
     "drive_time_hours": 2.0,
-    "note": "包车或大巴"
+    "note": "大巴约2小时，也可包车",
+    "bus": true
   },
   "吉隆坡->槟城": {
     "flight_time_hours": 1.0,

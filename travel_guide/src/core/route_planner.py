@@ -252,6 +252,8 @@ class TravelEngine:
                 return f"⛴ {route_label}渡轮约 {t['train']}h"
             return f"🚆 {route_label}火车约 {t['train']}h" if t['train'] else f"🚆 {route_label}火车 -h"
         elif abs(real_min_t - drive_t) < 0.01 or (drive_t < 99 and real_min_t <= drive_t * 1.01):
+            if t.get('bus') and t['drive']:
+                return f"🚌 {route_label}大巴约 {t['drive']}h"
             return f"🚗 {route_label}自驾约 {t['drive']}h" if t['drive'] else f"🚗 {route_label}自驾 -h"
         elif flight_t < 99:
             return f"✈️ {route_label}飞机约 {flight_actual:.2f}h（{flight_t:.2f}h飞行 + {OVERHEAD_TXT}）"
@@ -279,6 +281,8 @@ class TravelEngine:
                 return f"⛴ {route_label}渡轮 {t['train']}h"
             return f"🚆 {route_label}火车 {t['train']}h" if t['train'] else f"🚆 {route_label}火车 -h"
         elif abs(real_min_t - drive_t) < 0.01 or (drive_t < 99 and real_min_t <= drive_t * 1.01):
+            if t.get('bus') and t['drive']:
+                return f"🚌 {route_label}大巴 {t['drive']}h"
             return f"🚗 {route_label}自驾 {t['drive']}h" if t['drive'] else f"🚗 {route_label}自驾 -h"
         elif flight_t < 99:
             return f"✈️ {route_label}飞机 {flight_actual:.2f}h（{flight_t:.2f}h飞行 + {OVERHEAD_TXT}）"
@@ -302,6 +306,8 @@ class TravelEngine:
                              "drive": edge.get("drive_time_hours"),
                              "flight": edge.get("flight_time_hours"),
                              "ferry": edge.get("_ferry", False),
+                             "same_day": edge.get("same_day", False),
+                             "bus": edge.get("bus", False),
                              "note": edge.get("note", "")}
             if direct_min_t <= self.same_day_max_hours:
                 return direct_result
@@ -629,11 +635,14 @@ class TravelEngine:
         # 3. 添加到达日和离开日
         self._add_arrival_departure(itinerary, nodes, node_exit_city, threshold)
 
-        # 4. 重新编号
+        # 4. 片区/套餐名（如「挪威·南部峡湾经典」「北岛」）换成具体住的城市
+        self._apply_display_names(itinerary)
+
+        # 5. 重新编号
         for i, item in enumerate(itinerary):
             item['day'] = i
 
-        # 5. 输出 MD + CSV
+        # 6. 输出 MD + CSV
         return self._save_output(name, nodes, itinerary, region)
 
     def _optimize_node_order(self, raw_nodes, start_node, end_node, force_order):
@@ -867,7 +876,8 @@ class TravelEngine:
         t = self.get_transport(prev_node, node, orig_c1=orig_prev)
         real_min_t = self._calc_real_min_time(t, threshold)
 
-        if real_min_t > threshold and real_min_t != 99.0:
+        # same_day：交通数据里标了「玩完当天傍晚走」（如盖朗厄尔玩完从奥勒松飞罗弗敦），不单独占一整天
+        if real_min_t > threshold and real_min_t != 99.0 and not t.get("same_day"):
             desc = self._format_transport_str(t, real_min_t, prev_node, node)
             itinerary.append({"day": day, "city": f"{prev_node} ➔ {node}",
                               "activity": "【跨城大交通】全天移动及办理入住",
@@ -894,6 +904,28 @@ class TravelEngine:
                 day += 1
 
         return day
+
+    def _apply_display_names(self, itinerary):
+        """只改展示文字，不影响前面的交通查找。对照表在 config/display_names.json。"""
+        names = (load_json(os.path.join(self.base_dir, "config/display_names.json")) or {}).get("names", {})
+        if not names:
+            return
+        keys = sorted(names, key=len, reverse=True)  # 长的先换，免得「普罗旺斯」先把「普罗旺斯（阿维尼翁/马赛）」拆了
+        ctx = re.compile(r"(前往 ?|飞抵|从|→|➔ ?|开始|🚗 |🚆 |✈️ |⛴ |🚌 |🚆/✈️ )(" + "|".join(re.escape(k) for k in keys) + ")(?!群岛|岛)")
+        for item in itinerary:
+            for f in ("city", "stay"):
+                v = item.get(f)
+                if v in names:
+                    item[f] = names[v]
+                elif isinstance(v, str):
+                    item[f] = ctx.sub(lambda m: m.group(1) + names[m.group(2)], v)
+            for f in ("activity", "transport"):
+                v = item.get(f)
+                if isinstance(v, str):
+                    v = ctx.sub(lambda m: m.group(1) + names[m.group(2)], v)
+                    v = re.sub(r"飞抵([^，]+)，前往\1$", r"飞抵\1", v)
+                    v = re.sub(r"从([^，]+)前往\1，飞离", r"从\1飞离", v)
+                    item[f] = v
 
     def _add_arrival_departure(self, itinerary, nodes, node_exit_city, threshold):
         """添加到达日（Day 0）和离开日"""
