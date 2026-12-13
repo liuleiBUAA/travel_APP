@@ -33,6 +33,32 @@
     </block>
     <view class="form-hint">同城、附近城市的帖子都会搜出来；只显示还缺人的行程</view>
   </view>
+  <view class="sp-more-toggle" bindtap="toggleMore">{{showMore ? '收起精准条件 ▲' : '精准条件（选填）：男女、几个人、节奏… ▼'}}</view>
+  <view wx:if="{{showMore}}" class="sp-more">
+    <view class="sp-row"><text class="sp-row-label">我们几个人</text>
+      <input class="form-input sp-num" type="number" value="{{myMale}}" placeholder="男" bindinput="onFilterInput" data-field="myMale" /><text>男</text>
+      <input class="form-input sp-num" type="number" value="{{myFemale}}" placeholder="女" bindinput="onFilterInput" data-field="myFemale" /><text>女</text>
+    </view>
+    <view class="sp-row"><text class="sp-row-label">想找几个人</text>
+      <input class="form-input sp-num" type="number" value="{{wantMin}}" placeholder="最少" bindinput="onFilterInput" data-field="wantMin" /><text>~</text>
+      <input class="form-input sp-num" type="number" value="{{wantMax}}" placeholder="最多" bindinput="onFilterInput" data-field="wantMax" /><text>人</text>
+    </view>
+    <view class="sp-row"><text class="sp-row-label">想找</text>
+      <view class="sp-chips"><view wx:for="{{genderOpts}}" wx:key="*this" class="sp-chip {{wantGender === item ? 'on' : ''}}" bindtap="pickOpt" data-field="wantGender" data-v="{{item}}">{{item}}</view></view>
+    </view>
+    <view class="sp-row"><text class="sp-row-label">节奏</text>
+      <view class="sp-chips"><view wx:for="{{paceOpts}}" wx:key="*this" class="sp-chip {{pace === item ? 'on' : ''}}" bindtap="pickOpt" data-field="pace" data-v="{{item}}">{{item}}</view></view>
+    </view>
+    <view class="sp-row"><text class="sp-row-label">交通</text>
+      <view class="sp-chips"><view wx:for="{{transportOpts}}" wx:key="*this" class="sp-chip {{transport === item ? 'on' : ''}}" bindtap="pickOpt" data-field="transport" data-v="{{item}}">{{item}}</view></view>
+    </view>
+    <view class="sp-row"><text class="sp-row-label">住宿</text>
+      <view class="sp-chips"><view wx:for="{{accomOpts}}" wx:key="*this" class="sp-chip {{accom === item ? 'on' : ''}}" bindtap="pickOpt" data-field="accom" data-v="{{item}}">{{item}}</view></view>
+    </view>
+    <view class="sp-row"><text class="sp-row-label">消费</text>
+      <view class="sp-chips"><view wx:for="{{budgetOpts}}" wx:key="*this" class="sp-chip {{budget === item ? 'on' : ''}}" bindtap="pickOpt" data-field="budget" data-v="{{item}}">{{item}}</view></view>
+    </view>
+  </view>
   <button class="btn-primary" bindtap="doSearch">搜索</button>
   <view wx:if="{{searchLoading}}" class="loading-text">搜索中...</view>
   <view wx:if="{{searchResults.length > 0}}" class="search-result-hint">找到 {{searchResults.length}} 条相关路线</view>

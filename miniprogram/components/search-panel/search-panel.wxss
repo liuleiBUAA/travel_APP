@@ -215,3 +215,11 @@
 .sp-seg { display: flex; gap: 12rpx; margin-bottom: 14rpx; }
 .sp-seg-item { font-size: 26rpx; color: #33566b; background: #fff; border: 2rpx solid #e2eef2; border-radius: 999rpx; padding: 8rpx 26rpx; }
 .sp-seg-item.on { background: linear-gradient(135deg, #22b8d6, #0e8fb8); color: #fff; border-color: transparent; }
+.sp-more-toggle { font-size: 25rpx; color: #0e8fb8; margin: 6rpx 0 16rpx; }
+.sp-more { background: #f6fbfd; border-radius: 16rpx; padding: 16rpx 20rpx; margin-bottom: 20rpx; }
+.sp-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10rpx; font-size: 26rpx; color: #33566b; padding: 10rpx 0; }
+.sp-row-label { width: 150rpx; color: #1f2d3d; font-weight: 600; }
+.sp-num { width: 110rpx !important; padding: 10rpx 14rpx !important; text-align: center; }
+.sp-chips { display: flex; flex-wrap: wrap; gap: 10rpx; flex: 1; }
+.sp-chip { font-size: 24rpx; background: #fff; border: 2rpx solid #e2eef2; border-radius: 999rpx; padding: 6rpx 20rpx; }
+.sp-chip.on { background: #0ea5c6; color: #fff; border-color: transparent; }

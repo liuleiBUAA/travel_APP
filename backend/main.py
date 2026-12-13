@@ -983,11 +983,50 @@ def _team_sort_key(Companion):
     )
 
 
+def _precise_ok(c, male=None, female=None, gender=None, people_min=None, people_max=None,
+                transport=None, accommodation=None, budget=None, pace=None):
+    """搜搭子的精准条件，规则和 /api/companions/match 一致；没填的条件不筛。
+    组成/性别/人数双向对：对方想找的性别和人数要容得下我们，我想找的性别和人数要容得下对方。"""
+    seek = json.loads(c.seeking or "{}")
+    c_male, c_female = c.user_male_count or 0, c.user_female_count or 0
+    if male is not None or female is not None:
+        m, f = male or 0, female or 0
+        if not _gender_ok(seek.get("gender", "不限"), m, f):
+            return False
+        their_min, their_max = seek.get("people_min") or 1, seek.get("people_max") or 10
+        info = team_info(c)
+        if info["team_status"] == "recruiting":
+            their_max = min(their_max, info["missing_count"])
+            their_min = min(their_min, their_max)
+        if m + f and not (their_min <= m + f <= their_max):
+            return False
+    if not _gender_ok(gender or "不限", c_male, c_female):
+        return False
+    if (people_min is not None or people_max is not None) and c_male + c_female:
+        if not ((people_min or 1) <= c_male + c_female <= (people_max or 10)):
+            return False
+    ct, ca, cp = c.transport_mode or "不限", c.accommodation or "不限", c.travel_pace or "不限"
+    if transport and "不限" not in (transport, ct) and "混合" not in (transport, ct) and transport != ct:
+        return False
+    if accommodation and "不限" not in (accommodation, ca) and accommodation != ca:
+        return False
+    if budget and not (set(budget.split(",")) & set((c.budget_level or "经济").split(","))):
+        return False
+    if pace and {pace, cp} == {"特种兵", "慢悠悠"}:
+        return False
+    return True
+
+
 @app.get("/api/companions/search")
 async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
                             date_center: Optional[str] = None, date_range: int = 7,
                             date_before: Optional[int] = None, date_after: Optional[int] = None,
                             recruiting_only: bool = True,
+                            male_count: Optional[int] = None, female_count: Optional[int] = None,
+                            gender: Optional[str] = None, people_min: Optional[int] = None,
+                            people_max: Optional[int] = None, transport_mode: Optional[str] = None,
+                            accommodation: Optional[str] = None, budget_level: Optional[str] = None,
+                            travel_pace: Optional[str] = None,
                             current_user: Optional[User] = Depends(get_optional_user)):
     """按目的地关键词搜索搭子 - 城市/国家均可命中，已剔除自己的发布。
     date_center + date_range：只要出发日期在 date_center 前后 date_range 天内的；
@@ -1039,8 +1078,12 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
                 query = query.filter(Companion.user_id.notin_(hidden))
         query = query.order_by(_team_sort_key(Companion), Companion.created_at.desc())
         reasons = {}
+        prefs = dict(male=male_count, female=female_count, gender=gender, people_min=people_min,
+                     people_max=people_max, transport=transport_mode, accommodation=accommodation,
+                     budget=budget_level, pace=travel_pace)
         if place:
-            pool = [c for c in query.all() if not date_center or windows_overlap(c, win_start, win_end)]
+            pool = [c for c in query.all() if (not date_center or windows_overlap(c, win_start, win_end))
+                    and _precise_ok(c, **prefs)]
             scored = []
             for c in pool:
                 score, reason = place_match([keyword], [x for x in (c.cities or "").split(",") if x])
@@ -1052,7 +1095,8 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
             scored.sort(key=lambda t: -t[0])  # 稳定排序：同分时保留组队中优先、新帖优先
             companions = [c for _, c in scored][offset:offset + limit]
         elif date_center:
-            companions = [c for c in query.all() if windows_overlap(c, win_start, win_end)][offset:offset + limit]
+            companions = [c for c in query.all() if windows_overlap(c, win_start, win_end)
+                          and _precise_ok(c, **prefs)][offset:offset + limit]
         else:
             companions = query.limit(limit).offset(offset).all()
 

@@ -28,6 +28,14 @@ Component({
     searchAfter: 7,
     searchWinText: '',
     todayStr: '',
+    // 精准条件（选填，规则和发帖匹配一致：组成/性别/人数双向对上）
+    showMore: false,
+    myMale: '', myFemale: '', wantMin: '', wantMax: '',
+    genderOpts: ['不限', '男', '女', '情侣'], wantGender: '不限',
+    paceOpts: ['不限', '特种兵', '适中', '慢悠悠'], pace: '不限',
+    transportOpts: ['不限', '公共交通为主', '自驾为主', '混合'], transport: '不限',
+    accomOpts: ['不限', '可拼房', '各住各的'], accom: '不限',
+    budgetOpts: ['不限', '穷游', '经济', '舒适', '轻奢'], budget: '不限',
     companions: []
   },
 
@@ -122,13 +130,38 @@ Component({
       return { dateCenter: `${d.searchMonth}-15`, before: 14, after: last - 15 }
     },
 
+    toggleMore() {
+      this.setData({ showMore: !this.data.showMore })
+    },
+
+    onFilterInput(e) {
+      this.setData({ [e.currentTarget.dataset.field]: e.detail.value })
+    },
+
+    pickOpt(e) {
+      const { field, v } = e.currentTarget.dataset
+      this.setData({ [field]: v })
+    },
+
+    filters() {
+      const d = this.data
+      const num = v => (v === '' ? '' : Number(v))
+      const opt = v => (v === '不限' ? '' : v)
+      const hasMe = d.myMale !== '' || d.myFemale !== ''
+      return {
+        male_count: hasMe ? num(d.myMale || 0) : '', female_count: hasMe ? num(d.myFemale || 0) : '',
+        people_min: num(d.wantMin), people_max: num(d.wantMax), gender: opt(d.wantGender),
+        travel_pace: opt(d.pace), transport_mode: opt(d.transport), accommodation: opt(d.accom), budget_level: opt(d.budget)
+      }
+    },
+
     async doSearch() {
       const { searchCity, timeMode } = this.data
       if (!searchCity) return wx.showToast({ title: '先从下拉里选一个城市', icon: 'none' })
       if (!this.hasTime()) return wx.showToast({ title: timeMode === 'month' ? '请选择月份' : '请选择出发日期', icon: 'none' })
       this.setData({ searchLoading: true, searchDone: false, searchResults: [] })
       try {
-        const res = await api.searchCompanions(searchCity, 20, this.timeWindow())
+        const res = await api.searchCompanions(searchCity, 20, { ...this.timeWindow(), filters: this.filters() })
         const searchResults = (Array.isArray(res.data) ? res.data : []).map(item => ({
           ...item,
           route: (item.route && Array.isArray(item.route.cities)) ? item.route : { cities: [] }

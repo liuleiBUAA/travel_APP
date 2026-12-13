@@ -176,7 +176,11 @@ module.exports = {
   searchCompanions(keyword, limit, opts) {
     const o = opts || {}
     const dateQ = o.dateCenter ? `&date_center=${o.dateCenter}&date_before=${o.before}&date_after=${o.after}` : ''
-    return request(`/companions/search?keyword=${encodeURIComponent(keyword || '')}&limit=${limit || 20}${dateQ}`)
+    // 精准条件：没填的不传
+    const f = o.filters || {}
+    const fq = Object.keys(f).filter(k => f[k] !== '' && f[k] !== null && f[k] !== undefined)
+      .map(k => `&${k}=${encodeURIComponent(f[k])}`).join('')
+    return request(`/companions/search?keyword=${encodeURIComponent(keyword || '')}&limit=${limit || 20}${dateQ}${fq}`)
   },
   getCompanionDetail(id) {
     return request(`/companions/${id}`)
