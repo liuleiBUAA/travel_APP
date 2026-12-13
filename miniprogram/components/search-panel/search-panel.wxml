@@ -13,15 +13,24 @@
     </block>
   </view>
   <view class="form-group">
-    <view class="form-label">出发日期</view>
-    <picker mode="date" value="{{searchDate}}" start="{{todayStr}}" bindchange="onSearchDate">
-      <view class="form-input sf-date">{{searchDate || '选择出发日期'}}</view>
-    </picker>
-    <view wx:if="{{searchDate}}" class="win-box">
-      <view class="win-row"><text class="win-label">最多提前 {{searchBefore}} 天</text><slider min="0" max="30" value="{{searchBefore}}" block-size="20" activeColor="#0ea5c6" bindchanging="onWinSlide" bindchange="onWinSlideSearch" data-field="searchBefore" /></view>
-      <view class="win-row"><text class="win-label">最多推后 {{searchAfter}} 天</text><slider min="0" max="30" value="{{searchAfter}}" block-size="20" activeColor="#0ea5c6" bindchanging="onWinSlide" bindchange="onWinSlideSearch" data-field="searchAfter" /></view>
-      <view class="win-sum">我能出发：{{searchWinText}}（和帖子的时间有重叠就显示）</view>
+    <view class="form-label">什么时候去</view>
+    <view class="sp-seg">
+      <view class="sp-seg-item {{timeMode === 'month' ? 'on' : ''}}" bindtap="switchTimeMode" data-m="month">按月份</view>
+      <view class="sp-seg-item {{timeMode === 'date' ? 'on' : ''}}" bindtap="switchTimeMode" data-m="date">按具体日期</view>
     </view>
+    <picker wx:if="{{timeMode === 'month'}}" mode="date" fields="month" value="{{searchMonth}}" start="{{thisMonth}}" bindchange="onSearchMonth">
+      <view class="form-input sf-date">{{searchMonth ? searchMonthText : '选择月份'}}</view>
+    </picker>
+    <block wx:else>
+      <picker mode="date" value="{{searchDate}}" start="{{todayStr}}" bindchange="onSearchDate">
+        <view class="form-input sf-date">{{searchDate || '选择出发日期'}}</view>
+      </picker>
+      <view wx:if="{{searchDate}}" class="win-box">
+        <view class="win-row"><text class="win-label">最多提前 {{searchBefore}} 天</text><slider min="0" max="30" value="{{searchBefore}}" block-size="20" activeColor="#0ea5c6" bindchanging="onWinSlide" bindchange="onWinSlideSearch" data-field="searchBefore" /></view>
+        <view class="win-row"><text class="win-label">最多推后 {{searchAfter}} 天</text><slider min="0" max="30" value="{{searchAfter}}" block-size="20" activeColor="#0ea5c6" bindchanging="onWinSlide" bindchange="onWinSlideSearch" data-field="searchAfter" /></view>
+        <view class="win-sum">我能出发：{{searchWinText}}（和帖子的时间有重叠就显示）</view>
+      </view>
+    </block>
     <view class="form-hint">同城、附近城市的帖子都会搜出来；只显示还缺人的行程</view>
   </view>
   <button class="btn-primary" bindtap="doSearch">搜索</button>
@@ -42,10 +51,7 @@
     </view>
     <view wx:if="{{item.like_count}}" class="social-summary">❤️{{item.like_count}}</view>
   </view>
-  <view wx:if="{{searchDone && searchResults.length === 0}}" class="sp-empty">
-    <view class="hint-text">这段时间还没人去{{searchCity}}，发个帖，有同路的人来了会提醒你</view>
-    <button class="btn-primary sp-empty-btn" bindtap="goPublish">发个帖找搭子</button>
-  </view>
+  <view wx:if="{{searchDone && searchResults.length === 0}}" class="hint-text">这段时间还没有去{{searchCity}}的搭子，换个时间或附近的城市试试</view>
 </view>
 
 <!-- 已发布列表 -->

@@ -17,6 +17,11 @@ Component({
     searchLoading: false,
     searchDone: false,
     searchResults: [],
+    // 什么时候去：按月份（默认）或按具体日期
+    timeMode: 'month',
+    searchMonth: '',
+    searchMonthText: '',
+    thisMonth: '',
     searchDate: '',
     // 搜搭子的出发区间（滑块）
     searchBefore: 7,
@@ -30,7 +35,8 @@ Component({
     attached() {
       // 日期选择下限 = 今天
       const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
-      this.setData({ todayStr: fmt(new Date()) })
+      const now = new Date()
+      this.setData({ todayStr: fmt(now), thisMonth: fmt(now).slice(0, 7) })
 
       // 同页 tab 切换时只触发 attached、不触发 pageLifetimes.show，
       // 故在此也加载一次。置标志位，避免独立页里 attached+show 重复请求
@@ -78,11 +84,27 @@ Component({
       const it = e.currentTarget.dataset.it
       if (!it || !it.zh) return
       this.setData({ searchCity: it.zh, searchCitySub: it.sub || '', cityQuery: '', citySugs: [] })
-      if (this.data.searchDate) this.doSearch()
+      if (this.hasTime()) this.doSearch()
     },
 
     clearCity() {
       this.setData({ searchCity: '', searchCitySub: '', searchResults: [], searchDone: false })
+    },
+
+    switchTimeMode(e) {
+      this.setData({ timeMode: e.currentTarget.dataset.m })
+      if (this.data.searchCity && this.hasTime()) this.doSearch()
+    },
+
+    hasTime() {
+      const d = this.data
+      return d.timeMode === 'month' ? !!d.searchMonth : !!d.searchDate
+    },
+
+    onSearchMonth(e) {
+      const [y, m] = e.detail.value.split('-')
+      this.setData({ searchMonth: e.detail.value, searchMonthText: `${y}年${Number(m)}月` })
+      if (this.data.searchCity) this.doSearch()
     },
 
     onSearchDate(e) {
@@ -91,13 +113,22 @@ Component({
       if (this.data.searchCity) this.doSearch()
     },
 
+    // 按月份 = 该月 15 号前后覆盖整月；按日期 = 出发日 ± 滑块
+    timeWindow() {
+      const d = this.data
+      if (d.timeMode === 'date') return { dateCenter: d.searchDate, before: d.searchBefore, after: d.searchAfter }
+      const [y, m] = d.searchMonth.split('-').map(Number)
+      const last = new Date(y, m, 0).getDate()
+      return { dateCenter: `${d.searchMonth}-15`, before: 14, after: last - 15 }
+    },
+
     async doSearch() {
-      const { searchCity, searchDate, searchBefore, searchAfter } = this.data
+      const { searchCity, timeMode } = this.data
       if (!searchCity) return wx.showToast({ title: '先从下拉里选一个城市', icon: 'none' })
-      if (!searchDate) return wx.showToast({ title: '请选择出发日期', icon: 'none' })
+      if (!this.hasTime()) return wx.showToast({ title: timeMode === 'month' ? '请选择月份' : '请选择出发日期', icon: 'none' })
       this.setData({ searchLoading: true, searchDone: false, searchResults: [] })
       try {
-        const res = await api.searchCompanions(searchCity, 20, { dateCenter: searchDate, before: searchBefore, after: searchAfter })
+        const res = await api.searchCompanions(searchCity, 20, this.timeWindow())
         const searchResults = (Array.isArray(res.data) ? res.data : []).map(item => ({
           ...item,
           route: (item.route && Array.isArray(item.route.cities)) ? item.route : { cities: [] }
@@ -139,10 +170,6 @@ Component({
       } catch (err) {
         console.error('加载列表失败', err)
       }
-    },
-
-    goPublish() {
-      wx.navigateTo({ url: '/pages/index/index' })
     },
 
     goToDetail(e) {
