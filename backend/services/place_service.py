@@ -20,7 +20,10 @@ HOT_COUNTRIES = ["日本", "韩国", "泰国", "新加坡", "马来西亚", "印
                  "英国", "西班牙", "德国", "冰岛", "挪威", "希腊", "土耳其", "美国", "加拿大", "澳大利亚", "新西兰"]
 # 小程序里的「区域」叫法（发帖时 route.region 要用）
 MIDDLE_EAST = {"AE", "QA", "SA", "OM", "BH", "KW", "JO", "IL", "PS", "LB", "SY", "IQ", "IR", "YE"}
-CONTINENT_REGION = {"EU": "欧洲", "NA": "北美", "SA": "北美", "OC": "大洋洲", "AS": "东南亚", "AF": "中东·非洲"}
+CONTINENT_REGION = {"EU": "欧洲", "NA": "北美", "SA": "北美", "OC": "大洋洲", "AS": "亚洲", "AF": "中东·非洲"}
+
+
+COUNTRY_SHORT = {"AE": "阿联酋"}
 
 
 @lru_cache(maxsize=1)
@@ -33,8 +36,11 @@ def _index():
     for lst in by_alias.values():           # 重名时人口多的在前（「白河」先给日本的白河市）
         lst.sort(key=lambda p: (not p.get("extra"), not p.get("ours"), -p["pop"]))  # 手工补的 > 攻略里的 > 人口多的
     country_by_name = {}
-    for c in d["countries"].values():
+    for cc, c in d["countries"].items():
         country_by_name[c["zh"]] = c
+        if cc in COUNTRY_SHORT:             # 全称也认，但显示用国人常说的简称
+            c = d["countries"][cc] = {**c, "zh": COUNTRY_SHORT[cc]}
+            country_by_name[c["zh"]] = c
     return by_alias, country_by_name, d["countries"]
 
 

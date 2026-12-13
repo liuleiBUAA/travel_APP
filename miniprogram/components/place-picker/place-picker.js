@@ -1,7 +1,7 @@
 // 发帖选地点：先选国家（热门国家一排 + 搜其它国家），再选城市（该国热门城市一排 + 输入下拉）。
 // 城市只能从全球地名库里选，存下来都是标准名，匹配搭子时才对得上。
 // 也可以不选国家直接输城市（如「福冈」），选中后国家自动带上。
-// 对外：triggerEvent('change', { cities: ['福冈', ...], country: '日本', region: '东南亚' })
+// 对外：triggerEvent('change', { cities: ['福冈', ...], country: '日本', region: '亚洲' })
 const api = require('../../utils/api')
 
 Component({

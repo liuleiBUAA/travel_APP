@@ -229,7 +229,7 @@ Page({
     recommendDays: '',
     regionOptions: [
       { value: 'Europe', label: '欧洲', cn: '欧洲' },
-      { value: 'Southeast_Asia', label: '东南亚', cn: '东南亚' },
+      { value: 'Southeast_Asia', label: '亚洲', cn: '亚洲' },
       { value: 'North_America', label: '北美', cn: '北美' },
       { value: 'Oceania', label: '大洋洲', cn: '大洋洲' },
       { value: CN_REGION, label: '国内', cn: '国内' }
@@ -237,7 +237,7 @@ Page({
     // 「帮我推荐」不含国内：国内无交通数据，推荐会调路线引擎
     recommendRegionOptions: [
       { value: 'Europe', label: '欧洲', cn: '欧洲' },
-      { value: 'Southeast_Asia', label: '东南亚', cn: '东南亚' },
+      { value: 'Southeast_Asia', label: '亚洲', cn: '亚洲' },
       { value: 'North_America', label: '北美', cn: '北美' },
       { value: 'Oceania', label: '大洋洲', cn: '大洋洲' }
     ],

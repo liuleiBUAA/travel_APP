@@ -773,5 +773,261 @@
    "米尔福德峡湾",
    "Milford Sound"
   ]
+ ],
+ "奥地利": [
+  [
+   "维也纳",
+   "Vienna Schonbrunn"
+  ],
+  [
+   "萨尔茨堡",
+   "Salzburg old town"
+  ],
+  [
+   "哈尔施塔特",
+   "Hallstatt lake village"
+  ],
+  [
+   "因斯布鲁克",
+   "Innsbruck Nordkette"
+  ],
+  [
+   "巴德伊舍",
+   "Bad Ischl"
+  ],
+  [
+   "格拉茨",
+   "Graz Schlossberg"
+  ]
+ ],
+ "捷克": [
+  [
+   "布拉格",
+   "Prague Charles Bridge"
+  ],
+  [
+   "克鲁姆洛夫",
+   "Cesky Krumlov"
+  ],
+  [
+   "卡罗维发利",
+   "Karlovy Vary"
+  ],
+  [
+   "库特纳霍拉",
+   "Kutna Hora"
+  ]
+ ],
+ "匈牙利": [
+  [
+   "布达佩斯",
+   "Budapest Parliament"
+  ],
+  [
+   "圣安德烈",
+   "Szentendre"
+  ],
+  [
+   "巴拉顿湖",
+   "Lake Balaton"
+  ]
+ ],
+ "葡萄牙": [
+  [
+   "里斯本",
+   "Lisbon tram Alfama"
+  ],
+  [
+   "波尔图",
+   "Porto Ribeira"
+  ],
+  [
+   "辛特拉",
+   "Sintra Pena Palace"
+  ],
+  [
+   "拉各斯",
+   "Lagos Algarve coast"
+  ],
+  [
+   "马德拉",
+   "Madeira island"
+  ]
+ ],
+ "斐济": [
+  [
+   "楠迪",
+   "Nadi Fiji"
+  ],
+  [
+   "玛玛努卡群岛",
+   "Mamanuca Islands"
+  ],
+  [
+   "亚萨瓦群岛",
+   "Yasawa Islands"
+  ]
+ ],
+ "埃及": [
+  [
+   "开罗",
+   "Cairo Giza pyramids"
+  ],
+  [
+   "卢克索",
+   "Luxor Karnak temple"
+  ],
+  [
+   "阿斯旺",
+   "Aswan Nile"
+  ],
+  [
+   "赫尔格达",
+   "Hurghada Red Sea"
+  ],
+  [
+   "阿布辛贝",
+   "Abu Simbel"
+  ]
+ ],
+ "阿联酋": [
+  [
+   "迪拜",
+   "Dubai Burj Khalifa"
+  ],
+  [
+   "阿布扎比",
+   "Abu Dhabi Sheikh Zayed Mosque"
+  ]
+ ],
+ "荷兰": [
+  [
+   "阿姆斯特丹",
+   "Amsterdam canal"
+  ],
+  [
+   "羊角村",
+   "Giethoorn"
+  ],
+  [
+   "鹿特丹",
+   "Rotterdam Markthal"
+  ],
+  [
+   "库肯霍夫",
+   "Keukenhof tulips"
+  ]
+ ],
+ "克罗地亚": [
+  [
+   "杜布罗夫尼克",
+   "Dubrovnik old town"
+  ],
+  [
+   "斯普利特",
+   "Split Croatia"
+  ],
+  [
+   "十六湖",
+   "Plitvice Lakes"
+  ],
+  [
+   "萨格勒布",
+   "Zagreb"
+  ]
+ ],
+ "芬兰": [
+  [
+   "赫尔辛基",
+   "Helsinki Cathedral"
+  ],
+  [
+   "罗瓦涅米",
+   "Rovaniemi Santa Claus village"
+  ],
+  [
+   "萨里塞尔卡",
+   "Saariselka aurora"
+  ]
+ ],
+ "丹麦": [
+  [
+   "哥本哈根",
+   "Copenhagen Nyhavn"
+  ]
+ ],
+ "瑞典": [
+  [
+   "斯德哥尔摩",
+   "Stockholm Gamla Stan"
+  ],
+  [
+   "阿比斯库",
+   "Abisko aurora"
+  ]
+ ],
+ "摩洛哥": [
+  [
+   "马拉喀什",
+   "Marrakech Jemaa el-Fnaa"
+  ],
+  [
+   "舍夫沙万",
+   "Chefchaouen blue city"
+  ],
+  [
+   "菲斯",
+   "Fes medina"
+  ],
+  [
+   "撒哈拉",
+   "Merzouga Sahara dunes"
+  ],
+  [
+   "卡萨布兰卡",
+   "Casablanca Hassan II Mosque"
+  ]
+ ],
+ "马尔代夫": [
+  [
+   "马累",
+   "Male Maldives"
+  ]
+ ],
+ "菲律宾": [
+  [
+   "长滩岛",
+   "Boracay White Beach"
+  ],
+  [
+   "宿务",
+   "Cebu"
+  ],
+  [
+   "巴拉望",
+   "Palawan El Nido"
+  ],
+  [
+   "薄荷岛",
+   "Bohol Chocolate Hills"
+  ]
+ ],
+ "斯里兰卡": [
+  [
+   "科伦坡",
+   "Colombo"
+  ],
+  [
+   "康提",
+   "Kandy temple"
+  ],
+  [
+   "锡吉里耶",
+   "Sigiriya"
+  ],
+  [
+   "加勒",
+   "Galle Fort"
+  ]
  ]
 }

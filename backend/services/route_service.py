@@ -23,7 +23,7 @@ from src.core.recommend_smart import (
 )
 
 
-# 小程序「东南亚」区域下的国家（用户要求日本、韩国也并进来，不再单列「亚洲」）
+# 小程序「亚洲」区域下的国家（原名「东南亚」，2026-12-13 用户要求改名；日本、韩国也在里面）
 IMAGE_CITY_ALIAS = {k: v for k, v in json.loads(
     (Path(__file__).resolve().parents[2] / "travel_guide/config/image_city_alias.json").read_text(encoding="utf-8")).items()
     if isinstance(v, list)}
@@ -625,7 +625,7 @@ class RouteService:
             },
             # 东南亚（含日韩）：小程序里单独一个区域，数据文件和交通都放在 data/Asia（引擎只认 Asia）
             "Southeast_Asia": {
-                "name": "东南亚",
+                "name": "亚洲",
                 "dir": "Asia",
                 "countries": {
                     "日本": "日本_destinations.json",
@@ -791,6 +791,7 @@ class RouteService:
         获取热门目的地城市列表
         返回按地区分组的热门城市
         """
+        region = {"东南亚": "亚洲"}.get(region, region)  # 老版本小程序还会传「东南亚」
         all_popular = {
             "欧洲": [
                 {"name": "巴黎", "country": "法国"},
@@ -806,7 +807,7 @@ class RouteService:
                 {"name": "维也纳", "country": "奥地利"},
                 {"name": "苏黎世", "country": "瑞士"},
             ],
-            "东南亚": [
+            "亚洲": [
                 {"name": "东京", "country": "日本"},
                 {"name": "京都", "country": "日本"},
                 {"name": "大阪", "country": "日本"},
@@ -863,7 +864,7 @@ class RouteService:
         if not query:
             return []
         q = query.lower()
-        region_cn = {"Europe": "欧洲", "Asia": "东南亚", "North_America": "北美", "Oceania": "大洋洲", "China": "国内"}
+        region_cn = {"Europe": "欧洲", "Asia": "亚洲", "North_America": "北美", "Oceania": "大洋洲", "China": "国内"}
 
         suggestions = []
         # 国家匹配
@@ -883,7 +884,7 @@ class RouteService:
                     "type": "city",
                     "name": dest_name,
                     "country": "/".join(info.get("countries") or []),
-                    "region": "东南亚" if set(info.get("countries") or []) & SEA_COUNTRIES else region_cn.get(info.get("region", ""), ""),
+                    "region": "亚洲" if set(info.get("countries") or []) & SEA_COUNTRIES else region_cn.get(info.get("region", ""), ""),
                     "days": info.get("days", 0),
                 })
             if len(suggestions) >= 20:
