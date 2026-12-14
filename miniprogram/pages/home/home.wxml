@@ -79,5 +79,5 @@
     </view>
   </view>
 
-  <talk-overlay show="{{talking}}" cancel="{{talkCancel}}" text="{{talkText}}" />
+  <talk-overlay show="{{talking}}" ready="{{talkReady}}" cancel="{{talkCancel}}" text="{{talkText}}" />
 </view>

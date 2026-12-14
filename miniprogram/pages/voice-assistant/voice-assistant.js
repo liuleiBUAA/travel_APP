@@ -1,5 +1,6 @@
 // 语音对话式助手：录音 → 微信同声传译转文字 → 后端意图路由 → 渲染对话+结果卡
 const api = require('../../utils/api.js')
+const talk = require('../../utils/press-to-talk')
 
 // 微信同声传译插件
 const plugin = requirePlugin('WechatSI')
@@ -9,6 +10,7 @@ Page({
   data: {
     messages: [],        // 对话气泡：{role:'user'|'assistant', text, type, data}
     recording: false,    // 是否正在录音
+    recReady: false,     // 插件真正开始录音了（之前显示「准备中」）
     cancelling: false,   // 上滑到「松开取消」
     liveText: '',        // 边说边出的识别文字
     loading: false,      // 是否在等后端
@@ -39,6 +41,7 @@ Page({
   },
 
   onShow() {
+    this.initRecord()          // 录音管理器全局共用，回到本页要把回调挂回来
     this.prefillPublishWechat()
   },
 
@@ -87,9 +90,14 @@ Page({
   //     2) 松手太快时插件还没开始（onStart 没回来）就 stop 会报错，要等 onStart 后再 stop；
   //     3) 手指滑出按钮/来电会触发 touchcancel，当成松手处理。
   initRecord() {
+    this._started = false
+    this._pendingStop = false
+    if (this.data.recording) this.setData({ recording: false, recReady: false, cancelling: false, liveText: '' })
     manager.onStart = () => {
       this._started = true
-      if (this._pendingStop) { this._pendingStop = false; manager.stop() }
+      if (this._pendingStop) { this._pendingStop = false; return manager.stop() }
+      this.setData({ recReady: true })
+      wx.vibrateShort({ type: 'light' })        // 震一下 = 可以开口了
     }
     manager.onRecognize = (res) => {
       this.setData({ liveText: res.result || '' })
@@ -97,7 +105,7 @@ Page({
     manager.onStop = (res) => {
       this._started = false
       const cancelled = this.data.cancelling
-      this.setData({ recording: false, cancelling: false, liveText: '' })
+      this.setData({ recording: false, recReady: false, cancelling: false, liveText: '' })
       if (cancelled) return
       const text = (res.result || '').trim()
       if (!text) {
@@ -110,37 +118,10 @@ Page({
       const cancelled = this.data.cancelling
       this._started = false
       this._pendingStop = false
-      this.setData({ recording: false, cancelling: false, liveText: '' })
+      this.setData({ recording: false, recReady: false, cancelling: false, liveText: '' })
       if (cancelled) return
-      // 带上错误码，方便定位（如 -30003 没说话、-30011 上一次还没结束）
-      wx.showToast({ title: `识别失败(${res.retcode})：${res.msg || ''}`, icon: 'none', duration: 3000 })
+      wx.showToast({ title: talk.talkError(res), icon: 'none', duration: 2500 })
     }
-  },
-
-  // 确认麦克风权限：已授权返回 true；第一次用会弹授权框，这次不录音，让用户再按一次
-  ensureMicPermission() {
-    return new Promise(resolve => {
-      wx.getSetting({
-        success: (st) => {
-          if (st.authSetting['scope.record']) return resolve(true)
-          wx.authorize({
-            scope: 'scope.record',
-            success: () => { wx.showToast({ title: '已开启麦克风，请再按住说话', icon: 'none' }); resolve(false) },
-            fail: (err) => {
-              // 隐私指引里没声明「麦克风」时会直接失败（errMsg 带 privacy），要去公众平台补声明
-              const privacy = /privacy/i.test((err && err.errMsg) || '')
-              wx.showModal({
-                title: '需要麦克风权限',
-                content: privacy ? '小程序隐私指引还没声明麦克风，暂时用不了语音，请先打字' : '语音输入要用麦克风，去设置里打开吧',
-                confirmText: '去设置', success: (r) => { if (r.confirm) wx.openSetting() }
-              })
-              resolve(false)
-            }
-          })
-        },
-        fail: () => resolve(false)
-      })
-    })
   },
 
   async startRecord(e) {
@@ -148,12 +129,11 @@ Page({
     this._touching = true
     this._pressAt = Date.now()
     this._startY = e.touches && e.touches[0] ? e.touches[0].clientY : 0
-    const ok = await this.ensureMicPermission()
+    const ok = await talk.ensureMic()
     if (!ok || !this._touching) return            // 刚拿完权限，或者手指已经松开
     this._started = false
     this._pendingStop = false
-    this.setData({ recording: true, cancelling: false, liveText: '' })
-    wx.vibrateShort({ type: 'light' })
+    this.setData({ recording: true, recReady: false, cancelling: false, liveText: '' })
     manager.start({ duration: 60000, lang: 'zh_CN' })
   },
 

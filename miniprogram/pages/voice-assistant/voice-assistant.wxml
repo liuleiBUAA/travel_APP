@@ -108,7 +108,7 @@
   <view wx:if="{{recording}}" class="rec-mask">
     <view class="rec-panel {{cancelling ? 'rec-cancel' : ''}}">
       <view class="rec-wave"><view class="rec-bar"></view><view class="rec-bar"></view><view class="rec-bar"></view><view class="rec-bar"></view><view class="rec-bar"></view></view>
-      <view class="rec-text">{{liveText || '正在听…'}}</view>
+      <view class="rec-text">{{liveText || (recReady ? '正在听…' : '准备中…')}}</view>
       <view class="rec-tip">{{cancelling ? '松开手指，取消发送' : '松开发送，上滑取消'}}</view>
     </view>
   </view>

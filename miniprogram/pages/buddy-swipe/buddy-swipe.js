@@ -36,6 +36,10 @@ Page({
     this.show(s.text || '', s.res)
   },
 
+  onShow() {
+    talk.attach(this)
+  },
+
   show(text, res) {
     const data = (res && res.data) || {}
     const q = data.query || {}

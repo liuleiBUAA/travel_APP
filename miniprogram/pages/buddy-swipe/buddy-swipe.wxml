@@ -46,5 +46,5 @@
       🎤 {{loading ? '正在找…' : (talking ? '松开就搜' : '按住说话改条件，如「换成8月」')}}
     </view>
   </view>
-  <talk-overlay show="{{talking}}" cancel="{{talkCancel}}" text="{{talkText}}" />
+  <talk-overlay show="{{talking}}" ready="{{talkReady}}" cancel="{{talkCancel}}" text="{{talkText}}" />
 </view>

@@ -43,6 +43,7 @@ Page({
   },
 
   onShow() {
+    talk.attach(this)
     const u = app.globalData.userInfo
     this.setData({ nickname: (u && (u.nickname || u.nickName)) || '' })
     this.loadRecent()

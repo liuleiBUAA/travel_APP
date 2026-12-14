@@ -368,7 +368,7 @@ async def root():
 # ==================== 用户认证 ====================
 
 @app.post("/api/auth/wx-login")
-async def wx_login(req: WxLoginRequest):
+def wx_login(req: WxLoginRequest):
     """微信小程序登录（code换token）"""
     session = wx_code2session(req.code)
     if not session:
@@ -1018,7 +1018,7 @@ def _precise_ok(c, male=None, female=None, gender=None, people_min=None, people_
 
 
 @app.get("/api/companions/search")
-async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
+def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
                             date_center: Optional[str] = None, date_range: int = 7,
                             date_before: Optional[int] = None, date_after: Optional[int] = None,
                             recruiting_only: bool = True,
@@ -1139,7 +1139,7 @@ async def search_companions(keyword: str = "", limit: int = 20, offset: int = 0,
 
 
 @app.get("/api/companions/list")
-async def list_companions(limit: int = 20, offset: int = 0, sort: str = "latest",
+def list_companions(limit: int = 20, offset: int = 0, sort: str = "latest",
                           current_user: Optional[User] = Depends(get_optional_user)):
     """获取所有发布列表（登录时剔除拉黑关系里的人）。
     sort=hot：热门路线，只看未出发的，按点赞、浏览从高到低。"""
@@ -1254,7 +1254,7 @@ async def get_my_companions(current_user: User = Depends(get_current_user_from_t
 
 
 @app.get("/api/companions/{companion_id}")
-async def get_companion_detail(companion_id: int, current_user: Optional[User] = Depends(get_optional_user)):
+def get_companion_detail(companion_id: int, current_user: Optional[User] = Depends(get_optional_user)):
     """获取行程详情"""
     db = next(get_db())
 
@@ -1657,28 +1657,29 @@ async def search_attractions(q: str, limit: int = 30):
 
 
 @app.get("/api/places/suggest")
-async def places_suggest(q: str = "", limit: int = 8, country: str = ""):
+def places_suggest(q: str = "", limit: int = 8, country: str = ""):
     """地名输入补全（全球地名库，含小众城镇）；带 country 时只在该国里找。"""
     from services.place_service import suggest
     return {"success": True, "data": suggest(q, limit=min(max(limit, 1), 20), country=country or None)}
 
 
 @app.get("/api/places/countries")
-async def places_countries(q: str = ""):
+def places_countries(q: str = ""):
     """发帖选国家：不传 q 给热门国家，传了按名字搜全部国家。"""
     from services.place_service import countries
     return {"success": True, "data": countries(q)}
 
 
 @app.get("/api/places/hot")
-async def places_hot(country: str):
+def places_hot(country: str):
     """某国热门城市（攻略里有的在前，再按人口补）。"""
     from services.place_service import hot_cities
     return {"success": True, "data": hot_cities(country)}
 
 
 @app.post("/api/voice/assistant")
-async def voice_assistant(request: VoiceAssistantRequest):
+# 用普通 def：里面调大模型、微信接口都是阻塞的，写成 async def 会卡住整个服务，一个人在等大模型时别人的请求全排队
+def voice_assistant(request: VoiceAssistantRequest, current_user: Optional[User] = Depends(get_optional_user)):
     """语音对话式意图路由：
     小程序把整段对话历史发上来 → 内容安全审核最新用户句 → LLM 判意图+抽槽位+判是否追问 →
     按意图分发到已有业务接口；发布操作只解析参数返回"确认卡"，由前端二次确认后再真正 publish。
@@ -1693,10 +1694,11 @@ async def voice_assistant(request: VoiceAssistantRequest):
 
     # 1) 内容安全：审核最新一条用户消息（复用现成 msgSecCheck，未配 appid 时自动放行）
     last_user = next((m["content"] for m in reversed(msgs) if m.get("role") == "user"), "")
-    if last_user:
+    # 微信要求传说话人真实 openid（假的会报错白等一趟），没登录就不审
+    if last_user and current_user is not None and current_user.openid:
         try:
-            ok = msg_sec_check(last_user, openid="voice_assistant", scene=2)
-            if ok is False:
+            ok = msg_sec_check(last_user, openid=current_user.openid, scene=2)
+            if ok.get("pass") is False:
                 return {
                     "success": True,
                     "intent": "blocked",
