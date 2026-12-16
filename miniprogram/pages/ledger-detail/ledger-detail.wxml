@@ -5,6 +5,11 @@
     <view class="btn-primary" bindtap="goLogin">去登录</view>
   </view>
   <view wx:elif="{{loading}}" class="loading-text">加载中...</view>
+  <view wx:elif="{{error || !ledger}}" class="card ld-login">
+    <view class="ld-login-text">{{error || '账本加载失败'}}</view>
+    <view class="btn-primary" bindtap="retry">重试</view>
+    <view class="ld-back" bindtap="goList">回到我的账本</view>
+  </view>
   <block wx:elif="{{ledger}}">
     <view class="ld-hero">
       <view class="ld-hero-label" bindtap="openCurPicker">总支出 · 按 <text class="ld-cur">{{ledger.display_currency_name}} {{ledger.display_currency}} ▾</text> 结算</view>

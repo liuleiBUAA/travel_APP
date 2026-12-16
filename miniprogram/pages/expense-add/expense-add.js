@@ -17,13 +17,28 @@ Page({
     manualRate: '',
     preview: '',
     baseCur: '',
-    saving: false
+    saving: false,
+    error: ''            // 加载失败时显示原因 + 重试，不留白屏
   },
 
-  async onLoad(options) {
+  onLoad(options) {
+    // 没带账本 ID（比如直接打开这个页面）：回账本列表
+    if (!options.id) return wx.redirectTo({ url: '/pages/ledger-list/ledger-list' })
     this.setData({ id: Number(options.id) })
+    this.init()
+  },
+
+  onShow() {
+    // 从登录页回来：接着加载
+    if (this.data.error === '登录后才能记账' && wx.getStorageSync('token')) this.init()
+  },
+
+  async init() {
+    if (!wx.getStorageSync('token')) return this.setData({ error: '登录后才能记账' })
+    this.setData({ error: '' })
     try {
       const [lg, cur] = await Promise.all([api.getLedger(this.data.id), api.getCurrencies()])
+      if (!lg || !lg.success || !lg.data) return this.setData({ error: api.errorMessage(lg, '账本加载失败') })
       const ledger = lg.data
       const currencies = (cur && cur.data) || []
       const picked = {}
@@ -36,9 +51,11 @@ Page({
       })
       this.loadRate()
     } catch (e) {
-      wx.showToast({ title: '网络错误', icon: 'none' })
+      this.setData({ error: '网络不太好，账本加载失败' })
     }
   },
+
+  goLogin() { wx.navigateTo({ url: '/pages/login/login' }) },
 
   curCode() {
     const c = this.data.currencies[this.data.curIndex]

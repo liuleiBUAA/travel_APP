@@ -17,3 +17,5 @@
 }
 .ea-chip.on { border-color: var(--c-primary); background: var(--c-soft); color: var(--c-primary); font-weight: 600; }
 .ea-preview { margin-top: 12rpx; padding: 18rpx 22rpx; border-radius: var(--radius-ctrl); background: var(--c-soft); color: var(--c-primary); font-size: 26rpx; }
+.ea-state { text-align: center; padding: 50rpx 30rpx; }
+.ea-state-text { font-size: 28rpx; color: #33566b; margin-bottom: 26rpx; }

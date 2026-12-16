@@ -1,4 +1,12 @@
 <currency-picker show="{{curPickerShow}}" currencies="{{currencies}}" current="{{currencies[curIndex].code}}" title="这笔用什么币种付的" bind:select="onCurrency" bind:close="closeCurPicker" />
+<view class="container" wx:if="{{!ledger}}">
+  <view class="card ea-state">
+    <view wx:if="{{error}}" class="ea-state-text">{{error}}</view>
+    <view wx:else class="loading-text">加载中...</view>
+    <view wx:if="{{error === '登录后才能记账'}}" class="btn-primary" bindtap="goLogin">去登录</view>
+    <view wx:elif="{{error}}" class="btn-primary" bindtap="init">重试</view>
+  </view>
+</view>
 <view class="container" wx:if="{{ledger}}">
   <view class="card">
     <view class="form-label">用途</view>

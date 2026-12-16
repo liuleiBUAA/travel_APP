@@ -49,3 +49,4 @@
 
 .ld-cur { font-weight: 600; text-decoration: underline; }
 .ld-rate-note { font-size: 22rpx; color: var(--c-text-muted); margin: -12rpx 0 12rpx; }
+.ld-back { text-align: center; color: #0e8fb8; font-size: 26rpx; margin-top: 20rpx; }

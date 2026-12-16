@@ -14,7 +14,8 @@ Page({
     const id = options.id || options.user_id
     if (!id) {
       wx.showToast({ title: '缺少用户ID', icon: 'none' })
-      setTimeout(() => wx.navigateBack(), 1500)
+      // 直接打开这个页面时没有上一页，navigateBack 会失败留白屏，改回首页
+      setTimeout(() => (getCurrentPages().length > 1 ? wx.navigateBack() : wx.reLaunch({ url: '/pages/home/home' })), 1500)
       return
     }
     this.loadProfile(id)

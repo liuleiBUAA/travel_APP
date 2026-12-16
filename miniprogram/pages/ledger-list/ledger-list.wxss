@@ -17,3 +17,6 @@
 .ll-pos { color: var(--c-primary); }
 .ll-neg { color: var(--c-warn); }
 .hint-text { text-align: center; color: var(--c-text-muted); font-size: 26rpx; padding: 60rpx 0; }
+.ll-demo-label { font-size: 24rpx; color: #7a8a99; margin: 30rpx 6rpx 10rpx; }
+.ll-demo { opacity: .92; }
+.ll-demo-lines { margin-top: 14rpx; font-size: 24rpx; color: #5b6b7b; line-height: 1.8; border-top: 1rpx solid #eef3f6; padding-top: 12rpx; }

@@ -4,7 +4,26 @@
     <view class="ll-hero-sub">谁付的钱、谁来平摊，记一笔就行；最后自动算出谁该给谁多少</view>
   </view>
 
-  <view wx:if="{{!loggedIn}}" class="btn-primary ll-new" bindtap="goLogin">登录后使用记账本</view>
+  <block wx:if="{{!loggedIn}}">
+  <view class="btn-primary ll-new" bindtap="goLogin">登录后使用记账本</view>
+  <!-- 没登录时给个样例，看得出记账本长什么样 -->
+  <view class="ll-demo-label">样例</view>
+  <view class="card ll-card ll-demo">
+    <view class="ll-row">
+      <view class="ll-name">冰岛环岛自驾</view>
+      <view class="ll-total">CNY 18640.00</view>
+    </view>
+    <view class="ll-row ll-meta">
+      <text>4 人 · 23 笔</text>
+      <text class="ll-pos">我应收 1280.00</text>
+    </view>
+    <view class="ll-demo-lines">
+      <view>租车 ISK 120000 · 小王付 · 4 人平摊</view>
+      <view>蓝湖门票 EUR 260 · 我付 · 4 人平摊</view>
+      <view>结算：小李 → 我 CNY 860.00；小王 → 我 CNY 420.00</view>
+    </view>
+  </view>
+  </block>
   <block wx:else>
   <view wx:if="{{!showCreate}}" class="btn-primary ll-new" bindtap="toggleCreate">＋ 新建账本</view>
   <view wx:else class="card">

@@ -8,6 +8,7 @@ Page({
     code: '',
     needLogin: false,
     loading: true,
+    error: '',           // 加载失败时显示原因 + 重试，不留白屏
     ledger: null,
     tab: 'settle',
     currencies: [],
@@ -19,6 +20,10 @@ Page({
   },
 
   onShow() {
+    // 没带账本 ID 也没带邀请码（比如直接打开这个页面）：回账本列表，别一直转圈
+    if (!this.data.id && !this.data.code) {
+      return wx.redirectTo({ url: '/pages/ledger-list/ledger-list' })
+    }
     if (!wx.getStorageSync('token')) {
       this.setData({ needLogin: true, loading: false })
       return
@@ -32,14 +37,12 @@ Page({
       try {
         const res = await api.joinLedger(this.data.code)
         if (!res || !res.success) {
-          this.setData({ loading: false })
-          return wx.showToast({ title: api.errorMessage(res, '加入失败'), icon: 'none' })
+          return this.setData({ loading: false, error: api.errorMessage(res, '加入账本失败') })
         }
         this.setData({ id: res.ledger_id })
         wx.showToast({ title: '已加入账本', icon: 'success' })
       } catch (e) {
-        this.setData({ loading: false })
-        return wx.showToast({ title: '网络错误', icon: 'none' })
+        return this.setData({ loading: false, error: '网络不太好，加入账本失败' })
       }
     }
     this.load()
@@ -80,17 +83,22 @@ Page({
         ledger.members = ledger.members.map(m => ({ ...m, balanceText: fmt(Math.abs(m.balance), disp) }))
         if (ledger.display_rate) ledger.display_rate = Number(ledger.display_rate.toPrecision(5))
         if (ledger.fx_failed) wx.showToast({ title: '汇率暂时获取不到，先按记账币种显示', icon: 'none' })
-        this.setData({ ledger, loading: false })
+        this.setData({ ledger, loading: false, error: '' })
         wx.setNavigationBarTitle({ title: ledger.name })
       } else {
-        this.setData({ loading: false })
-        wx.showToast({ title: api.errorMessage(res, '加载失败'), icon: 'none' })
+        this.setData({ loading: false, error: api.errorMessage(res, '账本加载失败') })
       }
     } catch (e) {
-      this.setData({ loading: false })
-      wx.showToast({ title: '网络错误', icon: 'none' })
+      this.setData({ loading: false, error: '网络不太好，账本加载失败' })
     }
   },
+
+  retry() {
+    this.setData({ loading: true, error: '' })
+    this.enter()
+  },
+
+  goList() { wx.redirectTo({ url: '/pages/ledger-list/ledger-list' }) },
 
   goLogin() { wx.navigateTo({ url: '/pages/login/login' }) },
   switchTab(e) { this.setData({ tab: e.currentTarget.dataset.tab }) },
