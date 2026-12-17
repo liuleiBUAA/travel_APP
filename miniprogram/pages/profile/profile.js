@@ -191,9 +191,6 @@ Page({
   goFavorites() {
     wx.navigateTo({ url: '/pages/my-favorites/my-favorites' })
   },
-  goLedgers() {
-    wx.navigateTo({ url: '/pages/ledger-list/ledger-list' })
-  },
   goMyGuides() { wx.showToast({ title: '功能开发中', icon: 'none' }) },
   goMembership() {
     wx.navigateTo({ url: '/pages/membership/membership' })
