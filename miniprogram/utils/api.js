@@ -7,7 +7,37 @@ function getToken() {
   return wx.getStorageSync('token') || ''
 }
 
-function request(url, method, data) {
+// 登录态过期（换过服务器密钥、太久没打开）时静默重新登录：wx.login 不用用户点，拿到新 token 后把原请求再发一次。
+// 同一时间只登一次，其他等着的请求共用结果。
+let reloginPromise = null
+function silentRelogin() {
+  if (reloginPromise) return reloginPromise
+  reloginPromise = new Promise(resolve => {
+    wx.login({
+      success: r => {
+        if (!r.code) return resolve(false)
+        wx.request({
+          url: BASE_URL + '/auth/wx-login', method: 'POST', data: { code: r.code },
+          header: { 'Content-Type': 'application/json' },
+          success: res => {
+            const d = res.data || {}
+            if (res.statusCode === 200 && d.token) {
+              wx.setStorageSync('token', d.token)
+              try { getApp().globalData.userInfo = d } catch (e) {}
+              return resolve(true)
+            }
+            resolve(false)
+          },
+          fail: () => resolve(false)
+        })
+      },
+      fail: () => resolve(false)
+    })
+  }).then(ok => { reloginPromise = null; return ok })
+  return reloginPromise
+}
+
+function request(url, method, data, retried) {
   return new Promise((resolve, reject) => {
     const token = getToken()
     // 不记录请求/响应正文或登录凭证，避免微信等私密信息进入控制台日志。
@@ -22,6 +52,13 @@ function request(url, method, data) {
       },
       success(res) {
         console.log('[API响应]', url, '状态:', res.statusCode)
+        if (res.statusCode === 401 && token && !retried) {
+          wx.removeStorageSync('token')
+          return silentRelogin().then(ok => {
+            if (ok) return resolve(request(url, method, data, true))
+            resolve(res.data)
+          })
+        }
         resolve(res.data)
       },
       fail(err) {
