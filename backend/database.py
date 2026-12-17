@@ -34,6 +34,8 @@ def init_db():
     migrate_date_window(engine)
     from migrate_place_names import migrate as migrate_place_names
     migrate_place_names(engine)
+    from migrate_ledger_currency import migrate as migrate_ledger_currency
+    migrate_ledger_currency(engine)
     print(f"✅ 数据库初始化完成: {DATABASE_PATH}")
 
 
