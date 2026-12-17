@@ -127,6 +127,10 @@ Page({
     wx.navigateTo({ url: '/pages/hot/hot' })
   },
 
+  goLedger() {
+    wx.navigateTo({ url: '/pages/ledger-list/ledger-list' })
+  },
+
   goProfile() {
     wx.switchTab({ url: '/pages/profile/profile' })
   },

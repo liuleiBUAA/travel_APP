@@ -43,6 +43,10 @@
       <text class="quick-emoji">📝</text>
       <text class="quick-text">做攻略</text>
     </view>
+    <view class="quick-item" bindtap="goLedger">
+      <text class="quick-emoji">🧾</text>
+      <text class="quick-text">AA 记账</text>
+    </view>
   </view>
 
   <view class="fb-entry" bindtap="goFeedback">💡 想去的地方这里没有？想要什么功能？去意见箱告诉我们 ›</view>
