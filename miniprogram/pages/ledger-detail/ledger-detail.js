@@ -26,6 +26,11 @@ Page({
     }
     if (!wx.getStorageSync('token')) {
       this.setData({ needLogin: true, loading: false })
+      // 别人分享的账本点进来还没登录：直接弹框提醒，登录完回到这页会自动加入
+      if (this.data.code && !this._asked) {
+        this._asked = true
+        api.promptLogin('登录后就能加入这个 AA 账本，一起记账')
+      }
       return
     }
     this.setData({ needLogin: false })

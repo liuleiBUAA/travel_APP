@@ -37,6 +37,18 @@ function silentRelogin() {
   return reloginPromise
 }
 
+// 自动登录也没成功：弹一次框请用户登录（几秒内多个请求失败只弹一次）
+let lastPrompt = 0
+function promptLogin(content) {
+  if (Date.now() - lastPrompt < 5000) return
+  lastPrompt = Date.now()
+  wx.showModal({
+    title: '请先登录', content: content || '登录已过期，登录一下就能继续',
+    confirmText: '去登录', cancelText: '稍后',
+    success: r => { if (r.confirm) wx.navigateTo({ url: '/pages/login/login' }) }
+  })
+}
+
 function request(url, method, data, retried) {
   return new Promise((resolve, reject) => {
     const token = getToken()
@@ -56,6 +68,7 @@ function request(url, method, data, retried) {
           wx.removeStorageSync('token')
           return silentRelogin().then(ok => {
             if (ok) return resolve(request(url, method, data, true))
+            promptLogin()
             resolve(res.data)
           })
         }
@@ -123,6 +136,7 @@ function uploadImage(filePath) {
 
 module.exports = {
   imageUrl,
+  promptLogin,
   qrcodeUrl(companionId) {
     return `${BASE_URL}/companions/${companionId}/qrcode`
   },
