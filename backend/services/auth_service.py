@@ -21,7 +21,7 @@ TOKEN_SECRET = os.environ.get("TOKEN_SECRET", "travel-companion-dev-secret-chang
 # 开发模式登录开关：必须显式设 DEV_AUTH=1 才允许模拟 openid，
 # 防止生产环境漏配 WX_MINI_APPID 时静默变成"任意 code 都能登录"
 DEV_AUTH = os.environ.get("DEV_AUTH", "") == "1"
-TOKEN_EXPIRE = 7 * 24 * 3600  # 7天
+TOKEN_EXPIRE = 30 * 24 * 3600  # 30天（7 天太短，隔一周没打开的人点分享链接就提示登录失效）
 
 
 # ---- 简易Token（不依赖PyJWT） ----

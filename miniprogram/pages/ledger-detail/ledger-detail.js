@@ -41,6 +41,7 @@ Page({
     if (!this.data.id && this.data.code) {
       try {
         const res = await api.joinLedger(this.data.code)
+        if (this.isAuthError(res)) return this.askLogin()
         if (!res || !res.success) {
           return this.setData({ loading: false, error: api.errorMessage(res, '加入账本失败') })
         }
@@ -90,12 +91,25 @@ Page({
         if (ledger.fx_failed) wx.showToast({ title: '汇率暂时获取不到，先按记账币种显示', icon: 'none' })
         this.setData({ ledger, loading: false, error: '' })
         wx.setNavigationBarTitle({ title: ledger.name })
+      } else if (this.isAuthError(res)) {
+        this.askLogin()
       } else {
         this.setData({ loading: false, error: api.errorMessage(res, '账本加载失败') })
       }
     } catch (e) {
       this.setData({ loading: false, error: '网络不太好，账本加载失败' })
     }
+  },
+
+  // 登录失效（自动重新登录也没成功）：按没登录处理，显示「去登录」，登录回来 onShow 会接着加入/加载
+  isAuthError(res) {
+    return !!(res && res.detail && /Token|未登录|用户不存在/.test(String(res.detail)))
+  },
+
+  askLogin() {
+    wx.removeStorageSync('token')
+    getApp().globalData.userInfo = null
+    this.setData({ needLogin: true, loading: false, error: '' })
   },
 
   retry() {

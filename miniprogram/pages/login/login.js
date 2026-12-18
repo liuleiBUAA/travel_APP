@@ -26,6 +26,10 @@ Page({
       if (res && res.user_id) {
         app.globalData.userInfo = { ...res, token }
         this.goBack()
+      } else {
+        // 旧登录已失效（过期/服务器换过密钥）：清掉，让用户重新点登录拿新的
+        wx.removeStorageSync('token')
+        app.globalData.userInfo = null
       }
     } catch (e) {
       wx.removeStorageSync('token')
