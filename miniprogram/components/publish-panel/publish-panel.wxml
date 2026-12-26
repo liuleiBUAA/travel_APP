@@ -17,27 +17,29 @@
   </view>
 </view>
 
-<!-- 输入模式切换 -->
-<view class="card">
-  <view class="card-title">选择发布方式</view>
-  <view class="mode-list">
-    <view
-      class="mode-btn {{inputMode === 'custom' ? 'active' : ''}}"
-      bindtap="switchInputMode"
-      data-mode="custom"
-    >自己写路线</view>
-    <view
-      class="mode-btn {{inputMode === 'smart' ? 'active' : ''}}"
-      bindtap="switchInputMode"
-      data-mode="smart"
-    >帮我生成路线</view>
+<!-- 一句话发布：打字或按住说，认出城市/时间/人数后自动填到下面 -->
+<view class="card os-card">
+  <view class="card-title">说一句话，自动填好</view>
+  <textarea class="form-textarea os-text" value="{{sentence}}" bindinput="onSentence" maxlength="200" placeholder="例如：2月去大阪京都玩7天，我们两个女生，想找1到2个人"></textarea>
+  <view class="os-row">
+    <view class="os-mic {{talking ? 'on' : ''}}" bindtouchstart="micStart" bindtouchmove="micMove" bindtouchend="micEnd" bindtouchcancel="micEnd">🎤 {{talking ? '松开就填' : '按住说话'}}</view>
+    <button class="btn-primary os-btn" loading="{{parsing}}" disabled="{{parsing}}" bindtap="parseSentence">帮我填好</button>
   </view>
+  <view wx:if="{{filled.length}}" class="os-filled">
+    <view class="os-ok">已填好，不对的话在下面改：</view>
+    <view class="os-tags"><view wx:for="{{filled}}" wx:key="*this" class="os-tag">{{item}}</view></view>
+  </view>
+  <view wx:if="{{askText}}" class="os-ask">{{askText}}</view>
 </view>
+<talk-overlay show="{{talking}}" ready="{{talkReady}}" cancel="{{talkCancel}}" text="{{talkText}}" />
 
-<!-- 自定义模式：说点啥（标题 + 一句话 + 图片）—— 放在发布方式正下面 -->
+<!-- 自己写路线：国家 → 城市，城市从全球地名库里选（存标准名，匹配搭子才对得上） -->
+<place-picker class="picker" wx:if="{{inputMode === 'custom'}}" init-cities="{{selectedCities}}" bind:change="onPlaceChange" />
+
+<!-- 自定义模式：说点啥（标题 + 一句话 + 图片），全部选填 -->
 <block wx:if="{{inputMode === 'custom'}}">
   <view class="card">
-    <view class="card-title">📝 说点啥</view>
+    <view class="card-title">📝 说点啥（选填）</view>
 
     <view class="form-group">
       <view class="form-label">路线图 / 手账（可选，最多9张）</view>
@@ -56,10 +58,10 @@
     </view>
 
     <view class="form-group">
-      <view class="form-label">标题 <text class="req-mark">*必填</text></view>
+      <view class="form-label">标题</view>
       <input
         class="form-input"
-        placeholder="给这趟行程起个标题，如：国庆法国摇人～"
+        placeholder="不填就自动生成，如：2月 大阪·京都 找搭子"
         value="{{customTitle}}"
         bindinput="onCustomTitleInput"
         maxlength="30"
@@ -79,9 +81,6 @@
     </view>
   </view>
 </block>
-
-<!-- 自己写路线：国家 → 城市，城市从全球地名库里选（存标准名，匹配搭子才对得上） -->
-<place-picker wx:if="{{inputMode === 'custom'}}" init-cities="{{selectedCities}}" bind:change="onPlaceChange" />
 
 <!-- 帮我生成路线：只能选攻略库里的城市（要按攻略排每天行程） -->
 <block wx:if="{{inputMode === 'smart'}}">

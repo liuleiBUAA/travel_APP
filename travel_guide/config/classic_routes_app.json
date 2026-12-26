@@ -316,6 +316,7 @@
     },
     {
       "id": "japan",
+      "cover_city": "京都",
       "name": "日本大阪进东京出",
       "area": "亚洲",
       "cities": [

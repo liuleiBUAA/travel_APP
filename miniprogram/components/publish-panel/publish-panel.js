@@ -1,6 +1,7 @@
 const api = require('../../utils/api')
 const { windowText } = require('../../utils/datewin')
 const notify = require('../../utils/notify')
+const talk = require('../../utils/press-to-talk')
 const app = getApp()
 
 Component({
@@ -10,7 +11,8 @@ Component({
   },
 
   data: {
-    inputMode: 'custom',  // 'custom'=自己写路线（默认，攻略库有限）| 'smart'=帮我生成路线
+    sentence: '', parsing: false, filled: [], askText: '',   // 一句话发布
+    inputMode: 'custom',  // 固定 custom；'smart'（帮我生成路线）2026-12 起入口已藏，代码留着
     regions: ['国内', '欧洲', '亚洲', '北美', '大洋洲'],
     regionIcons: { '国内': '🇨🇳', '欧洲': '🇪🇺', '亚洲': '🌏', '北美': '🇺🇸', '大洋洲': '🦘' },
     currentRegion: '欧洲',
@@ -132,6 +134,7 @@ Component({
       }
       this.loadCountries(this.data.currentRegion)
       this._publishDetached = false
+      talk.bind(this, text => { this.setData({ sentence: text }); this.parseSentence() })
       this.refreshOnShow()
     },
     detached() {
@@ -141,6 +144,7 @@ Component({
 
   pageLifetimes: {
     show() {
+      talk.attach(this)
       this.refreshOnShow()
     },
 
@@ -151,6 +155,62 @@ Component({
   },
 
   methods: {
+    // ---- 一句话发布 ----
+    onSentence(e) { this.setData({ sentence: e.detail.value }) },
+    micStart(e) { this.talkStart(e) },
+    micMove(e) { this.talkMove(e) },
+    micEnd(e) { this.talkEnd(e) },
+
+    async parseSentence() {
+      const text = (this.data.sentence || '').trim()
+      if (!text) return wx.showToast({ title: '先说一句或打一句', icon: 'none' })
+      if (this.data.parsing) return
+      this.setData({ parsing: true, askText: '' })
+      try {
+        const res = await api.voiceAssistant([{ role: 'user', content: '帮我发布行程：' + text }])
+        if (!res || res.success !== true || !res.slots) throw new Error()
+        await this.fillFromSlots(res.slots)
+      } catch (_) {
+        this.setData({ askText: '没认出来，换个说法试试，或者直接在下面选' })
+      } finally {
+        this.setData({ parsing: false })
+      }
+    },
+
+    // 认出来的填进表单；没说的不动，提示还差哪几项
+    async fillFromSlots(s) {
+      const patch = {}, filled = [], ask = []
+      const has = v => v !== null && v !== undefined && v !== ''
+      const names = s.cities || []
+      if (names.length) {
+        const picker = this.selectComponent('.picker')
+        const miss = picker ? await picker.setPlaces(names) : names
+        names.filter(n => miss.indexOf(n) === -1).forEach(n => filled.push('📍 ' + n))
+        if (miss.length) ask.push(`城市库里没找到「${miss.join('、')}」`)
+      } else if (!this.data.currentCountry) ask.push('还差：去哪')
+      const now = new Date(), pad = n => String(n).padStart(2, '0')
+      if (s.travel_date || s.travel_month) {
+        const md = s.travel_date || `${pad(s.travel_month)}-15`
+        const y = now.getFullYear() + (md < `${pad(now.getMonth() + 1)}-${pad(now.getDate())}` ? 1 : 0)
+        patch.travelDate = `${y}-${md}`
+        if (!s.travel_date) Object.assign(patch, { flexBefore: 14, flexAfter: 15 })   // 只说了月份：整月都能出发
+        filled.push(s.travel_date ? `📅 ${patch.travelDate}` : `📅 ${y}年${s.travel_month}月都行`)
+      } else ask.push('还差：什么时候去')
+      if (has(s.duration_days)) { patch.durationDays = String(s.duration_days); filled.push(`${s.duration_days}天`) }
+      if (has(s.male_count) || has(s.female_count)) {
+        patch.userMaleCount = String(s.male_count || 0); patch.userFemaleCount = String(s.female_count || 0)
+        filled.push(`我们 ${patch.userMaleCount}男${patch.userFemaleCount}女`)
+      } else if (this.data.userMaleCount === '' && this.data.userFemaleCount === '') ask.push('还差：你们几男几女')
+      if (has(s.people_min) || has(s.people_max)) {
+        patch.peopleMin = String(s.people_min || 1); patch.peopleMax = String(s.people_max || s.people_min)
+        filled.push(`想找 ${patch.peopleMin}-${patch.peopleMax} 人`)
+      } else if (this.data.peopleMin === '') ask.push('还差：想找几个人')
+      const g = this.data.genderOptions.indexOf(s.gender)
+      if (g > 0) { patch.genderIndex = g; filled.push(s.gender === '情侣' ? '找情侣' : `只找${s.gender}生`) }
+      this.setData({ ...patch, filled, askText: ask.join('；') })
+      this.updateWinText()
+    },
+
     // show 时的刷新逻辑（attached 与 pageLifetimes.show 共用）
     refreshOnShow() {
       this.syncPublishIdentity()
@@ -170,7 +230,8 @@ Component({
         app.globalData.routeFromGuide = false
         const cities = Array.isArray(app.globalData.selectedCities) ? app.globalData.selectedCities : []
         if (cities.length > 0) {
-          this.setData({ selectedCities: cities, inputMode: 'smart' })
+          this.setData({ selectedCities: cities })
+          this.fillPlaces(cities)
           wx.showToast({ title: '已带入攻略路线，请补全发布信息', icon: 'none', duration: 2200 })
         }
       }
@@ -180,13 +241,23 @@ Component({
       if (fromFav) {
         app.globalData.routeFromFavorite = null
         const cities = Array.isArray(app.globalData.selectedCities) ? app.globalData.selectedCities : []
-        const patch = { selectedCities: cities, inputMode: fromFav.mode === 'custom' ? 'custom' : 'smart', keepOrder: !!fromFav.keepOrder }
+        const patch = { selectedCities: cities }
         if (fromFav.mode === 'custom') Object.assign(patch, { customTitle: (fromFav.title || '').slice(0, 30), customText: (fromFav.text || '').slice(0, 300) })
+        if (fromFav.days) patch.durationDays = String(fromFav.days)
         this.setData(patch)
+        this.fillPlaces(cities)
         wx.showToast({ title: fromFav.toast || '已带入收藏的路线，改好日期就能发布', icon: 'none', duration: 2200 })
       }
 
       app.globalData.selectedCities = this.data.selectedCities
+    },
+
+    // 带进来的城市交给地点选择器（等它渲染好），国家由它自动带上
+    fillPlaces(cities) {
+      wx.nextTick(() => {
+        const picker = this.selectComponent('.picker')
+        if (picker && cities.length) picker.setPlaces(cities)
+      })
     },
 
     onFlexSlide(e) {
@@ -650,12 +721,6 @@ Component({
       try {
         if (d.inputMode === 'custom') {
           // 自定义模式：不生成路线，直接组装 custom route_json
-          const customTitle = (d.customTitle || '').trim()
-          if (!customTitle) {
-            wx.hideLoading()
-            wx.showToast({ title: '请填写标题', icon: 'none' })
-            return
-          }
           if (!d.currentCountry) {
             wx.hideLoading()
             wx.showToast({ title: d.isCN ? '请先选择省份' : '请先选择国家', icon: 'none' })
@@ -663,6 +728,9 @@ Component({
           }
           // 城市选填：只选了国家也能发（别人搜这个国家或该国任何城市都能匹配到）
           const postCities = d.selectedCities.length ? d.selectedCities : [d.currentCountry]
+          // 标题没填就自动起一个，如「2月 大阪·京都 找搭子」
+          const customTitle = (d.customTitle || '').trim() ||
+            `${Number(d.travelDate.slice(5, 7))}月 ${postCities.slice(0, 3).join('·')} 找搭子`.slice(0, 30)
           const customText = (d.customText || '').trim()
           if (d.customUploading) {
             wx.hideLoading()

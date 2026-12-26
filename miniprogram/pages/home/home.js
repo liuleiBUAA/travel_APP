@@ -89,11 +89,6 @@ Page({
     }
   },
 
-  // 做攻略（非 tab 页，navigateTo）
-  goGuide() {
-    wx.navigateTo({ url: '/pages/guide/guide' })
-  },
-
   // 语音助手
   goVoice() {
     wx.navigateTo({ url: '/pages/voice-assistant/voice-assistant' })
@@ -137,10 +132,10 @@ Page({
 
   // 右上角「…」可转发给好友、分享到朋友圈
   onShareAppMessage() {
-    return { title: '出境游找搭子 · 经典路线和攻略都写好了', path: '/pages/home/home' }
+    return { title: '出境游找搭子 · 说一句话就能找', path: '/pages/home/home' }
   },
 
   onShareTimeline() {
-    return { title: '出境游找搭子 · 经典路线和攻略都写好了' }
+    return { title: '出境游找搭子 · 说一句话就能找' }
   }
 })

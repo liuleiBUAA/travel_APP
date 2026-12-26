@@ -1,5 +1,5 @@
 <view class="container">
-  <view class="cl-tip">常规经典路线，每天怎么玩都写好了；照着走，或者带去发布页删减城市</view>
+  <view class="cl-tip">还没想好去哪？挑一条看看，喜欢就找同路的人一起去</view>
   <view wx:if="{{loading}}" class="loading-text">加载中...</view>
   <view wx:if="{{groups.length}}" class="cl-tabs">
     <view wx:for="{{groups}}" wx:for-item="g" wx:key="area" class="cl-tab {{index === active ? 'cl-tab-on' : ''}}" bindtap="switchArea" data-i="{{index}}">{{g.area}}<text class="cl-tab-n">{{g.list.length}}</text></view>

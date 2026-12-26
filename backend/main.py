@@ -1663,6 +1663,22 @@ def places_suggest(q: str = "", limit: int = 8, country: str = ""):
     return {"success": True, "data": suggest(q, limit=min(max(limit, 1), 20), country=country or None)}
 
 
+@app.get("/api/places/resolve")
+def places_resolve(names: str = ""):
+    """一串地名（逗号分隔）→ 地名库标准名 + 国家；对不上的 zh 为空，前端提示用户换个写法。"""
+    from services.place_service import resolve, country_info
+    out = []
+    for n in [x.strip() for x in names.split(",") if x.strip()][:30]:
+        r = resolve(n) or {}
+        country = r.get("zh") if r.get("kind") == "country" else r.get("country")
+        info = country_info(country) or {} if country else {}
+        if info.get("cc") in ("SG", "MC", "VA"):      # 城市国家：既是国家也是城市
+            r["kind"] = "place"
+        out.append({"name": n, "kind": r.get("kind", ""), "zh": r.get("zh", ""),
+                    "country": info.get("zh", ""), "cc": info.get("cc", ""), "region": info.get("region", "")})
+    return {"success": True, "data": out}
+
+
 @app.get("/api/places/countries")
 def places_countries(q: str = ""):
     """发帖选国家：不传 q 给热门国家，传了按名字搜全部国家。"""

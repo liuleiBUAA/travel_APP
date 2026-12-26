@@ -7,27 +7,23 @@
         <block wx:for="{{r.cityNames}}" wx:key="index"><text>{{item}}</text><text wx:if="{{index < r.cityNames.length - 1}}" class="cd-arrow">→</text></block>
       </view>
       <view wx:if="{{r.best_months}}" class="cd-months">最佳月份：{{r.best_months}}</view>
-      <view class="cd-note">另加到达、离开各 1 天（共 {{r.total_days}} 天）；城市之间优先坐火车</view>
+      <view class="cd-note">天数和走法可以和搭子商量着改</view>
     </view>
-    <view class="card">
-      <view class="card-title">每日行程</view>
-      <view wx:for="{{days}}" wx:key="index" class="cd-day">
-        <view class="cd-day-head">Day {{item.day}}<text wx:if="{{item.stay && item.stay !== '-'}}" class="cd-stay"> · 住{{item.stay}}</text></view>
-        <view class="cd-act">{{item.activity}}</view>
-        <view wx:if="{{item.transport}}" class="cd-tr">{{item.transport}}</view>
-        <view wx:if="{{item.city_guide || (item.playbooks && item.playbooks.length)}}" class="day-playbooks">
-          <view wx:if="{{item.city_guide}}" class="playbook-link city-guide-link" catchtap="openPlaybook" data-name="{{item.city_guide.name}}">🏙 {{item.city_guide.name}}城市攻略 ›</view>
-          <view wx:for="{{item.playbooks}}" wx:for-item="pb" wx:key="name" class="playbook-link" catchtap="openPlaybook" data-name="{{pb.name}}">📖 {{pb.name}}玩法 ›</view>
-        </view>
-        <view wx:if="{{item.imgs.length}}" class="cd-imgs">
-          <image wx:for="{{item.imgs}}" wx:for-item="u" wx:key="*this" class="cd-img" src="{{u}}" mode="aspectFill" />
-        </view>
+    <view wx:for="{{r.by_city}}" wx:for-item="g" wx:key="city" class="card">
+      <view class="cd-city">📍 {{g.city}}</view>
+      <view wx:if="{{g.imgs.length}}" class="cd-imgs">
+        <image wx:for="{{g.imgs}}" wx:for-item="u" wx:key="*this" class="cd-img" src="{{u}}" mode="aspectFill" />
+      </view>
+      <view wx:for="{{g.plays}}" wx:for-item="p" wx:key="*this" class="cd-play">· {{p}}</view>
+      <view wx:if="{{g.playbooks.length}}" class="day-playbooks">
+        <view wx:for="{{g.playbooks}}" wx:for-item="pb" wx:key="*this" class="playbook-link" catchtap="openPlaybook" data-name="{{pb}}">📖 {{pb}}玩法 ›</view>
       </view>
     </view>
     <view class="cd-space"></view>
     <view class="cd-bar">
       <button class="cd-share" open-type="share">分享</button>
-      <view class="btn-primary cd-use" bindtap="useRoute">照这条路线去</view>
+      <view class="cd-find" bindtap="findBuddy">找同路搭子</view>
+      <view class="btn-primary cd-use" bindtap="useRoute">发帖约人</view>
     </view>
   </block>
 </view>

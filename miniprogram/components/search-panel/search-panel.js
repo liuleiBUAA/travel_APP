@@ -67,6 +67,11 @@ Component({
   methods: {
     // show 时的刷新逻辑（attached 与 pageLifetimes.show 共用）
     refreshOnShow() {
+      const g = getApp().globalData
+      if (g.searchCity) {                      // 从经典路线「找同路搭子」过来：城市已填好，选个月份就能搜
+        this.presetCity(g.searchCity)
+        g.searchCity = ''
+      }
       this.loadCompanions()
     },
 
@@ -86,6 +91,14 @@ Component({
       } catch (e) {
         this.setData({ sugDone: true })
       }
+    },
+
+    async presetCity(name) {
+      try {
+        const r = await api.placeResolve([name])
+        const it = ((r && r.data) || [])[0]
+        if (it && it.zh) this.setData({ searchCity: it.zh, searchCitySub: it.country })
+      } catch (_) {}
     },
 
     pickCity(e) {

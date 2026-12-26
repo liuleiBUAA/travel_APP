@@ -194,6 +194,9 @@ module.exports = {
   placeHot(country) {
     return request(`/places/hot?country=${encodeURIComponent(country)}`)
   },
+  placeResolve(names) {
+    return request(`/places/resolve?names=${encodeURIComponent(names.join(','))}`)
+  },
   placeSuggest(q, country) {
     return request(`/places/suggest?q=${encodeURIComponent(q)}&country=${encodeURIComponent(country || '')}`)
   },

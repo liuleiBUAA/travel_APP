@@ -1,6 +1,7 @@
 {
   "component": true,
   "usingComponents": {
-    "place-picker": "/components/place-picker/place-picker"
+    "place-picker": "/components/place-picker/place-picker",
+    "talk-overlay": "/components/talk-overlay/talk-overlay"
   }
 }

@@ -29,7 +29,7 @@
     </view>
   </view>
 
-  <!-- 灵感：经典路线/热门/攻略放这里，不抢主角 -->
+  <!-- 灵感：经典路线/热门放这里，不抢主角 -->
   <view class="quick-row">
     <view class="quick-item" bindtap="goHot">
       <text class="quick-emoji">🔥</text>
@@ -38,10 +38,6 @@
     <view class="quick-item" bindtap="goClassic">
       <text class="quick-emoji">🗺️</text>
       <text class="quick-text">经典路线</text>
-    </view>
-    <view class="quick-item" bindtap="goGuide">
-      <text class="quick-emoji">📝</text>
-      <text class="quick-text">做攻略</text>
     </view>
     <view class="quick-item" bindtap="goLedger">
       <text class="quick-emoji">🧾</text>

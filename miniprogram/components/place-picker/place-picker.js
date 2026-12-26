@@ -13,7 +13,8 @@ Component({
 
   lifetimes: {
     async attached() {
-      if (this.properties.initCities && this.properties.initCities.length) this.setData({ selected: this.properties.initCities.slice() })
+      const init = (this.properties.initCities || []).slice()
+      if (init.length) this.setPlaces(init)
       try {
         const r = await api.placeCountries('')
         this.setData({ hotCountries: (r && r.data) || [] })
@@ -22,6 +23,20 @@ Component({
   },
 
   methods: {
+    // 外面带地名进来（一句话识别、经典路线、收藏）：换成地名库标准名，国家自动带上；返回没对上的地名
+    async setPlaces(names) {
+      try {
+        const r = await api.placeResolve(names)
+        const list = (r && r.data) || []
+        const cities = list.filter(x => x.kind === 'place').map(x => x.zh)
+        const first = list.find(x => x.country)
+        this.setData({ selected: cities.filter((c, i) => cities.indexOf(c) === i) })
+        if (first) await this.pickCountry({ currentTarget: { dataset: { c: { zh: first.country, cc: first.cc, region: first.region } } } })
+        else this.emit()
+        return list.filter(x => !x.zh).map(x => x.name)
+      } catch (_) { return names }
+    },
+
     emit() {
       const c = this.data.country || {}
       this.triggerEvent('change', { cities: this.data.selected.filter(x => x), country: c.zh || '', region: c.region || '' })

@@ -1,6 +1,6 @@
 const api = require('../../utils/api')
 
-// 经典路线：现成的常规路线，照着走或在发布页删减城市
+// 经典路线：现成的常规路线，看中了就找同路搭子或发帖
 Page({
   data: { loading: true, groups: [], active: 0 },
 
@@ -31,10 +31,10 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: '出境游经典路线：每天怎么玩都写好了', path: '/pages/classic/classic' }
+    return { title: '出境游经典路线，找同路的人一起去', path: '/pages/classic/classic' }
   },
 
   onShareTimeline() {
-    return { title: '出境游经典路线：每天怎么玩都写好了' }
+    return { title: '出境游经典路线，找同路的人一起去' }
   }
 })

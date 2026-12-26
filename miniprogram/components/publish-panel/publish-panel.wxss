@@ -414,3 +414,15 @@
 .cmp-bar { height: 12rpx; background: #e2eef2; border-radius: 999rpx; margin: 14rpx 0 10rpx; overflow: hidden; }
 .cmp-fill { height: 100%; background: linear-gradient(90deg, #22b8d6, #0e8fb8); border-radius: 999rpx; }
 .cmp-tip { font-size: 23rpx; color: #5b6b7b; }
+
+/* 一句话发布 */
+.os-text { height: 150rpx; }
+.os-row { display: flex; align-items: center; gap: 16rpx; margin-top: 16rpx; }
+.os-mic { flex: 1; text-align: center; font-size: 28rpx; color: var(--c-primary); background: var(--c-soft); border-radius: var(--radius-ctrl); padding: 22rpx 0; }
+.os-mic.on { background: #0ea5c6; color: #fff; }
+.os-btn { flex: 1; width: auto; margin: 0; }
+.os-filled { margin-top: 18rpx; }
+.os-ok { font-size: 24rpx; color: #17824f; margin-bottom: 10rpx; }
+.os-tags { display: flex; flex-wrap: wrap; gap: 10rpx; }
+.os-tag { font-size: 25rpx; color: #17824f; background: #eafaf2; border-radius: 999rpx; padding: 6rpx 20rpx; }
+.os-ask { margin-top: 14rpx; font-size: 25rpx; color: #b26b00; background: #fff6e6; border-radius: 12rpx; padding: 12rpx 18rpx; }
